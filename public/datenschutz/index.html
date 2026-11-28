@@ -1,0 +1,279 @@
+<!doctype html>
+<!--
+  Datenschutzerklärung für Hydranten Jäger, Deutsch und Englisch auf einer Seite (englisch unter #en).
+
+  Jede Aussage beschreibt den tatsächlichen Code (Stand 28.11.2026). Wer etwas am Datenfluss ändert (neuer Dienst,
+  neuer Host in der CSP von index.html, neue Browser-Speicherung, andere Speicherdauer, andere Changeset-Tags),
+  muss diese Seite im selben Pull Request mit anpassen. Quellen im Code:
+   - Hosting: CNAME (hydrantenjaeger.de), .github/workflows/ci.yml (GitHub Pages). Kein eigener Server, keine
+     Cookies (kein document.cookie im Code), kein Analyse-Werkzeug.
+   - Browser-Speicher (localStorage): language (src/services/i18n.js), map_style (src/controllers/map-style-controller.js),
+     osm-auth, osm_pkce_verifier, osm_auth_state, osm_user_name, osm_user_img (src/services/auth.js),
+     last_known_pos (src/services/geo.js), created_hydrants (15 Minuten), updated_hydrants (30 Tage), deleted_hydrants
+     (ohne Frist) (src/services/osm.js, src/components/intro-view.js), hydrant_count_<Name> (src/services/gamification.js).
+     Service Worker mit Dateicache: vite.config.js (vite-plugin-pwa).
+   - Kamera, Foto, EXIF, Teilen/Download: src/components/camera-view.js, src/components/confirm/photo.js,
+     src/services/photo-service.js. Das Foto liegt nur im Speicher (state.capturedBlob in src/main.js).
+   - Standort und Kompass: src/services/geo.js, src/components/intro-view.js, src/components/camera-view.js.
+   - Hosts im Browser: Content-Security-Policy in index.html; Kartenbilder src/components/intro-view.js und
+     src/components/confirm/map.js; Hydrantendaten src/services/regional-data.js (pipeline.openfiremap.org, DNS: Cloudflare)
+     und src/services/overpass.js; Rang src/services/gamification.js; Verlauf und Schreiben src/services/osm.js;
+     Nominatim src/services/osm.js und src/services/photo-service.js; Anmeldung src/services/auth.js.
+   - Changeset-Tags created_by, comment, locale: src/services/osm.js, src/version.js.
+   - Angaben zu pipeline.openfiremap.org (keine eigene Statistik) und zu Esri/Gravatar (nur Land): Auskunft des
+     Betreibers vom 28.11.2026.
+-->
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="strict-origin" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'" />
+    <title>Datenschutz – Hydranten Jäger</title>
+    <link rel="icon" type="image/png" href="../icon-v3-192.png" />
+    <link rel="stylesheet" href="../legal.css" />
+  </head>
+  <body>
+    <main>
+      <a class="back-link" href="../">← Hydranten Jäger</a>
+      <p class="language-switch"><a href="#en" lang="en">English version</a> · <a href="../impressum/">Impressum</a></p>
+
+      <section class="legal-card" aria-labelledby="privacy-de">
+        <h1 id="privacy-de">Datenschutzerklärung</h1>
+
+        <h2>Verantwortlicher</h2>
+        <p>
+          Frank März, Kersbacher Weg 3, 91220 Schnaittach, Deutschland, E-Mail:
+          <a href="mailto:info@openfiremap.org">info@openfiremap.org</a> (siehe <a href="../impressum/">Impressum</a>).
+        </p>
+
+        <h2>Kurz gesagt</h2>
+        <ul>
+          <li>Kein eigener Server, keine Cookies, kein Tracking, keine Werbung, keine Analyse-Werkzeuge. Die App läuft vollständig in Ihrem Browser.</li>
+          <li>Fotos bleiben auf Ihrem Gerät. Sie werden nie hochgeladen und nie ausgewertet.</li>
+          <li>Ihr Standort wird auf dem Gerät verwendet. Nach außen gehen nur der angezeigte Kartenausschnitt und beim Speichern die Position des Hydranten.</li>
+          <li>Was Sie in OpenStreetMap speichern, ist dort öffentlich und dauerhaft unter Ihrem OSM-Benutzernamen sichtbar.</li>
+        </ul>
+
+        <h2>1. Aufruf der App und Hosting</h2>
+        <p>
+          Hydranten Jäger (hydrantenjaeger.de) wird über GitHub Pages (GitHub, Inc., USA) ausgeliefert. Beim Aufruf
+          verarbeitet GitHub technisch bedingt Ihre IP-Adresse, Browserangaben, die aufgerufene Adresse und die
+          Uhrzeit, um die Seite auszuliefern und vor Angriffen zu schützen. Einen eigenen Server mit Nutzerdaten, eigene
+          Protokolle oder Statistiken gibt es nicht. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes
+          Interesse an einem sicheren, funktionierenden Dienst).
+        </p>
+
+        <h2>2. Speicherung auf Ihrem Gerät</h2>
+        <p>Die App setzt keine Cookies. Im Browser (localStorage) speichert sie:</p>
+        <ul>
+          <li>Ihre Sprache und die gewählte Kartenart;</li>
+          <li>nach der Anmeldung den Zugangsschlüssel von OpenStreetMap, Ihren OSM-Benutzernamen und die Adresse Ihres Profilbilds, bis Sie sich abmelden; während der Anmeldung kurz zwei Prüfwerte, die nach der Rückkehr gelöscht werden (Abschnitt 6);</li>
+          <li>Ihre zuletzt ermittelte Position, damit die Karte beim nächsten Start gleich dort beginnt; sie wird bei jeder neuen Ortung überschrieben;</li>
+          <li>Hydranten, die Sie gerade angelegt, geändert oder gelöscht haben, damit die Karte sie sofort richtig zeigt (angelegte 15 Minuten, geänderte 30 Tage, gelöschte nur deren Nummer ohne feste Frist);</li>
+          <li>die Zahl Ihrer erfassten Hydranten für die Rangabzeichen, mit dem Zeitpunkt der Abfrage.</li>
+        </ul>
+        <p>
+          Für die Offline-Nutzung legt der Service Worker die Dateien der App im Browser-Cache ab. Diese Daten verlassen
+          Ihr Gerät nicht. Sie lassen sich über die Browser-Einstellungen („Websitedaten löschen“) entfernen.
+          Rechtsgrundlage ist § 25 Abs. 2 Nr. 2 TDDDG (für den gewünschten Dienst unbedingt erforderlich).
+        </p>
+
+        <h2>3. Kamera und Fotos</h2>
+        <p>
+          Für das Foto fragt Ihr Browser nach der Kamera-Erlaubnis. Das Bild entsteht im Browser und liegt nur im
+          Arbeitsspeicher, solange Sie den Hydranten erfassen. Es wird nie hochgeladen, nie ausgewertet und nie in
+          OpenStreetMap gespeichert. Nur wenn Sie es ausdrücklich speichern oder teilen, schreibt die App die Position und
+          das Datum in das Foto (EXIF/GPS) und übergibt es an den Teilen-Dialog Ihres Geräts oder als Download. Für den
+          Dateinamen fragt sie dabei Ort und Straße zur Position bei Nominatim ab (Abschnitt 5). Wohin das Foto danach
+          geht, bestimmen Sie.
+        </p>
+
+        <h2>4. Standort und Kompass</h2>
+        <p>
+          Die App fragt über den Systemdialog Ihres Browsers nach der Standort-Erlaubnis, auf manchen Geräten auch nach
+          dem Kompass. Beides wird auf dem Gerät verwendet, um die Karte auf Ihre Position zu setzen und den Hydranten
+          etwa 3 m vor Ihnen in Blickrichtung einzutragen. Ihr Standort selbst wird an niemanden gesendet. Die
+          Kartendienste (Abschnitt 5) erfahren aber, welchen Kartenausschnitt Sie ansehen, und beim Speichern geht die
+          Position des Hydranten an OpenStreetMap und Nominatim (Abschnitt 7). Rechtsgrundlage ist Art. 6 Abs. 1 lit. b
+          DSGVO (Ausführung der von Ihnen gewünschten Erfassung).
+        </p>
+
+        <h2>5. Karten, Hydrantendaten und weitere Dienste</h2>
+        <p>
+          Ihr Browser verbindet sich direkt mit den folgenden Anbietern. Dabei werden technisch bedingt Ihre IP-Adresse,
+          Browserangaben und der angefragte Kartenausschnitt übertragen:
+        </p>
+        <ul>
+          <li>Kartenbilder: OpenStreetMap Foundation (tile.openstreetmap.org, Vereinigtes Königreich); nur wenn Sie diese Kartenart wählen, OpenTopoMap (opentopomap.org) oder Esri (server.arcgisonline.com, USA) für das Luftbild.</li>
+          <li>Vorberechnete Hydrantendaten für Deutschland, Österreich, die Schweiz, Liechtenstein und Luxemburg: OpenFireMap (pipeline.openfiremap.org), ausgeliefert über Cloudflare (Cloudflare, Inc., USA), ohne eigene Statistik.</li>
+          <li>Aktuelle Hydrantendaten und der Abgleich mit den neuesten Änderungen: Overpass API (overpass-api.de, FOSSGIS e.V., Deutschland; Ausweichserver overpass.kumi.systems, Kumi Systems, Österreich). Für die Rangabzeichen fragt die App dort auch ab, wie viele Hydranten unter Ihrem OSM-Benutzernamen eingetragen sind.</li>
+          <li>Ortsnamen: Nominatim der OpenStreetMap Foundation (nominatim.openstreetmap.org), nur beim Speichern in OpenStreetMap und beim Speichern oder Teilen eines Fotos; übertragen wird die Position des Hydranten.</li>
+          <li>Ihr Profilbild lädt der Browser von der Adresse, die OpenStreetMap dafür angibt: openstreetmap.org, dessen Speicher bei Amazon Web Services (USA) oder Gravatar (Automattic, Inc., USA), falls Sie dort eines hinterlegt haben.</li>
+        </ul>
+        <p>
+          Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer funktionierenden Karte mit
+          aktuellen Daten). Für die Dienste der OpenStreetMap Foundation gilt zusätzlich deren
+          <a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener noreferrer">Datenschutzerklärung</a>.
+        </p>
+
+        <h2>6. Anmeldung mit OpenStreetMap</h2>
+        <p>
+          Zum Speichern melden Sie sich bei OpenStreetMap an (OpenStreetMap Foundation). Die Anmeldung findet auf
+          openstreetmap.org statt; Hydranten Jäger erfährt Ihr Passwort nie. Die App erhält das Recht, Ihre
+          Einstellungen zu lesen und in Ihrem Namen in die Karte zu schreiben. Den Zugangsschlüssel speichert sie nur in
+          Ihrem Browser (Abschnitt 2), nicht auf einem Server. Beim Abmelden wird er gelöscht; die Freigabe selbst können
+          Sie jederzeit in Ihren Einstellungen auf openstreetmap.org widerrufen. Nach der Anmeldung lädt die
+          App Benutzernamen und Profilbild sowie für den Verlauf Ihre letzten zehn Änderungssätze von der
+          OpenStreetMap-API (api.openstreetmap.org). Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
+        </p>
+
+        <h2>7. Speichern in OpenStreetMap</h2>
+        <p>
+          Erst wenn Sie auf Hochladen tippen, sendet Ihr Browser die Position und die Merkmale des Hydranten direkt an
+          OpenStreetMap; ebenso beim Ändern oder Löschen. Die Änderung ist dort mit Ihrem OSM-Benutzernamen, der Uhrzeit
+          und einem Änderungssatz für alle sichtbar, bleibt dauerhaft in der Versionsgeschichte und steht unter der
+          Lizenz ODbL. Der Änderungssatz enthält den Namen und die Version der App, die Sprachangabe „de“ und einen
+          Kommentar mit Postleitzahl, Ort und Straße, die die App vorher bei Nominatim zur Position des Hydranten
+          abfragt. Hydranten Jäger selbst speichert davon nichts außerhalb Ihres Geräts. Rechtsgrundlage ist Art. 6
+          Abs. 1 lit. b DSGVO.
+        </p>
+
+        <h2>8. Übermittlung in Drittländer</h2>
+        <p>
+          GitHub und Cloudflare sitzen in den USA und sind nach dem EU-US Data Privacy Framework zertifiziert. Esri,
+          Amazon Web Services und Automattic (Gravatar) sitzen ebenfalls in den USA. Die OpenStreetMap Foundation sitzt im
+          Vereinigten Königreich, für das ein Angemessenheitsbeschluss der EU gilt. FOSSGIS e.V. (Deutschland) und Kumi
+          Systems (Österreich) sitzen in der EU.
+        </p>
+
+        <h2>9. Ihre Rechte</h2>
+        <p>
+          Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung,
+          Datenübertragbarkeit und Widerspruch (Art. 15 bis 21 DSGVO). Wenden Sie sich dafür an die oben genannte
+          E-Mail-Adresse. Weil die App keine Daten auf eigenen Servern speichert, liegen beim Betreiber in der Regel keine
+          Daten über Sie vor. Änderungen, die Sie in OpenStreetMap gespeichert haben, verwaltet die OpenStreetMap
+          Foundation; dort gelten deren Regeln. Sie können sich bei einer Datenschutz-Aufsichtsbehörde beschweren,
+          zuständig ist das Bayerische Landesamt für Datenschutzaufsicht (BayLDA), Promenade 18, 91522 Ansbach.
+        </p>
+      </section>
+
+      <section class="legal-card" id="en" lang="en" aria-labelledby="privacy-en">
+        <h1 id="privacy-en">Privacy policy</h1>
+        <p class="legal-meta">The German version above is authoritative.</p>
+
+        <h2>Controller</h2>
+        <p>
+          Frank März, Kersbacher Weg 3, 91220 Schnaittach, Germany, email:
+          <a href="mailto:info@openfiremap.org">info@openfiremap.org</a> (see <a href="../impressum/#en">legal notice</a>).
+        </p>
+
+        <h2>In short</h2>
+        <ul>
+          <li>No server of our own, no cookies, no tracking, no ads, no analytics tools. The app runs entirely in your browser.</li>
+          <li>Photos stay on your device. They are never uploaded and never analysed.</li>
+          <li>Your location is used on your device. Only the visible map area and, when saving, the position of the hydrant leave it.</li>
+          <li>Whatever you save to OpenStreetMap is public there and permanently visible under your OSM username.</li>
+        </ul>
+
+        <h2>1. Using the app and hosting</h2>
+        <p>
+          Hydranten Jäger (hydrantenjaeger.de) is delivered through GitHub Pages (GitHub, Inc., USA). When you open it,
+          GitHub processes your IP address, browser details, the requested address and the time, as technically required
+          to deliver the page and protect it against attacks. There is no server of our own holding user data, and no logs
+          or statistics of our own. Legal basis: Art. 6(1)(f) GDPR (legitimate interest in a secure, working service).
+        </p>
+
+        <h2>2. Storage on your device</h2>
+        <p>The app sets no cookies. In the browser (localStorage) it stores:</p>
+        <ul>
+          <li>your language and the chosen map type;</li>
+          <li>after you sign in, the OpenStreetMap access key, your OSM username and the address of your profile picture, until you sign out; during sign-in, briefly, two check values that are deleted once you return (section 6);</li>
+          <li>your last known position, so that the map starts there next time; it is overwritten with every new location fix;</li>
+          <li>hydrants you have just created, changed or deleted, so that the map shows them correctly right away (created ones 15 minutes, changed ones 30 days, deleted ones only their number, without a fixed limit);</li>
+          <li>the number of hydrants you have mapped, for the rank badges, with the time of the query.</li>
+        </ul>
+        <p>
+          For offline use, the service worker keeps the app files in the browser cache. This data does not leave your
+          device. You can remove it in your browser settings ("clear site data"). Legal basis: § 25(2) no. 2 TDDDG
+          (strictly necessary for the requested service).
+        </p>
+
+        <h2>3. Camera and photos</h2>
+        <p>
+          For the photo, your browser asks for camera permission. The picture is created in the browser and is kept only in
+          memory while you record the hydrant. It is never uploaded, never analysed and never saved to OpenStreetMap. Only
+          if you explicitly save or share it does the app write the position and date into the photo (EXIF/GPS) and hand
+          it to your device's share dialog or offer it as a download. For the file name it looks up the place and street
+          for that position from Nominatim (section 5). Where the photo goes after that is up to you.
+        </p>
+
+        <h2>4. Location and compass</h2>
+        <p>
+          The app asks, through your browser's system dialog, for location permission and on some devices also for the
+          compass. Both are used on your device to centre the map on your position and to place the hydrant about 3 m in
+          front of you in the direction you are facing. Your location itself is not sent to anyone. The map services
+          (section 5) do learn which map area you are viewing, and when you save, the position of the hydrant goes to
+          OpenStreetMap and Nominatim (section 7). Legal basis: Art. 6(1)(b) GDPR (performing the mapping you asked for).
+        </p>
+
+        <h2>5. Maps, hydrant data and other services</h2>
+        <p>
+          Your browser connects directly to the following providers. This technically transmits your IP address, browser
+          details and the requested map area:
+        </p>
+        <ul>
+          <li>Map images: OpenStreetMap Foundation (tile.openstreetmap.org, United Kingdom); only if you choose that map type, OpenTopoMap (opentopomap.org) or Esri (server.arcgisonline.com, USA) for aerial imagery.</li>
+          <li>Pre-computed hydrant data for Germany, Austria, Switzerland, Liechtenstein and Luxembourg: OpenFireMap (pipeline.openfiremap.org), delivered through Cloudflare (Cloudflare, Inc., USA), without statistics of its own.</li>
+          <li>Current hydrant data and the check for the latest changes: Overpass API (overpass-api.de, FOSSGIS e.V., Germany; fallback server overpass.kumi.systems, Kumi Systems, Austria). For the rank badges the app also asks there how many hydrants are recorded under your OSM username.</li>
+          <li>Place names: Nominatim of the OpenStreetMap Foundation (nominatim.openstreetmap.org), only when saving to OpenStreetMap and when saving or sharing a photo; the position of the hydrant is transmitted.</li>
+          <li>Your browser loads your profile picture from the address OpenStreetMap gives for it: openstreetmap.org, its storage at Amazon Web Services (USA), or Gravatar (Automattic, Inc., USA) if you have set one up there.</li>
+        </ul>
+        <p>
+          Legal basis: Art. 6(1)(f) GDPR (legitimate interest in a working map with current data). For the services of the
+          OpenStreetMap Foundation, its
+          <a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener noreferrer">privacy policy</a>
+          also applies.
+        </p>
+
+        <h2>6. Signing in with OpenStreetMap</h2>
+        <p>
+          To save, you sign in with OpenStreetMap (OpenStreetMap Foundation). Sign-in happens on openstreetmap.org;
+          Hydranten Jäger never sees your password. The app is allowed to read your preferences and to write to the map on
+          your behalf. It stores the access key only in your browser (section 2), not on a server. Signing out deletes it;
+          you can revoke the authorisation itself at any time in your settings on openstreetmap.org. After
+          sign-in the app loads your username and profile picture and, for the history, your last ten changesets from the
+          OpenStreetMap API (api.openstreetmap.org). Legal basis: Art. 6(1)(b) GDPR.
+        </p>
+
+        <h2>7. Saving to OpenStreetMap</h2>
+        <p>
+          Only when you tap upload does your browser send the position and the properties of the hydrant directly to
+          OpenStreetMap; the same applies to changing or deleting. The change is visible to everyone there with your OSM
+          username, the time and a changeset, stays permanently in the version history and is licensed under the ODbL. The
+          changeset contains the app's name and version, the language tag "de" and a comment with postcode, place and
+          street, which the app first looks up from Nominatim for the hydrant's position. Hydranten Jäger itself stores none
+          of this outside your device. Legal basis: Art. 6(1)(b) GDPR.
+        </p>
+
+        <h2>8. Transfers to third countries</h2>
+        <p>
+          GitHub and Cloudflare are based in the USA and certified under the EU-US Data Privacy Framework. Esri, Amazon Web
+          Services and Automattic (Gravatar) are also based in the USA. The OpenStreetMap Foundation is based in the United
+          Kingdom, which is covered by an EU adequacy decision. FOSSGIS e.V. (Germany) and Kumi Systems (Austria) are based
+          in the EU.
+        </p>
+
+        <h2>9. Your rights</h2>
+        <p>
+          You have the right of access, rectification, erasure, restriction of processing, data portability and objection
+          (Art. 15 to 21 GDPR). Contact the email address above. Because the app stores no data on servers of its own, the
+          operator usually holds no data about you. Changes you saved to OpenStreetMap are managed by the OpenStreetMap
+          Foundation under its rules. You may lodge a complaint with a data protection authority; the competent authority
+          is the Bavarian Data Protection Authority (BayLDA), Promenade 18, 91522 Ansbach, Germany.
+        </p>
+      </section>
+      <p class="legal-meta">Stand / As of: 28.11.2026</p>
+    </main>
+  </body>
+</html>

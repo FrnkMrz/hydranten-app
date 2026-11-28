@@ -46,6 +46,9 @@ Innerhalb der vollständigen DACHLiLu-Abdeckung (Deutschland, Österreich, Schwe
 
 ## 📋 Changelog
 
+### Unveröffentlicht
+*   **Datenschutzerklärung und Impressum:** Eigene statische Seiten unter [/datenschutz/](https://hydrantenjaeger.de/datenschutz/) und [/impressum/](https://hydrantenjaeger.de/impressum/), Deutsch und Englisch (`#en`) auf einer Seite, ohne Skript und ohne fremde Server, heller und dunkler Modus. Jede Aussage der Datenschutzerklärung ist im Code belegt (Quellen im HTML-Kommentar der Seite). Der Info-Dialog auf der Startseite und in den Einstellungen verlinkt beide Seiten in allen 15 Sprachen und öffnet sie in einem neuen Tab. Wer am Datenfluss etwas ändert (neuer Host in der CSP, neue Browser-Speicherung, andere Changeset-Tags), muss `public/datenschutz/index.html` mit anpassen.
+
 ### v1.9.0 (18.11.2026) - Neues Design, Sicherheitshärtung & Rang-Korrekturen
 *   **Neues Design „Ember & Ink“:** Überarbeitete Oberfläche mit warmen dunklen Flächen, Ember-Akzent, Serifenschrift Instrument Serif (selbst gehostet und vorab gecacht) für Überschriften und Wortmarke sowie einer eigenen Familie feiner Linien-Icons. Startseite mit mehr Kartenfläche und nummeriertem Vier-Schritte-Ablauf; Erfassungsformular mit drei Haupttypen in einer Zeile; Einstellungen, Verlauf, Rangliste, Kamera, Ladebildschirme, Dialoge und Overlays angepasst. Hinweise (Toasts) erscheinen oben statt über dem Start-Knopf; Theme- und Manifest-Farben passen zum neuen Hintergrund.
 *   **Sprachflaggen:** Der Sprachknopf zeigt wieder die aktive Flagge samt Sprachcode; die Auswahl listet jede Sprache mit Flagge.

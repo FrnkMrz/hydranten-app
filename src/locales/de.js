@@ -21,6 +21,8 @@ export default {
         disclaimer_text: "Nicht für Notfälle nutzen. Keine Garantie.\nMit Start werden Daten zu OSM geladen.",
         info_github: "Projekt auf GitHub ansehen",
         help_link: "Anleitung & Hilfe",
+        imprint_link: "Impressum",
+        privacy_link: "Datenschutzerklärung",
         lang_btn_aria: "Sprache / Language"
     },
     pwa: {

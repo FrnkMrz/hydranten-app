@@ -21,6 +21,8 @@ export default {
         disclaimer_text: "请勿在紧急情况下使用。无担保。\n开始即表示同意数据使用。",
         info_github: "在GitHub上查看",
         help_link: "使用指南与帮助",
+        imprint_link: "法律声明",
+        privacy_link: "隐私政策",
         lang_btn_aria: "语言 / Language"
     },
     pwa: {

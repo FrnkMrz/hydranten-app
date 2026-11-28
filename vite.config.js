@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import packageJson from './package.json';
 import { createDevCspStylePlugin } from './scripts/dev-csp-style-plugin.js';
+import { createLegalPagesPlugin } from './scripts/legal-pages-plugin.js';
 
 /**
  * Vite Configuration with PWA Support
@@ -50,10 +51,13 @@ export default defineConfig({
                 maximumFileSizeToCacheInBytes: 3 * 1024 * 1024, // 3 MiB
 
                 // The app shell answers every navigation by default. Let the
-                // help page load itself instead of being replaced by the app.
-                navigateFallbackDenylist: [/^\/help(\/|$)/],
+                // help page and the static legal pages (public/impressum/,
+                // public/datenschutz/) load themselves instead of being
+                // replaced by the app.
+                navigateFallbackDenylist: [/^\/help(\/|$)/, /^\/impressum(\/|$)/, /^\/datenschutz(\/|$)/],
             }
         }),
         createDevCspStylePlugin(),
+        createLegalPagesPlugin(),
     ]
 });

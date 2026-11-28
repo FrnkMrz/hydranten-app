@@ -21,6 +21,8 @@ export default {
         disclaimer_text: "Ne koristiti u hitnim slučajevima. Nema jamstva.\nPočetak podrazumijeva pristanak na korištenje podataka.",
         info_github: "Pogledaj na GitHubu",
         help_link: "Upute i pomoć",
+        imprint_link: "Impresum",
+        privacy_link: "Pravila privatnosti",
         lang_btn_aria: "Jezik / Language"
     },
     pwa: {
