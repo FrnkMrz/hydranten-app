@@ -21,6 +21,8 @@ export default {
         disclaimer_text: "緊急時には使用しないでください。保証はありません。\n開始はデータ使用への同意を意味します。",
         info_github: "GitHubで見る",
         help_link: "使い方とヘルプ",
+        imprint_link: "運営者情報",
+        privacy_link: "プライバシーポリシー",
         lang_btn_aria: "言語 / Language"
     },
     pwa: {

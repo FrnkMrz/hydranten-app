@@ -1,0 +1,116 @@
+/*
+ * Schlichte Gestaltung für Impressum und Datenschutzerklärung (public/impressum/, public/datenschutz/).
+ * Eigene Datei statt Inline-Stil, weil die Content-Security-Policy der Seiten nur Stylesheets von dieser
+ * Domain erlaubt. Farben folgen „Ember & Ink“ der App; heller und dunkler Modus über die Systemeinstellung.
+ */
+:root {
+  --text: #1c1917;
+  --muted: #57534e;
+  --background: #f7f4ee;
+  --surface: #ffffff;
+  --line: #e2ddd3;
+  --accent: #a4380c;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #f2eee6;
+    --muted: #bdb6aa;
+    --background: #0e0d0c;
+    --surface: #1a1816;
+    --line: #2f2b27;
+    --accent: #ff9a62;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+}
+
+main {
+  /* Lange deutsche Wörter („Datenschutzerklärung“, „Angemessenheitsbeschluss“) und Speicherschlüssel dürfen
+     auf schmalen Handys nicht über den Rand ragen: Silbentrennung nach Sprache, sonst Umbruch an beliebiger Stelle. */
+  overflow-wrap: break-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.legal-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 1.25rem 1rem;
+  margin-top: 1rem;
+}
+
+h1 {
+  font-size: 1.6rem;
+  line-height: 1.25;
+  margin: 0.5rem 0 0;
+}
+
+h2 {
+  font-size: 1.2rem;
+  margin: 1.75rem 0 0.25rem;
+}
+
+p,
+ul {
+  margin: 0.5rem 0;
+}
+
+ul {
+  padding-left: 1.25rem;
+}
+
+li + li {
+  margin-top: 0.25rem;
+}
+
+a {
+  color: var(--accent);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Allein stehende Links bekommen eine Tippfläche von mindestens 48 px. */
+.back-link,
+.language-switch a {
+  display: inline-block;
+  min-height: 48px;
+  line-height: 48px;
+}
+
+.language-switch {
+  color: var(--muted);
+  margin: 0;
+}
+
+.legal-meta {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+address {
+  font-style: normal;
+}
+
+h1,
+code {
+  overflow-wrap: anywhere;
+}
+
+code {
+  font-size: 0.9em;
+}

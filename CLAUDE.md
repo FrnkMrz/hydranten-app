@@ -89,6 +89,7 @@ Push to `main` triggers `.github/workflows/ci.yml`:
 ## Important Notes
 
 - The CSP in `index.html` restricts external connections — update it when adding new API endpoints
+- The privacy policy (`public/datenschutz/index.html`) must describe every data flow: a new host in the CSP, new browser storage, a changed retention or changeset tag needs a matching update there (`tests/legal-pages.test.js` checks the CSP hosts)
 - Version string appears in `auth.js` and `osm.js` as User-Agent — keep in sync with `package.json`
 - Service worker cache version in `public/sw.js` must be bumped manually on breaking changes
 - GPS offset: the app positions the marker 3m ahead of the user (based on compass heading) because the photographer stands behind the hydrant

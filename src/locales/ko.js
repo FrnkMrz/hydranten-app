@@ -21,6 +21,8 @@ export default {
         disclaimer_text: "비상시 사용 금지. 보증 없음.\n시작은 데이터 사용 동의를 의미합니다。",
         info_github: "GitHub에서 보기",
         help_link: "사용법 및 도움말",
+        imprint_link: "법적 고지",
+        privacy_link: "개인정보 처리방침",
         lang_btn_aria: "언어 / Language"
     },
     pwa: {

@@ -21,6 +21,8 @@ export default {
         disclaimer_text: "لا تستخدم في حالات الطوارئ. لا ضمانات.\nالبدء يعني الموافقة على استخدام البيانات.",
         info_github: "عرض على GitHub",
         help_link: "الدليل والمساعدة",
+        imprint_link: "البيانات القانونية",
+        privacy_link: "سياسة الخصوصية",
         lang_btn_aria: "اللغة / Language"
     },
     pwa: {

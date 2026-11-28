@@ -4,6 +4,7 @@ import { APP_VERSION, APP_NAME } from '../version.js';
 import { initMapStyleControls } from '../controllers/map-style-controller.js';
 import { initGamificationWidget } from '../controllers/gamification-controller.js';
 import { icon } from './icons.js';
+import { renderLegalLinks } from './legal-links.js';
 
 export function renderSettingsView() {
   // Check Login Status for Dynamic UI
@@ -211,17 +212,8 @@ export function initSettingsView(element, onBack, onHistory, onShowRankList) {
                         ${icon('question', 'w-4 h-4')} ${t('intro.help_link')}
                     </a>
 
-                    <div class="border-l border-ivory/20 pl-4 py-1">
-                        <h4 class="hj-eyebrow mb-2">${t('intro.info_impressum')}</h4>
-                        <p class="text-xs text-ivory/50 mb-1">${t('legal.tmg_header')}</p>
-                        <p>Frank März</p>
-                        <p>Kersbacher Weg 3</p>
-                        <p>91220 Schnaittach</p>
-                        <p>Deutschland</p>
-                        <br>
-                        <p><strong>Kontakt:</strong></p>
-                        <p>Tel: +499153/9229501</p>
-                        <p>E-Mail: info@openfiremap.org</p>
+                    <div class="border-l border-ivory/20 pl-4 py-1 flex flex-col">
+                        ${renderLegalLinks()}
                     </div>
 
                     <div>
