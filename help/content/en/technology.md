@@ -31,7 +31,7 @@ The app runs entirely in the browser. It talks directly to OpenStreetMap, the da
 | **vite-plugin-pwa / Workbox** | Service worker: app files available offline, update notice. |
 | **geolib** | Geodesic calculation of the 3-meter offset. |
 | **piexifjs** | Writing the GPS position into the image data (EXIF) of the saved photo. |
-| **pmtiles** and vector tiles | Reading the regional hydrant dataset and the OpenFireMap map. |
+| **pmtiles** and vector tiles | Reading the country hydrant datasets and the OpenFireMap map. |
 | **MapLibre GL** | Drawing the OpenFireMap basemap as a vector map (WebGL). |
 
 The app is a **progressive web app**. The service worker stores the app itself (HTML, JavaScript, CSS, icons) so it starts quickly. Map tiles and hydrant data need a connection. Once an hour the app looks for a new version and then asks before reloading, so an entry you have started is never lost.
@@ -39,15 +39,15 @@ The app is a **progressive web app**. The service worker stores the app itself (
 ## Where the hydrants come from {#daten-laden}
 
 :::diagram loading
-First the fast regional dataset, then the live update from Overpass. Outside the region the app asks Overpass directly.
+First the fast dataset of the country, then the live update from Overpass. Outside the covered countries the app asks Overpass directly.
 :::
 
 The app loads all points tagged `emergency=fire_hydrant`, `water_tank`, `suction_point` and `defibrillator` in the visible map area, from zoom level 14.
 
 :::steps
-1. **Regional dataset:** if the area is in Germany, Austria, Switzerland, Liechtenstein or Luxembourg, the app reads the points from a PMTiles file produced by the [OpenFireMap pipeline](https://openfiremap.org/) (`pipeline.openfiremap.org`). The file is regularly generated from OpenStreetMap. The app uses HTTP range requests to load only the tiles it needs, so the map fills within a few hundred milliseconds.
-2. **Live update:** the app then asks Overpass only for points **newer** than the dataset (`newer:`). They replace the old ones. If the update fails, the regional data stays visible.
-3. **Overpass direct:** outside the region, or if the dataset can’t be reached, all points come from Overpass.
+1. **Country dataset:** the [OpenFireMap pipeline](https://openfiremap.org/) (`pipeline.openfiremap.org`) generates PMTiles files from OpenStreetMap: one for Germany, Austria, Switzerland, Liechtenstein and Luxembourg (every night) and one each for the other countries of Europe and for Japan, Taiwan and Malaysia with Singapore and Brunei (mostly once a week). Russia, Ukraine, Belarus and Turkey are not included. A list (`eu/regions.json`) says which country files exist. The app only takes the file of the country the area lies in. At a border it reads both countries and merges the points. If one of the countries is missing, step 3 applies. The app uses HTTP range requests to load only the tiles it needs, so the map fills within a few hundred milliseconds.
+2. **Live update:** the app then asks Overpass only for points **newer** than the dataset (`newer:`). With two countries the older date counts. These points replace the old ones. If the update fails, the dataset stays visible. If a country dataset is older than ten days, the app loads the whole area from Overpass instead.
+3. **Overpass direct:** outside the covered countries, or if a dataset can’t be reached, all points come from Overpass.
 :::
 
 **Resilience with Overpass.** The public Overpass servers are often busy. The app therefore cycles through four instances: `overpass-api.de`, `lz4.overpass-api.de`, `z.overpass-api.de` and `overpass.kumi.systems`. On network errors, timeouts (12 s per request), overload (429, 5xx) or other HTTP errors, the next one takes over. A server that has just throttled pauses for 30 to 90 seconds. Only on HTTP 400 does the app stop at once, because a malformed query fails on every server.
@@ -62,7 +62,7 @@ The map is available for Germany, Austria and Switzerland. Outside that area, or
 
 ## Visible at once {#sofort-sichtbar}
 
-After an upload it takes a while until Overpass and the regional dataset know about the change. So that you still see your hydrant straight away, the app remembers new, changed and deleted points in browser storage (`created_hydrants`, `updated_hydrants`, `deleted_hydrants`). When drawing the map it lays this list over the loaded data. This technique is called an **optimistic UI**.
+After an upload it takes a while until Overpass and the country dataset know about the change. So that you still see your hydrant straight away, the app remembers new, changed and deleted points in browser storage (`created_hydrants`, `updated_hydrants`, `deleted_hydrants`). When drawing the map it lays this list over the loaded data. This technique is called an **optimistic UI**.
 
 ## The 3-meter offset {#versatz}
 
@@ -156,7 +156,7 @@ Found a security issue? Please don’t report it publicly; write to [info@openfi
 | --- | --- | --- |
 | GitHub Pages (hydrantenjaeger.de) | IP address (host’s server log) | When opening the app and the docs |
 | Map tiles: OpenStreetMap, Esri, OpenTopoMap | IP address, map area | When showing the map, depending on map style |
-| OpenFireMap pipeline | IP address, map area | When loading hydrants in DE, AT, CH, LI, LU and the OpenFireMap map in DE, AT, CH |
+| OpenFireMap pipeline | IP address, map area | When loading hydrants in almost all of Europe, Japan, Taiwan, Malaysia, Singapore and Brunei and the OpenFireMap map in DE, AT, CH |
 | Overpass servers | IP address, map area, your OSM name for the rank | When loading hydrants, for the rank |
 | Nominatim | IP address, hydrant position | When uploading (place name for the comment) |
 | OpenStreetMap | Token, hydrant data, position | When signing in, uploading, editing, deleting |

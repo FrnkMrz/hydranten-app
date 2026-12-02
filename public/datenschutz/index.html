@@ -2,7 +2,7 @@
 <!--
   Datenschutzerklärung für Hydranten Jäger, Deutsch und Englisch auf einer Seite (englisch unter #en).
 
-  Jede Aussage beschreibt den tatsächlichen Code (Stand 28.11.2026). Wer etwas am Datenfluss ändert (neuer Dienst,
+  Jede Aussage beschreibt den tatsächlichen Code (Stand 02.12.2026). Wer etwas am Datenfluss ändert (neuer Dienst,
   neuer Host in der CSP von index.html, neue Browser-Speicherung, andere Speicherdauer, andere Changeset-Tags),
   muss diese Seite im selben Pull Request mit anpassen. Quellen im Code:
    - Hosting: CNAME (hydrantenjaeger.de), .github/workflows/ci.yml (GitHub Pages). Kein eigener Server, keine
@@ -16,7 +16,7 @@
      src/services/photo-service.js. Das Foto liegt nur im Speicher (state.capturedBlob in src/main.js).
    - Standort und Kompass: src/services/geo.js, src/components/intro-view.js, src/components/camera-view.js.
    - Hosts im Browser: Content-Security-Policy in index.html; Kartenbilder src/components/intro-view.js und
-     src/components/confirm/map.js; Hydrantendaten src/services/regional-data.js (pipeline.openfiremap.org, DNS: Cloudflare)
+     src/components/confirm/map.js; Hydrantendaten src/services/regional-data.js und src/services/regional-sources.js (pipeline.openfiremap.org, DNS: Cloudflare)
      und src/services/overpass.js; Rang src/services/gamification.js; Verlauf und Schreiben src/services/osm.js;
      Nominatim src/services/osm.js und src/services/photo-service.js; Anmeldung src/services/auth.js.
    - Changeset-Tags created_by, comment, locale: src/services/osm.js, src/version.js.
@@ -107,7 +107,7 @@
         <ul>
           <li>Basiskarte: OpenStreetMap (tile.openstreetmap.org) als Standard und als Rückfall außerhalb der DACH-Abdeckung. Wenn OpenFireMap ausgewählt ist und die Ansicht innerhalb Deutschlands, Österreichs oder der Schweiz sowie der verfügbaren PMTiles-Abdeckung liegt, lädt Ihr Browser Vektorkacheln von pipeline.openfiremap.org (Cloudflare, Inc., USA) und zeichnet sie selbst. Fehlt die Freigabe oder schlägt das Laden fehl, bleibt OpenStreetMap sichtbar. Die Schriftdateien liegen auf dieser Website. OSM- und Protomaps-Quellenangaben werden auf der Karte angezeigt.</li>
           <li>Weitere Kartenarten: OpenTopoMap (opentopomap.org) oder Esri (server.arcgisonline.com, USA) für das Luftbild, nur wenn Sie diese Kartenart wählen.</li>
-          <li>Vorberechnete Hydrantendaten für Deutschland, Österreich, die Schweiz, Liechtenstein und Luxemburg: OpenFireMap (pipeline.openfiremap.org), ausgeliefert über Cloudflare (Cloudflare, Inc., USA), ohne eigene Statistik.</li>
+          <li>Vorberechnete Hydrantendaten für Deutschland, Österreich, die Schweiz, Liechtenstein, Luxemburg, die übrigen Länder Europas (ohne Russland, Ukraine, Belarus und Türkei) sowie Japan, Taiwan, Malaysia, Singapur und Brunei: OpenFireMap (pipeline.openfiremap.org), ausgeliefert über Cloudflare (Cloudflare, Inc., USA), ohne eigene Statistik. Außerhalb Deutschlands, Österreichs, der Schweiz, Liechtensteins und Luxemburgs lädt Ihr Browser dazu zuerst die Liste der Länder-Dateien (eu/regions.json) und dann nur die Datei des Landes, in dem der Kartenausschnitt liegt (an Grenzen auch die des Nachbarlandes).</li>
           <li>Aktuelle Hydrantendaten und der Abgleich mit den neuesten Änderungen: Overpass API (overpass-api.de, FOSSGIS e.V., Deutschland; Ausweichserver overpass.kumi.systems, Kumi Systems, Österreich). Für die Rangabzeichen fragt die App dort auch ab, wie viele Hydranten unter Ihrem OSM-Benutzernamen eingetragen sind.</li>
           <li>Ortsnamen: Nominatim der OpenStreetMap Foundation (nominatim.openstreetmap.org), nur beim Speichern in OpenStreetMap und beim Speichern oder Teilen eines Fotos; übertragen wird die Position des Hydranten.</li>
           <li>Ihr Profilbild lädt der Browser von der Adresse, die OpenStreetMap dafür angibt: openstreetmap.org, dessen Speicher bei Amazon Web Services (USA) oder Gravatar (Automattic, Inc., USA), falls Sie dort eines hinterlegt haben.</li>
@@ -226,7 +226,7 @@
         <ul>
           <li>Basemap: OpenStreetMap (tile.openstreetmap.org) by default and as fallback outside the DACH coverage. If OpenFireMap is selected and the view is within Germany, Austria or Switzerland and the available PMTiles coverage, your browser loads vector tiles from pipeline.openfiremap.org (Cloudflare, Inc., USA) and renders them locally. OpenStreetMap remains visible if access is blocked or loading fails. Font files are served by this website. OSM and Protomaps sources are attributed on the map.</li>
           <li>Other map types: OpenTopoMap (opentopomap.org) or Esri (server.arcgisonline.com, USA) for aerial imagery, only when you choose that map type.</li>
-          <li>Pre-computed hydrant data for Germany, Austria, Switzerland, Liechtenstein and Luxembourg: OpenFireMap (pipeline.openfiremap.org), delivered through Cloudflare (Cloudflare, Inc., USA), without statistics of its own.</li>
+          <li>Pre-computed hydrant data for Germany, Austria, Switzerland, Liechtenstein, Luxembourg, the other countries of Europe (except Russia, Ukraine, Belarus and Turkey) and for Japan, Taiwan, Malaysia, Singapore and Brunei: OpenFireMap (pipeline.openfiremap.org), delivered through Cloudflare (Cloudflare, Inc., USA), without statistics of its own. Outside Germany, Austria, Switzerland, Liechtenstein and Luxembourg your browser first loads the list of country files (eu/regions.json) and then only the file of the country the map view lies in (at a border also the neighbouring country's).</li>
           <li>Current hydrant data and the check for the latest changes: Overpass API (overpass-api.de, FOSSGIS e.V., Germany; fallback server overpass.kumi.systems, Kumi Systems, Austria). For the rank badges the app also asks there how many hydrants are recorded under your OSM username.</li>
           <li>Place names: Nominatim of the OpenStreetMap Foundation (nominatim.openstreetmap.org), only when saving to OpenStreetMap and when saving or sharing a photo; the position of the hydrant is transmitted.</li>
           <li>Your browser loads your profile picture from the address OpenStreetMap gives for it: openstreetmap.org, its storage at Amazon Web Services (USA), or Gravatar (Automattic, Inc., USA) if you have set one up there.</li>
@@ -275,7 +275,7 @@
           is the Bavarian Data Protection Authority (BayLDA), Promenade 18, 91522 Ansbach, Germany.
         </p>
       </section>
-      <p class="legal-meta">Stand / As of: 28.11.2026</p>
+      <p class="legal-meta">Stand / As of: 02.12.2026</p>
     </main>
   </body>
 </html>

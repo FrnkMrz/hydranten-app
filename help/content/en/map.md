@@ -56,7 +56,7 @@ While loading, a small notice at the top tells you what is going on:
 - *“Existing data – update failed”*: you see the points loaded last. Recent changes may be missing.
 - *“Map data is currently unavailable”*: no connection to any data source. Check your network and tap the location button.
 
-In Germany, Austria, Switzerland, Liechtenstein and Luxembourg the hydrants come from a fast regional dataset by OpenFireMap. The app then checks OpenStreetMap live for anything changed since. Everywhere else it asks OpenStreetMap (Overpass) directly. The details are on the [Technology](../technology/#daten-laden) page.
+In almost all of Europe and in Japan, Taiwan, Malaysia, Singapore and Brunei the hydrants come from fast datasets by OpenFireMap, one per country. The app then checks OpenStreetMap live for anything changed since. Everywhere else it asks OpenStreetMap (Overpass) directly. Not included are, for example, Russia, Ukraine, Belarus, Turkey, the Americas and Africa. The details are on the [Technology](../technology/#daten-laden) page.
 
 ## Map style {#kartenstil}
 

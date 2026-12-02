@@ -56,7 +56,7 @@ Beim Laden zeigt oben ein kleiner Hinweis, was gerade passiert:
 - *„Vorhandene Daten – Aktualisierung fehlgeschlagen“*: Du siehst die zuletzt geladenen Punkte. Neue Änderungen fehlen eventuell.
 - *„Kartendaten derzeit nicht verfügbar“*: Keine Verbindung zu einer Datenquelle. Prüfe dein Netz und tippe auf den Standort-Knopf.
 
-In Deutschland, Österreich, der Schweiz, Liechtenstein und Luxemburg kommen die Hydranten aus einem schnellen regionalen Datensatz von OpenFireMap. Was danach in OpenStreetMap geändert wurde, gleicht die App live ab. Überall sonst fragt sie direkt bei OpenStreetMap (Overpass) an. Die Einzelheiten stehen auf der Seite [Technik](../technology/#daten-laden).
+In fast ganz Europa sowie in Japan, Taiwan, Malaysia, Singapur und Brunei kommen die Hydranten aus schnellen Datensätzen von OpenFireMap, einem je Land. Was danach in OpenStreetMap geändert wurde, gleicht die App live ab. Überall sonst fragt sie direkt bei OpenStreetMap (Overpass) an. Nicht dabei sind zum Beispiel Russland, die Ukraine, Belarus, die Türkei, Nord- und Südamerika und Afrika. Die Einzelheiten stehen auf der Seite [Technik](../technology/#daten-laden).
 
 ## Kartenstil {#kartenstil}
 

@@ -30,7 +30,7 @@ Zum Ansehen der Karte nicht. Zum Hochladen, Bearbeiten und Löschen schon, denn 
 
 ### Funktioniert die App überall? {#weltweit}
 
-Ja, weltweit. In Deutschland, Österreich, der Schweiz, Liechtenstein und Luxemburg lädt die Karte besonders schnell, weil es dort einen eigenen Datensatz gibt. Anderswo kommen die Daten direkt aus OpenStreetMap.
+Ja, weltweit. In fast ganz Europa sowie in Japan, Taiwan, Malaysia, Singapur und Brunei lädt die Karte besonders schnell, weil es dort für jedes Land einen eigenen Datensatz gibt. Anderswo kommen die Daten direkt aus OpenStreetMap. Das dauert etwas länger.
 
 ### Wann sehen andere meinen Hydranten? {#sichtbar}
 
