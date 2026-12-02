@@ -8,9 +8,13 @@ import { Marked } from 'marked';
 
 const { pages, languages } = buildHelpPages({ write: false, strict: true });
 const entries = Object.entries(pages);
+const pageLanguage = (file) => {
+  const candidate = file.split('/')[1];
+  return languages.includes(candidate) ? candidate : 'de';
+};
 
 describe('docs build', () => {
-  it('builds the start page and every guide page in German and English', () => {
+  it('builds the start page and every guide page in every docs language', () => {
     expect(languages).toEqual(expect.arrayContaining(['de', 'en']));
     const slugs = listArticles(process.cwd());
     expect(slugs.length).toBeGreaterThanOrEqual(10);
@@ -24,7 +28,8 @@ describe('docs build', () => {
   });
 
   it.each(entries)('%s links to the app and to the legal pages in its language', (file, html) => {
-    const english = file.startsWith('help/en/');
+    const language = pageLanguage(file);
+    const english = language !== 'de';
     expect(html).toContain('href="/"');
     expect(html).toContain(`href="/impressum/${english ? '#en' : ''}"`);
     expect(html).toContain(`href="/datenschutz/${english ? '#en' : ''}"`);
@@ -39,7 +44,7 @@ describe('docs build', () => {
 
   it('marks the language of every page and offers every docs language', () => {
     for (const [file, html] of entries) {
-      const lang = file.startsWith('help/en/') ? 'en' : 'de';
+      const lang = pageLanguage(file);
       expect(html, file).toContain(`<html lang="${lang}"`);
       for (const code of languages) expect(html, file).toContain(`hreflang="${code}"`);
     }
@@ -83,7 +88,10 @@ describe('link from the app to the docs', () => {
   it('leads to the docs in the app language, otherwise to English', () => {
     expect(helpHref('de')).toBe('./help/');
     expect(helpHref('en')).toBe('./help/en/');
-    expect(helpHref('pl')).toBe('./help/en/');
+    for (const code of DOCS_LANGUAGES) {
+      expect(helpHref(code)).toBe(code === 'de' ? './help/' : './help/' + code + '/');
+    }
+    expect(helpHref('xx')).toBe('./help/en/');
     expect(helpUrl('de', 'faq')).toBe('/help/faq/');
     expect(helpUrl('en', 'faq')).toBe('/help/en/faq/');
   });

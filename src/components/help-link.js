@@ -7,7 +7,11 @@ import { icon } from './icons.js';
  * every other docs language at /help/<lang>/. App languages without docs yet
  * land on the English docs.
  */
-export const DOCS_LANGUAGES = ['de', 'en'];
+const helpTextFiles = import.meta.glob('../../help/text/*.json', { eager: true });
+export const DOCS_LANGUAGES = Object.keys(helpTextFiles)
+    .map((path) => path.match(/\/([^/]+)\.json$/)?.[1])
+    .filter(Boolean)
+    .sort();
 
 export function helpHref(language = lang) {
     if (language === 'de') return './help/';
