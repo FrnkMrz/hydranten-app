@@ -1,0 +1,237 @@
+    <!-- Hero -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap">
+        <div class="hero-copy">
+          <p class="eyebrow">{{hero.eyebrow}}</p>
+          <h1 class="display" id="hero-title">{{hero.title}}</h1>
+          <p class="lead">{{hero.lead}}</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="/">
+              <span>{{hero.cta}}</span>
+              <span class="btn-disc"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></span>
+            </a>
+            <a class="btn btn-ghost" href="#anleitung">{{hero.how}}</a>
+          </div>
+          <p class="hero-note">
+            <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+            <span>{{hero.note}}</span>
+          </p>
+        </div>
+
+        <div class="radar" aria-hidden="true">
+          <span class="radar-ring"></span>
+          <span class="radar-ring"></span>
+          <span class="radar-ring"></span>
+          <span class="radar-sweep"></span>
+          <span class="radar-dot d1"></span>
+          <span class="radar-dot d2"></span>
+          <span class="radar-dot d3"></span>
+          <span class="radar-dot d4"></span>
+          <span class="radar-core"><svg class="icon"><use href="#t-pillar"/></svg></span>
+          <span class="radar-pill p1"><svg class="icon ember"><use href="#i-distance"/></svg><span>{{radar.ahead}}</span></span>
+          <span class="radar-pill p2"><svg class="icon aqua"><use href="#i-compass"/></svg><span>{{radar.tags}}</span></span>
+          <span class="radar-pill p3"><svg class="icon ok"><use href="#i-check-circle"/></svg><span>{{radar.saved}}</span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Steps -->
+    <section class="section" id="anleitung" aria-labelledby="steps-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">{{steps.eyebrow}}</p>
+          <h2 class="display" id="steps-title">{{steps.title}}</h2>
+          <p>{{steps.sub}}</p>
+        </div>
+
+        <ul class="prereq" aria-label="{{prereq.aria}}">
+          <li>
+            <svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>
+            <span><strong>{{prereq.osm_title}}</strong><span>{{prereq.osm_text}}</span></span>
+          </li>
+          <li>
+            <svg class="icon" aria-hidden="true"><use href="#i-locate"/></svg>
+            <span><strong>{{prereq.location_title}}</strong><span>{{prereq.location_text}}</span></span>
+          </li>
+          <li>
+            <svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg>
+            <span><strong>{{prereq.camera_title}}</strong><span>{{prereq.camera_text}}</span></span>
+          </li>
+        </ul>
+
+        <ol class="steps">
+          <li class="step">
+            <div class="step-top">
+              <span class="step-num" aria-hidden="true">01</span>
+              <span class="step-icon"><svg class="icon" aria-hidden="true"><use href="#i-distance"/></svg></span>
+            </div>
+            <h3>{{step1.title}}</h3>
+            <p>{{step1.text}}</p>
+            <a class="step-more" href="{{@home}}capture/#drei-meter">{{steps.more}} <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+          </li>
+          <li class="step">
+            <div class="step-top">
+              <span class="step-num" aria-hidden="true">02</span>
+              <span class="step-icon"><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg></span>
+            </div>
+            <h3>{{step2.title}}</h3>
+            <p>{{step2.text}}</p>
+            <a class="step-more" href="{{@home}}capture/#foto">{{steps.more}} <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+          </li>
+          <li class="step">
+            <div class="step-top">
+              <span class="step-num" aria-hidden="true">03</span>
+              <span class="step-icon"><svg class="icon" aria-hidden="true"><use href="#i-pencil"/></svg></span>
+            </div>
+            <h3>{{step3.title}}</h3>
+            <p>{{step3.text}}</p>
+            <a class="step-more" href="{{@home}}form/">{{steps.more}} <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+          </li>
+          <li class="step">
+            <div class="step-top">
+              <span class="step-num" aria-hidden="true">04</span>
+              <span class="step-icon"><svg class="icon" aria-hidden="true"><use href="#i-cloud-up"/></svg></span>
+            </div>
+            <h3>{{step4.title}}</h3>
+            <p>{{step4.text}}</p>
+            <a class="step-more" href="{{@home}}form/#hochladen">{{steps.more}} <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- The app at a glance: phone screenshot with numbered markers -->
+    <section class="section" id="ueberblick" aria-labelledby="glance-title">
+      <div class="wrap explorer" data-explorer>
+        <div class="explorer-copy">
+          <p class="eyebrow">{{glance.eyebrow}}</p>
+          <h2 class="display" id="glance-title">{{glance.title}}</h2>
+          <p>{{glance.sub}}</p>
+          <ol class="legend">
+            <li><button type="button"><span class="legend-num">1</span><span><strong>{{glance.hydrant}}</strong>{{glance.hydrant_text}}</span></button></li>
+            <li><button type="button"><span class="legend-num">2</span><span><strong>{{glance.aed}}</strong>{{glance.aed_text}}</span></button></li>
+            <li><button type="button"><span class="legend-num">3</span><span><strong>{{glance.me}}</strong>{{glance.me_text}}</span></button></li>
+            <li><button type="button"><span class="legend-num">4</span><span><strong>{{glance.locate}}</strong>{{glance.locate_text}}</span></button></li>
+            <li><button type="button"><span class="legend-num">5</span><span><strong>{{glance.start}}</strong>{{glance.start_text}}</span></button></li>
+            <li><button type="button"><span class="legend-num">6</span><span><strong>{{glance.account}}</strong>{{glance.account_text}}</span></button></li>
+          </ol>
+          <a class="btn btn-ghost" href="{{@home}}map/">{{glance.more}}</a>
+        </div>
+        <div class="explorer-phone">
+          <div class="phone-frame">
+            <div class="shot-canvas">
+              <img src="{{@img:home}}" alt="{{glance.alt}}" width="780" height="1688" loading="lazy" decoding="async">
+              <span class="spot" aria-hidden="true" {{@spot:home:hydrant}}>1</span>
+              <span class="spot" aria-hidden="true" {{@spot:home:aed}}>2</span>
+              <span class="spot" aria-hidden="true" {{@spot:home:me}}>3</span>
+              <span class="spot" aria-hidden="true" {{@spot:home:locate}}>4</span>
+              <span class="spot" aria-hidden="true" {{@spot:home:start}}>5</span>
+              <span class="spot" aria-hidden="true" {{@spot:home:account}}>6</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 metre explainer -->
+    <section class="section" aria-labelledby="offset-title">
+      <div class="wrap feature">
+        <div class="feature-copy">
+          <p class="eyebrow">{{offset.eyebrow}}</p>
+          <h2 class="display" id="offset-title">{{offset.title}}</h2>
+          <p>{{offset.text}}</p>
+          <ul class="tips">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>{{offset.tip1}}</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>{{offset.tip2}}</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>{{offset.tip3}}</span></li>
+          </ul>
+          <a class="btn btn-ghost" href="{{@home}}technology/#versatz">{{offset.more}}</a>
+        </div>
+
+        <figure class="panel" aria-label="{{diagram.aria}}">
+          <svg class="offset-sketch" viewBox="0 0 360 170" role="img" aria-hidden="true">
+            <defs>
+              <linearGradient id="cone" x1="0" x2="1" y1="0" y2="0">
+                <stop offset="0" stop-color="#f0683a" stop-opacity="0.45" />
+                <stop offset="1" stop-color="#f0683a" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <text x="160" y="28" text-anchor="middle" font-size="11" letter-spacing="2">{{diagram.heading}}</text>
+            <path d="M60 90 L270 38 L270 142 Z" fill="url(#cone)" />
+            <circle cx="60" cy="90" r="19" fill="none" stroke="rgba(244,239,230,0.18)" />
+            <circle cx="60" cy="90" r="9" fill="#f4efe6" />
+            <line x1="84" y1="90" x2="266" y2="90" stroke="rgba(244,239,230,0.55)" stroke-width="1.5" stroke-dasharray="3 6" stroke-linecap="round" />
+            <line x1="84" y1="82" x2="84" y2="98" stroke="rgba(244,239,230,0.55)" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="266" y1="82" x2="266" y2="98" stroke="rgba(244,239,230,0.55)" stroke-width="1.5" stroke-linecap="round" />
+            <text class="measure" x="175" y="78" text-anchor="middle" font-size="26">3 m</text>
+            <circle cx="292" cy="90" r="22" fill="rgba(232,71,43,0.12)" stroke="rgba(240,104,58,0.5)" />
+            <circle class="pulse" cx="292" cy="90" r="9" fill="none" stroke="#f0683a" stroke-width="1.5" />
+            <circle cx="292" cy="90" r="8" fill="#e8472b" />
+            <text class="label-strong" x="60" y="136" text-anchor="middle" font-size="14">{{diagram.you}}</text>
+            <text x="60" y="154" text-anchor="middle" font-size="12">{{diagram.gps}}</text>
+            <text class="label-strong" x="292" y="136" text-anchor="middle" font-size="14">{{diagram.hydrant}}</text>
+            <text x="292" y="154" text-anchor="middle" font-size="12">{{diagram.marker}}</text>
+          </svg>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Topics -->
+    <section class="section" id="themen" aria-labelledby="topics-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">{{topics.eyebrow}}</p>
+          <h2 class="display" id="topics-title">{{topics.title}}</h2>
+          <p>{{topics.sub}}</p>
+        </div>
+        <ul class="topics">
+          {{@topics}}
+        </ul>
+      </div>
+    </section>
+
+    <!-- Important -->
+    <section class="section" id="wichtig" aria-labelledby="important-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">{{important.eyebrow}}</p>
+          <h2 class="display" id="important-title">{{important.title}}</h2>
+        </div>
+        <div class="notes">
+          <article class="note">
+            <svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>
+            <div><h3>{{note.account_title}}</h3><p>{{note.account_text}}</p></div>
+          </article>
+          <article class="note">
+            <svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg>
+            <div><h3>{{note.photo_title}}</h3><p>{{note.photo_text}}</p></div>
+          </article>
+          <article class="note">
+            <svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg>
+            <div><h3>{{note.care_title}}</h3><p>{{note.care_text}}</p></div>
+          </article>
+          <article class="note">
+            <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+            <div><h3>{{note.privacy_title}}</h3><p>{{note.privacy_text}}</p></div>
+          </article>
+          <article class="note note-alert">
+            <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+            <div><h3>{{note.emergency_title}}</h3><p>{{note.emergency_text}}</p></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Outro -->
+    <section class="section" aria-labelledby="outro-title">
+      <div class="wrap">
+        <div class="outro">
+          <h2 class="display" id="outro-title">{{outro.title}}</h2>
+          <p>{{outro.text}}</p>
+          <a class="btn btn-primary" href="/">
+            <span>{{outro.cta}}</span>
+            <span class="btn-disc"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>

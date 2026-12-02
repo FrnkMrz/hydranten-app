@@ -50,6 +50,8 @@ npm run build        # Run tests + production build
 npm test             # Verify i18n completeness + run vitest
 npm run verify:i18n  # Check all locales against en.js baseline
 npm run preview      # Preview production build locally
+npm run help:build   # Build the docs pages (/help/) only
+npm run help:shots   # Retake docs screenshots (needs npm run dev running)
 ```
 
 ## Key Patterns
@@ -71,6 +73,9 @@ Created and deleted hydrants are cached in localStorage (`created_hydrants`, `de
 
 ### i18n
 Translations in `src/locales/*.js`. Access via `t('key.path')` from `services/i18n.js`. The `en.js` file is the reference — `scripts/verify-i18n.js` checks all locales for missing keys. German and English are critical (fail build if incomplete).
+
+### Docs (/help/)
+Multi-page docs generated at build time by `scripts/build-help.mjs` from `help/layout.html`, `help/article.html`, `help/pages/start.html`, `help/text/<lang>.json` and `help/content/<lang>/*.md` (Markdown with `:::figure`, `:::diagram`, `:::steps`, callout blocks). Generated `help/**/index.html` files are gitignored and become Vite entry points. Languages: one per `help/text/*.json` (currently de, en; keep `DOCS_LANGUAGES` in `src/components/help-link.js` in sync). Screenshots in `public/help/img/` and marker positions in `help/shots.json` come from `npm run help:shots` (Playwright against the dev server, simulated GPS/compass/camera/login, nothing written to OSM). A production build fails on missing texts, sections, screenshots or markers; the dev server only warns. When the UI changes, update the matching docs page and retake the screenshots. See `help/TRANSLATING.md`.
 
 ### Overpass Failover
 Queries cycle through 4 instances (overpass-api.de, lz4.overpass-api.de, z.overpass-api.de, overpass.kumi.systems) on network/server errors, timeouts, rate limits and HTTP errors. HTTP 400 is returned immediately because a malformed query will fail on every instance.

@@ -5,6 +5,7 @@ import { initMapStyleControls } from '../controllers/map-style-controller.js';
 import { initGamificationWidget } from '../controllers/gamification-controller.js';
 import { icon } from './icons.js';
 import { renderLegalLinks } from './legal-links.js';
+import { renderHelpLink } from './help-link.js';
 
 export function renderSettingsView() {
   // Check Login Status for Dynamic UI
@@ -109,7 +110,12 @@ export function renderSettingsView() {
                  </p>
               </div>
          </div>
-         
+
+         <!-- Docs -->
+         <div class="w-full max-w-sm mt-6 flex justify-center text-sm" id="settings-help">
+             ${renderHelpLink()}
+         </div>
+
          <!-- Force Reset Button -->
          <button id="reset-btn" class="w-full max-w-sm min-h-11 py-3 text-ivory/40 hover:text-ember-300 font-medium mt-6 transition text-xs underline underline-offset-4 decoration-ivory/20">
              ${t('settings.app_reset')}
@@ -208,9 +214,7 @@ export function initSettingsView(element, onBack, onHistory, onShowRankList) {
                 
                 <div class="space-y-5 text-sm leading-relaxed text-ivory/70">
                     <p><strong>${t('intro.title_pre')} ${t('intro.title_post')}</strong> (v${APP_VERSION})</p>
-                    <a href="./help/" target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-ivory underline underline-offset-4 decoration-ivory/30">
-                        ${icon('question', 'w-4 h-4')} ${t('intro.help_link')}
-                    </a>
+                    ${renderHelpLink()}
 
                     <div class="border-l border-ivory/20 pl-4 py-1 flex flex-col">
                         ${renderLegalLinks()}

@@ -1,0 +1,34 @@
+    <article class="article">
+      <header class="article-head">
+        <div class="wrap">
+          <nav class="crumbs" aria-label="{{article.crumbs}}"><a href="{{@home}}">{{ui.brand_docs}}</a> <span aria-hidden="true">/</span> <span aria-current="page">{{@nav}}</span></nav>
+          <p class="eyebrow">{{@eyebrow}}</p>
+          <h1 class="display">{{@title}}</h1>
+          <p class="lead">{{@lead}}</p>
+        </div>
+      </header>
+      <div class="wrap article-grid">
+        <aside class="toc-wrap">
+          <details class="toc" open>
+            <summary><span>{{article.toc}}</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+            <ol>{{@toc}}</ol>
+          </details>
+        </aside>
+        <div class="prose">
+{{@body}}
+        </div>
+      </div>
+      <div class="wrap">
+        <nav class="pager" aria-label="{{article.pager}}">{{@pager}}</nav>
+        <div class="article-cta">
+          <div>
+            <h2 class="display">{{article.cta_title}}</h2>
+            <p>{{article.cta_text}} <a href="mailto:info@openfiremap.org">info@openfiremap.org</a></p>
+          </div>
+          <div class="article-cta-actions">
+            <a class="btn btn-primary" href="/"><span>{{ui.to_app}}</span><span class="btn-disc"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></span></a>
+            <a class="btn btn-ghost" href="{{@home}}#themen">{{article.all_topics}}</a>
+          </div>
+        </div>
+      </div>
+    </article>
