@@ -48,13 +48,13 @@ export function renderConfirmView(editMode = false) {
              <button id="position-change-btn" class="hj-btn hj-btn-light min-h-11 px-3">${t('confirm.change_position')}</button>
            </div>
         </div>
-        <div id="position-mode-controls" class="absolute inset-0 z-[70] hidden flex-col justify-between bg-ink-950/25 p-4" style="padding-top:calc(1rem + env(safe-area-inset-top, 0px));padding-bottom:calc(1rem + env(safe-area-inset-bottom, 0px))">
+        <div id="position-mode-controls" class="pointer-events-none absolute inset-0 z-[70] hidden flex-col justify-between bg-ink-950/25 p-4" style="padding-top:calc(1rem + env(safe-area-inset-top, 0px));padding-bottom:calc(1rem + env(safe-area-inset-bottom, 0px))">
            <div class="self-center rounded-2xl bg-ink-950/85 px-4 py-3 text-center text-sm text-ivory shadow-xl" id="position-instruction">${t('confirm.position_instruction')}</div>
            <div class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-ember-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]" aria-hidden="true">${icon('locate', 'w-12 h-12')}</div>
            <div class="mt-auto grid grid-cols-3 gap-2">
-             <button id="position-original-btn" class="hj-btn hj-btn-ghost min-h-12 px-2 text-xs">${t('confirm.position_restore')}</button>
-             <button id="position-cancel-btn" class="hj-btn hj-btn-ghost min-h-12 px-2">${t('general.cancel')}</button>
-             <button id="position-apply-btn" class="hj-btn hj-btn-light min-h-12 px-2">${t('confirm.position_apply')}</button>
+             <button id="position-original-btn" class="pointer-events-auto hj-btn hj-btn-ghost min-h-12 px-2 text-xs">${t('confirm.position_restore')}</button>
+             <button id="position-cancel-btn" class="pointer-events-auto hj-btn hj-btn-ghost min-h-12 px-2">${t('general.cancel')}</button>
+             <button id="position-apply-btn" class="pointer-events-auto hj-btn hj-btn-light min-h-12 px-2">${t('confirm.position_apply')}</button>
            </div>
         </div>` : `
         <div class="absolute bottom-4 left-4 z-50">

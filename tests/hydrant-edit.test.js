@@ -41,6 +41,19 @@ describe('prepareHydrantUpdate', () => {
         expect(plan.tags['water_tank:volume']).toBe('30 m3');
     });
 
+    it('keeps an explicit AED description correction during type conversion', () => {
+        const tags = { emergency: 'fire_hydrant', 'fire_hydrant:type': 'pillar', description: 'Old AED text' };
+        const before = hydrantForm({ type: 'pillar', position: '', diameter: '', ref: '', note: '', sign: 'unknown', source: '' });
+        const plan = prepareHydrantUpdate(tags, before, {
+            ...before,
+            type: 'aed',
+            aedTags: { description: 'Corrected AED text' }
+        });
+
+        expect(plan.tags.description).toBe('Corrected AED text');
+        expect(plan.changedKeys).toContain('description');
+    });
+
     it('treats an explicit clear as removal without touching unrelated tags', () => {
         const tags = { emergency: 'fire_hydrant', 'fire_hydrant:type': 'pillar', ref: 'R', custom: 'keep' };
         const before = hydrantForm({ type: 'pillar', position: '', diameter: '', ref: 'R', note: '', sign: 'unknown', source: '' });

@@ -69,6 +69,9 @@ export function prepareHydrantUpdate(originalTags, originalForm, nextForm) {
         // Type conversion can remove hydrant-only tags, but it does not implicitly rewrite the
         // two independently meaningful OSM text tags. The note control edits only one of them.
         for (const key of ['note', 'description']) {
+            // When the AED form explicitly corrects its description, keep that plan. The
+            // hydrant note control is hidden in AED mode and must not overwrite it.
+            if (has(nextForm.aedTags, key)) continue;
             if (!noteChanged && has(snapshot, key)) result[key] = snapshot[key];
             else if (noteChanged && key === (has(snapshot, 'note') ? 'note' : has(snapshot, 'description') ? 'description' : 'note')) {
                 assignOrRemove(result, key, String(nextForm.note || '').trim());
