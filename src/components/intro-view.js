@@ -24,6 +24,7 @@ let hydrantLayer = null;
 
 import { t, lang, setLanguage } from '../services/i18n.js';
 import { escapeHTML } from '../utils/security.js';
+import { normalizeAvatarUrl } from '../services/auth.js';
 import { icon } from './icons.js';
 import { renderLegalLinks } from './legal-links.js';
 import { renderHelpLink } from './help-link.js';
@@ -43,9 +44,7 @@ export function renderIntroView() {
          // Security: Escape HTML special chars to prevent XSS from usernames
          name = escapeHTML(name);
 
-         const img = localStorage.getItem('osm_user_img');
-         // We trust img URL as it is validated by browser when setting src, 
-         // and CSP restricts sources.
+         const img = normalizeAvatarUrl(localStorage.getItem('osm_user_img'));
 
          if (img) {
             // Show Avatar
@@ -174,8 +173,8 @@ export function initIntroView(element, onStart, onSettings, onEdit) {
       // ... existing start logic ...
       btn.onclick = () => {
          // UI Feedback
-         // const originalText = btn.innerHTML;
-         btn.innerHTML = '<svg class="animate-spin h-5 w-5 text-white inline-block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> ' + btn.innerText;
+         const labelText = escapeHTML(btn.textContent?.trim() || '');
+         btn.innerHTML = `<svg class="animate-spin h-5 w-5 text-white inline-block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> ${labelText}`;
          btn.classList.add('opacity-75', 'cursor-wait', 'pointer-events-none');
 
          const startApp = () => {
@@ -598,11 +597,17 @@ export function initIntroView(element, onStart, onSettings, onEdit) {
    return () => {
       if (element && element._gpsPollInterval) {
          clearInterval(element._gpsPollInterval);
+         element._gpsPollInterval = null;
       }
       hydrantRequestState.latestRequestId++;
       hydrantRequestState.controller?.abort();
       hydrantLoadStatus.destroy();
       cleanupBasemap?.();
+      if (map) {
+         map.remove();
+         map = null;
+      }
+      hydrantLayer = null;
    };
 }
 
@@ -678,19 +683,29 @@ function updateHydrants(map, onEdit, loadStatus, requestState, { immediate = fal
          };
          const isNode = n => n && typeof n === 'object' && n.id !== null && n.id !== undefined &&
             Number.isFinite(n.lat) && Number.isFinite(n.lon);
-         localDeleted = readList('deleted_hydrants').map(String);
+         const now = Date.now();
+         const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
+         const rawDeleted = readList('deleted_hydrants');
+         const validDeleted = rawDeleted
+            .map(entry => (typeof entry === 'object' && entry !== null)
+               ? { id: String(entry.id), timestamp: Number(entry.timestamp) }
+               : { id: String(entry), timestamp: now })
+            .filter(entry => entry.id && Number.isFinite(entry.timestamp) && (now - entry.timestamp) < thirtyDaysMs);
+         if (validDeleted.length !== rawDeleted.length || rawDeleted.some(entry => typeof entry !== 'object' || entry === null)) {
+            localStorage.setItem('deleted_hydrants', JSON.stringify(validDeleted));
+         }
+         localDeleted = validDeleted.map(entry => entry.id);
          localCreated = readList('created_hydrants').filter(isNode);
          localUpdated = readList('updated_hydrants').filter(isNode);
 
          // Cleanup Created: Remove items older than 15 minutes or arguably if they appear in API (handled below)
-         const now = Date.now();
          const validCreated = localCreated.filter(n => (now - (n.timestamp || 0)) < 15 * 60 * 1000);
          if (validCreated.length !== localCreated.length) {
             localStorage.setItem('created_hydrants', JSON.stringify(validCreated));
             localCreated = validCreated;
          }
 
-         const validUpdated = localUpdated.filter(node => (now - (node.timestamp || 0)) < 30 * 24 * 60 * 60 * 1000);
+         const validUpdated = localUpdated.filter(node => (now - (node.timestamp || 0)) < thirtyDaysMs);
          if (validUpdated.length !== localUpdated.length) {
             localStorage.setItem('updated_hydrants', JSON.stringify(validUpdated));
             localUpdated = validUpdated;

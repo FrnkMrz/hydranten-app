@@ -22,6 +22,30 @@ function degToRational(deg) {
     ];
 }
 
+function dataUrlToBlob(dataUrl) {
+    const match = /^data:([^;,]+)?;base64,(.+)$/.exec(dataUrl);
+    if (!match) {
+        throw new Error('Invalid base64 data URL');
+    }
+    const mimeType = match[1] || 'image/jpeg';
+    const binary = atob(match[2]);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+    }
+    return new Blob([bytes], { type: mimeType });
+}
+
+function sanitizeFilenamePart(value) {
+    if (!value) return '';
+    return String(value)
+        // eslint-disable-next-line no-control-regex
+        .replace(/[\x00-\x1f<>:"/\\|?*]+/g, '_')
+        .replace(/\s+/g, '_')
+        .replace(/_+/g, '_')
+        .replace(/^[._]+|[._]+$/g, '');
+}
+
 /**
  * Add GPS EXIF data to a JPEG image blob
  * @param {Blob} imageBlob - Original image blob
@@ -75,9 +99,8 @@ export async function addExifGpsData(imageBlob, lat, lng) {
         // Insert EXIF into image
         const newDataUrl = piexif.insert(exifBytes, dataUrl);
 
-        // Convert back to blob
-        const response = await fetch(newDataUrl);
-        const newBlob = await response.blob();
+        // Convert back to blob without fetch(dataUrl), which is blocked by CSP connect-src
+        const newBlob = dataUrlToBlob(newDataUrl);
 
         console.log(`✅ EXIF GPS added: ${lat.toFixed(6)}, ${lng.toFixed(6)}`);
         return newBlob;
@@ -124,9 +147,9 @@ export async function generateFilename(location, tags = {}) {
             const data = await response.json();
             const addr = data.address || {};
 
-            // Extract components (NO postal code)
-            const city = addr.city || addr.town || addr.village || addr.municipality || '';
-            const street = (addr.road || addr.pedestrian || addr.footway || addr.path || '').replace(/\s+/g, '_');
+            // Extract components (NO postal code) and sanitize for safe filenames
+            const city = sanitizeFilenamePart(addr.city || addr.town || addr.village || addr.municipality || '');
+            const street = sanitizeFilenamePart(addr.road || addr.pedestrian || addr.footway || addr.path || '');
 
             // Build filename with timestamp
             if (city && street) {

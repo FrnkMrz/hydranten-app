@@ -1,6 +1,23 @@
 import { t } from '../services/i18n.js';
 import { icon } from './icons.js';
 
+const DIALOG_CLASS = "hj-backdrop m-0 border-0 fixed inset-0 z-[100] open:flex items-center justify-center p-5 w-full h-full max-w-full max-h-full transition-opacity duration-200";
+
+function openModalDialog(dialog) {
+    if (typeof dialog.showModal === 'function') {
+        dialog.showModal();
+    } else {
+        dialog.setAttribute('open', '');
+    }
+}
+
+function closeModalDialog(dialog) {
+    if (typeof dialog.close === 'function' && dialog.open) {
+        dialog.close();
+    }
+    dialog.remove();
+}
+
 /**
  * Shows a generic overlay for async processes with logging, success, and error states.
  * 
@@ -13,17 +30,32 @@ import { icon } from './icons.js';
  * @param {number} options.autoCloseDelay - Delay in ms for auto-close (default: 2000).
  */
 export function showProcessOverlay(parentElement, title, promiseAction, options = {}) {
-    const overlay = document.createElement('div');
-    overlay.className = "hj-backdrop absolute inset-0 z-[100] flex items-center justify-center p-5 transition-opacity duration-200";
-
-    // Ensure parent is relative or static so absolute works, but usually we attach to #app which is relative/static.
-    // Ideally parent should be relative if we want it strictly inside. 
-    // If parent is body, fixed might be better, but existing code used absolute on #app.
-    // Let's stick to absolute for now as per existing pattern.
+    const overlay = document.createElement('dialog');
+    overlay.className = DIALOG_CLASS;
+    overlay.setAttribute('aria-labelledby', 'process-overlay-title');
+    overlay.setAttribute('closedby', 'none');
 
     parentElement.appendChild(overlay);
+    openModalDialog(overlay);
 
     const logs = [];
+    let settled = false;
+    let settledError = null;
+    let settledResult = null;
+    let isClosing = false;
+
+    const handleClose = (error, result) => {
+        if (isClosing) return;
+        isClosing = true;
+        closeOverlay(overlay, options.onClose, error, result);
+    };
+
+    overlay.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        if (settled) {
+            handleClose(settledError, settledResult);
+        }
+    });
 
     const render = (result = null, error = null) => {
         const linesHtml = logs.map(line =>
@@ -35,9 +67,9 @@ export function showProcessOverlay(parentElement, title, promiseAction, options 
         let content = `
             <div class="hj-dialog ${error ? 'hj-dialog-error' : ''} flex flex-col items-center w-full max-w-sm p-6">
                 ${getHeaderIcon(result, error)}
-                <h2 class="hj-wordmark text-[1.9rem] mb-5 text-center">
+                <h1 id="process-overlay-title" class="hj-wordmark text-[1.9rem] mb-5 text-center">
                    <span>${getHeaderText(title, result, error)}</span>
-                </h2>
+                </h1>
                 
                 <div class="w-full space-y-1.5 mb-6 max-h-60 overflow-y-auto custom-scrollbar border border-ivory/10 p-4 rounded-2xl">
                    ${linesHtml}
@@ -50,10 +82,10 @@ export function showProcessOverlay(parentElement, title, promiseAction, options 
                 <div class="w-full text-ember-300 p-4 rounded-2xl text-xs leading-relaxed font-mono mb-5 break-words custom-scrollbar overflow-auto max-h-32 border border-ember-400/35">
                    ${escapeHtml(error.message || String(error))}
                 </div>
-                <button id="overlay-close-btn" class="hj-btn hj-btn-ghost w-full">
+                <button id="overlay-close-btn" type="button" class="hj-btn hj-btn-ghost w-full" autofocus>
                     ${t('general.close')}
                 </button>
-                ${error.code === 'OSM_CONFLICT' ? `<button id="overlay-conflict-btn" class="hj-btn hj-btn-light w-full mt-2">${t('upload_log.compare_reload')}</button>` : ''}
+                ${error.code === 'OSM_CONFLICT' ? `<button id="overlay-conflict-btn" type="button" class="hj-btn hj-btn-light w-full mt-2">${t('upload_log.compare_reload')}</button>` : ''}
             `;
         } else if (result) {
             // Success State
@@ -74,7 +106,7 @@ export function showProcessOverlay(parentElement, title, promiseAction, options 
             }
 
             content += `
-                <button id="overlay-close-btn" class="hj-btn hj-btn-light w-full">
+                <button id="overlay-close-btn" type="button" class="hj-btn hj-btn-light w-full" autofocus>
                     ${t('general.done')}
                 </button>
             `;
@@ -94,13 +126,13 @@ export function showProcessOverlay(parentElement, title, promiseAction, options 
         const closeBtn = overlay.querySelector('#overlay-close-btn');
         if (closeBtn) {
             closeBtn.onclick = () => {
-                closeOverlay(overlay, options.onClose, error, result);
+                handleClose(error, result);
             };
         }
         const conflictBtn = overlay.querySelector('#overlay-conflict-btn');
         if (conflictBtn) conflictBtn.onclick = () => {
             conflictBtn.disabled = true;
-            closeOverlay(overlay, options.onClose, error, null);
+            handleClose(error, null);
             options.onConflict?.(error);
         };
     };
@@ -116,7 +148,10 @@ export function showProcessOverlay(parentElement, title, promiseAction, options 
     // Execute Promise
     promiseAction(addLog)
         .then(res => {
-            render(res || true); // Pass true if res is void, to trigger success state
+            settled = true;
+            settledResult = res || true;
+            overlay.setAttribute('closedby', 'closerequest');
+            render(settledResult); // Pass true if res is void, to trigger success state
 
             // Play Sound safely
             import('../services/audio.js')
@@ -125,12 +160,15 @@ export function showProcessOverlay(parentElement, title, promiseAction, options 
 
             if (options.autoClose) {
                 setTimeout(() => {
-                    closeOverlay(overlay, options.onClose, null, res);
+                    handleClose(null, res);
                 }, options.autoCloseDelay || 2000);
             }
         })
         .catch(err => {
             console.error("Overlay Process Error:", err);
+            settled = true;
+            settledError = err;
+            overlay.setAttribute('closedby', 'closerequest');
             render(null, err);
             // Play Error Sound safely
             import('../services/audio.js')
@@ -152,7 +190,7 @@ const LOG_LEVEL_CLASSES = {
 function closeOverlay(overlay, onCloseCallback, error, result) {
     overlay.classList.add('opacity-0'); // Fade out effect if CSS supports it
     setTimeout(() => {
-        overlay.remove();
+        closeModalDialog(overlay);
         if (onCloseCallback) onCloseCallback(error ? null : result); // Return result on success
     }, 200);
 }
@@ -164,9 +202,9 @@ function getHeaderIcon(result, error) {
 }
 
 function getHeaderText(title, result, error) {
-    if (error) return t('general.error');
-    if (result) return t('general.success');
-    return title;
+    if (error) return escapeHtml(t('general.error'));
+    if (result) return escapeHtml(t('general.success'));
+    return escapeHtml(title);
 }
 
 function escapeHtml(text) {
@@ -187,8 +225,9 @@ function escapeHtml(text) {
  * @param {Function} onClose 
  */
 export function showMessageOverlay(parentElement, title, message, type = 'info', onClose = null) {
-    const overlay = document.createElement('div');
-    overlay.className = "hj-backdrop absolute inset-0 z-[100] flex items-center justify-center p-5 transition-opacity duration-200";
+    const overlay = document.createElement('dialog');
+    overlay.className = DIALOG_CLASS;
+    overlay.setAttribute('aria-labelledby', 'msg-overlay-title');
 
     parentElement.appendChild(overlay);
 
@@ -207,29 +246,38 @@ export function showMessageOverlay(parentElement, title, message, type = 'info',
     const content = `
         <div class="hj-dialog ${borderColor} flex flex-col items-center w-full max-w-sm p-6">
             <div class="hj-medallion ${medallion} mb-4">${icon(iconName, 'w-6 h-6')}</div>
-            <h2 class="hj-wordmark text-[1.9rem] mb-3 text-center">
+            <h1 id="msg-overlay-title" class="hj-wordmark text-[1.9rem] mb-3 text-center">
                 <span>${escapeHtml(title)}</span>
-            </h2>
+            </h1>
             
             <div class="text-ivory/65 text-center mb-6 text-sm leading-relaxed">
                 ${escapeHtml(message)}
             </div>
 
-            <button id="msg-overlay-close-btn" class="hj-btn hj-btn-light w-full">
+            <button id="msg-overlay-close-btn" type="button" class="hj-btn hj-btn-light w-full" autofocus>
                 ${t('general.close')}
             </button>
         </div>
     `;
 
     overlay.innerHTML = content;
+    openModalDialog(overlay);
 
+    let isClosing = false;
     const closeObj = () => {
+        if (isClosing) return;
+        isClosing = true;
         overlay.classList.add('opacity-0');
         setTimeout(() => {
-            overlay.remove();
+            closeModalDialog(overlay);
             if (onClose) onClose();
         }, 200);
     };
+
+    overlay.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        closeObj();
+    });
 
     const btn = overlay.querySelector('#msg-overlay-close-btn');
     if (btn) btn.onclick = closeObj;
@@ -244,27 +292,28 @@ export function showMessageOverlay(parentElement, title, message, type = 'info',
  * @param {Function} onCancel 
  */
 export function showConfirmOverlay(parentElement, title, message, onConfirm, onCancel = null) {
-    const overlay = document.createElement('div');
-    overlay.className = "hj-backdrop absolute inset-0 z-[100] flex items-center justify-center p-5 transition-opacity duration-200";
+    const overlay = document.createElement('dialog');
+    overlay.className = DIALOG_CLASS;
+    overlay.setAttribute('aria-labelledby', 'confirm-overlay-title');
 
     parentElement.appendChild(overlay);
 
     const content = `
         <div class="hj-dialog flex flex-col items-center w-full max-w-sm p-6">
             <div class="hj-medallion hj-medallion-ember mb-4">${icon('alert', 'w-6 h-6')}</div>
-            <h2 class="hj-wordmark text-[1.9rem] mb-3 text-center">
+            <h1 id="confirm-overlay-title" class="hj-wordmark text-[1.9rem] mb-3 text-center">
                 <span>${escapeHtml(title)}</span>
-            </h2>
+            </h1>
             
             <div class="text-ivory/65 text-center mb-7 text-sm leading-relaxed">
                 ${escapeHtml(message)}
             </div>
 
             <div class="grid grid-cols-2 gap-2 w-full">
-                <button id="confirm-no-btn" class="hj-btn hj-btn-ghost w-full">
+                <button id="confirm-no-btn" type="button" class="hj-btn hj-btn-ghost w-full" autofocus>
                     ${t('general.cancel')}
                 </button>
-                <button id="confirm-yes-btn" class="hj-btn hj-btn-primary w-full">
+                <button id="confirm-yes-btn" type="button" class="hj-btn hj-btn-primary w-full">
                     OK
                 </button>
             </div>
@@ -272,19 +321,29 @@ export function showConfirmOverlay(parentElement, title, message, onConfirm, onC
     `;
 
     overlay.innerHTML = content;
+    openModalDialog(overlay);
 
-    const close = () => {
+    let isClosing = false;
+    const close = (callback) => {
+        if (isClosing) return;
+        isClosing = true;
         overlay.classList.add('opacity-0');
-        setTimeout(() => overlay.remove(), 200);
+        setTimeout(() => {
+            closeModalDialog(overlay);
+            if (callback) callback();
+        }, 200);
     };
 
+    overlay.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        close(onCancel);
+    });
+
     overlay.querySelector('#confirm-no-btn').onclick = () => {
-        close();
-        if (onCancel) onCancel();
+        close(onCancel);
     };
 
     overlay.querySelector('#confirm-yes-btn').onclick = () => {
-        close();
-        if (onConfirm) onConfirm();
+        close(onConfirm);
     };
 }

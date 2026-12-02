@@ -31,7 +31,8 @@ function assertTokenResponse(data) {
 }
 
 /** Only https avatar URLs are stored; anything else is dropped. */
-function normalizeAvatarUrl(href) {
+export function normalizeAvatarUrl(href) {
+    if (!href) return null;
     try {
         const url = new URL(String(href).trim(), 'https://www.openstreetmap.org');
         if (url.protocol === 'http:') url.protocol = 'https:';
@@ -266,10 +267,38 @@ export const auth = {
     },
 
     logout() {
+        let tokenData = null;
+        try {
+            tokenData = JSON.parse(localStorage.getItem('osm-auth') || 'null');
+        } catch (_e) { /* ignore */ }
+
         localStorage.removeItem('osm-auth');
         localStorage.removeItem('osm_user_name');
         localStorage.removeItem('osm_user_img');
         clearPendingLogin();
+
+        // Best-effort RFC 7009 token revocation at OpenStreetMap so the token
+        // is also invalidated server-side when online.
+        const tokensToRevoke = [
+            tokenData?.refresh_token ? { token: tokenData.refresh_token, hint: 'refresh_token' } : null,
+            tokenData?.access_token ? { token: tokenData.access_token, hint: 'access_token' } : null
+        ].filter(Boolean);
+
+        for (const entry of tokensToRevoke) {
+            const bodyParams = new URLSearchParams({
+                token: entry.token,
+                token_type_hint: entry.hint,
+                client_id: this.options.client_id
+            });
+            try {
+                Promise.resolve(fetch('https://www.openstreetmap.org/oauth2/revoke', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: bodyParams,
+                    keepalive: true
+                })).catch(() => { /* ignore offline/network errors */ });
+            } catch (_e) { /* ignore */ }
+        }
     }
 };
 

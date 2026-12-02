@@ -120,22 +120,6 @@ export async function initCamera(element, onBack, onCapture) {
     window.addEventListener('deviceorientation', boundListener);
   }
 
-  // Cleanup function to stop interval/listeners when view changes
-  // Note: Since we don't have a formal unmount lifecycle here, we rely on the fact 
-  // that navigating away destroys the element. Ideally, we'd clear interval on back.
-  const cleanup = () => {
-    clearInterval(statusInterval);
-    window.removeEventListener('deviceorientation', boundListener);
-    if (stream) {
-      stream.getTracks().forEach(track => track.stop());
-    }
-  };
-
-  // Hook cleanup into Back buttons
-  // const originalOnBack = backBtn.onclick; // Should be null or onBack
-  backBtn.onclick = () => { cleanup(); if (onBack) onBack(); };
-  if (errorBackBtn) errorBackBtn.onclick = () => { cleanup(); if (onBack) onBack(); };
-
   // KEYBOARD TRIGGER (Spacebar)
   const keyHandler = (e) => {
     if (e.code === 'Space') {
@@ -151,6 +135,20 @@ export async function initCamera(element, onBack, onCapture) {
   document.addEventListener('keydown', keyHandler);
 
   let stream = null;
+
+  // Cleanup function to stop interval/listeners/stream when view changes
+  const cleanup = () => {
+    clearInterval(statusInterval);
+    window.removeEventListener('deviceorientation', boundListener);
+    document.removeEventListener('keydown', keyHandler);
+    if (stream) {
+      stream.getTracks().forEach(track => track.stop());
+    }
+  };
+
+  // Hook cleanup into Back buttons
+  backBtn.onclick = () => { cleanup(); if (onBack) onBack(); };
+  if (errorBackBtn) errorBackBtn.onclick = () => { cleanup(); if (onBack) onBack(); };
 
   const performCapture = () => {
     // 1. Calculate optimal dimensions (Max 1920px width for Performance)

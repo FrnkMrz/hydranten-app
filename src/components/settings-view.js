@@ -1,4 +1,4 @@
-import { auth, checkLogin } from '../services/auth.js';
+import { auth, checkLogin, normalizeAvatarUrl } from '../services/auth.js';
 import { t } from '../services/i18n.js';
 import { APP_VERSION, APP_NAME } from '../version.js';
 import { initMapStyleControls } from '../controllers/map-style-controller.js';
@@ -179,10 +179,9 @@ export function initSettingsView(element, onBack, onHistory, onShowRankList) {
   if (logoutBtn) {
     logoutBtn.onclick = () => {
       auth.logout();
-      localStorage.removeItem('osm_user_img');
       updateUI(null);
       import('../components/overlay.js').then(({ showMessageOverlay }) => {
-        showMessageOverlay(element, t('general.success'), t('settings.disconnect_btn') + "!", 'success', () => renderSettingsView());
+        showMessageOverlay(element, t('general.success'), t('settings.disconnect_btn') + "!", 'success');
       });
     };
   }
@@ -255,19 +254,16 @@ export function initSettingsView(element, onBack, onHistory, onShowRankList) {
   }
 
   const updateUI = (username) => {
+    const gamificationContainer = element.querySelector('#gamification-container');
+
     if (username) {
       statusDiv.classList.remove('hidden');
 
-      // Sanitization
-      let diffName = username;
-      if (!diffName.startsWith("Error")) {
-        diffName = diffName.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
-      }
+      // textContent renders literal text safely without double-escaping HTML entities.
+      userDisplay.textContent = String(username);
+      userDisplay.className = String(username).startsWith("Error") ? "text-xs font-mono text-ember-300 break-words" : "hj-wordmark text-3xl";
 
-      userDisplay.innerText = diffName;
-      userDisplay.className = username.startsWith("Error") ? "text-xs font-mono text-ember-300 break-words" : "hj-wordmark text-3xl";
-
-      const img = localStorage.getItem('osm_user_img');
+      const img = normalizeAvatarUrl(localStorage.getItem('osm_user_img'));
       const avatarContainer = element.querySelector('#user-avatar-container');
       const avatarImg = element.querySelector('#user-avatar');
 
@@ -289,6 +285,7 @@ export function initSettingsView(element, onBack, onHistory, onShowRankList) {
       loginBtn.classList.remove('hidden');
       helpText.classList.remove('hidden');
       if (logoutContainer) logoutContainer.classList.add('hidden');
+      if (gamificationContainer) gamificationContainer.classList.add('hidden');
     }
 
     // Update Debug Info

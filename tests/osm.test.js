@@ -166,7 +166,10 @@ describe('OSM Service - createHydrant', () => {
         }
     });
 
-    it('stores deleted ids as strings so the map filter matches them', async () => {
+    it('stores deleted ids as timestamped strings and prunes entries older than 30 days', async () => {
+        const expiredTs = Date.now() - (31 * 24 * 60 * 60 * 1000);
+        localStorage.setItem('deleted_hydrants', JSON.stringify([{ id: '111', timestamp: expiredTs }]));
+
         fetch.mockResolvedValueOnce({ ok: true, json: async () => ({ address: {} }) });
         fetch.mockResolvedValueOnce({ ok: true, text: async () => '12345' });
         fetch.mockResolvedValueOnce({ ok: true, text: async () => '4' });
@@ -174,6 +177,8 @@ describe('OSM Service - createHydrant', () => {
 
         await deleteHydrant(777, 3, 50, 10, {}, () => {});
 
-        expect(JSON.parse(localStorage.getItem('deleted_hydrants'))).toEqual(['777']);
+        expect(JSON.parse(localStorage.getItem('deleted_hydrants'))).toEqual([
+            expect.objectContaining({ id: '777', timestamp: expect.any(Number) })
+        ]);
     });
 });

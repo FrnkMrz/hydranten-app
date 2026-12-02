@@ -592,6 +592,15 @@ textarea {
   }
 
   /* Dialogs ---------------------------------------------------------- */
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
   .hj-backdrop {
     background: rgba(5, 5, 4, 0.72);
     -webkit-backdrop-filter: blur(14px);
