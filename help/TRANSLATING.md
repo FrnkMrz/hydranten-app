@@ -1,6 +1,6 @@
 # Weitere Sprachen für die Doku
 
-Die Doku (`/help/`) gibt es zurzeit auf Deutsch und Englisch. Der Sprachkatalog `help/languages.json` enthält alle 15 Sprachen der App mit ihren nativen Namen. Eine Sprache erscheint auf der Website, sobald `help/text/<code>.json` existiert. Ab dann muss sie vollständig sein, sonst bricht der Build ab.
+Die Doku (`/help/`) gibt es auf Deutsch, Englisch und Arabisch. Der Sprachkatalog `help/languages.json` enthält alle 15 Sprachen der App mit ihren nativen Namen. Eine Sprache erscheint auf der Website, sobald `help/text/<code>.json` existiert. Ab dann muss sie vollständig sein, sonst bricht der Build ab.
 
 ## Neue Sprache ergänzen
 
@@ -12,7 +12,7 @@ Für den Sprachcode `<code>` (z. B. `fr`):
    - Bild-, Diagramm- und Schritt-Blöcke (`:::figure`, `:::diagram`, `:::steps`, `:::pair … ;;;`) in Reihenfolge und Namen beibehalten, nur die Bildunterschriften übersetzen.
    - Begriffe aus der App wörtlich so übernehmen, wie sie in `src/locales/<code>.js` stehen (Knöpfe, Meldungen).
 3. **Diagramme:** `help/diagrams/en/*.svg` nach `help/diagrams/<code>/` kopieren und die Texte darin übersetzen. Keine `style`-Attribute, Farben nur über die `d-…`-Klassen.
-4. **App-Link:** `<code>` in `DOCS_LANGUAGES` in `src/components/help-link.js` ergänzen. Dann verlinkt die App in dieser Sprache auf `/help/<code>/` statt auf Englisch.
+4. **App-Link:** `DOCS_LANGUAGES` in `src/components/help-link.js` wird automatisch aus den Dateien in `help/text/` ermittelt. Mit der neuen JSON-Datei verlinkt die App in dieser Sprache auf `/help/<code>/` statt auf Englisch.
 5. **Screenshots:** Dev-Server starten (`npm run dev`) und `npm run help:shots -- <code>` ausführen. Das Skript fotografiert die App in der neuen Sprache und misst die Nummern neu. Ohne eigene Bilder zeigt die Doku die englischen.
 6. **Prüfen:** `npm test` baut alle Seiten streng. Fehlen Texte, Abschnitte, Bilder oder Nummern, nennt der Test die Stelle.
 

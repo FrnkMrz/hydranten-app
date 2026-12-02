@@ -26,6 +26,11 @@ test('the app links to the docs in its language and English otherwise', async ({
     await page.goto('/');
     dialog = await openInfoDialog(page);
     await expect(dialog.locator('a[data-help-link]')).toHaveAttribute('href', './help/en/');
+
+    await page.addInitScript(() => localStorage.setItem('language', 'ar'));
+    await page.goto('/');
+    dialog = await openInfoDialog(page);
+    await expect(dialog.locator('a[data-help-link]')).toHaveAttribute('href', './help/ar/');
 });
 
 for (const path of ['/help/', '/help/form/', '/help/en/', '/help/en/technology/']) {
