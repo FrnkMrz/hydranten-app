@@ -2,6 +2,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { buildFireStyle } from './basemap-style.js';
 import { rasterizeIcons } from './basemap-icons.js';
+import { OpenFireMapRangeSource } from './range-source.js';
 
 const BASEMAP_ROOT = 'https://pipeline.openfiremap.org';
 const MANIFEST_PATH = 'basemap/de.json';
@@ -38,7 +39,7 @@ async function loadSource() {
     const url = `${BASEMAP_ROOT}/${manifest.file}`;
     let archive = archives.get(url);
     if (!archive) {
-        archive = new PMTiles(url);
+        archive = new PMTiles(new OpenFireMapRangeSource(url));
         archives.set(url, archive);
     }
     protocol.add(archive);

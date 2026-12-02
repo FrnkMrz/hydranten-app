@@ -49,6 +49,7 @@ Innerhalb der vollständigen DACHLiLu-Abdeckung (Deutschland, Österreich, Schwe
 ### Unveröffentlicht
 
 *   **OpenFireMap sichtbar:** Die App zeichnet die OpenFireMap Grundkarte über den Standardkacheln und unter den Objektmarkern. Außerhalb der Abdeckung bleibt OpenStreetMap sichtbar.
+*   **Robuster Kartenabruf:** Liefert der OpenFireMap-Server bei einer Bereichsanfrage das ganze Archiv oder eine fehlerhafte Teilantwort, bricht die App den Abruf ab und versucht es bis zu zweimal ohne Browsercache erneut.
 
 ### v1.10.0 (02.12.2026) – sichere Bearbeitung & DACH-Karte
 *   **Sicherer Bearbeitungsmodus:** Bestehende Objekte öffnen mit großer Karte; Positionsänderungen sind ausdrücklich bestätigt und nutzen ein festes Fadenkreuz. Bearbeitungen speichern nur geänderte Tags, zeigen entfernte Werte vor einem Typwechsel und behandeln unklare Way-Prüfungen als gesperrt.
