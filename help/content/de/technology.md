@@ -31,7 +31,7 @@ Die App läuft komplett im Browser. Sie spricht direkt mit OpenStreetMap, den Da
 | **vite-plugin-pwa / Workbox** | Service Worker: App-Dateien offline verfügbar, Update-Hinweis. |
 | **geolib** | Geodätische Berechnung des 3-Meter-Versatzes. |
 | **piexifjs** | GPS-Position in die Bilddaten (EXIF) des gespeicherten Fotos schreiben. |
-| **pmtiles** und Vektor-Kacheln | Den regionalen Hydranten-Datensatz und die OpenFireMap-Karte lesen. |
+| **pmtiles** und Vektor-Kacheln | Die Hydranten-Datensätze der Länder und die OpenFireMap-Karte lesen. |
 | **MapLibre GL** | Die OpenFireMap-Grundkarte als Vektorkarte zeichnen (WebGL). |
 
 Die App ist eine **Progressive Web App**. Der Service Worker speichert die App selbst (HTML, JavaScript, CSS, Symbole), damit sie schnell startet. Kartenkacheln und Hydrantendaten brauchen eine Verbindung. Einmal pro Stunde sucht die App nach einer neuen Version und fragt dann, bevor sie neu lädt. So geht kein angefangener Eintrag verloren.
@@ -39,15 +39,15 @@ Die App ist eine **Progressive Web App**. Der Service Worker speichert die App s
 ## Woher die Hydranten kommen {#daten-laden}
 
 :::diagram loading
-Erst der schnelle regionale Datensatz, dann der Live-Abgleich mit Overpass. Außerhalb der Region fragt die App Overpass direkt.
+Erst der schnelle Datensatz des Landes, dann der Live-Abgleich mit Overpass. Außerhalb der abgedeckten Länder fragt die App Overpass direkt.
 :::
 
 Die App lädt alle Punkte mit `emergency=fire_hydrant`, `water_tank`, `suction_point` und `defibrillator` im sichtbaren Kartenausschnitt, ab Zoomstufe 14.
 
 :::steps
-1. **Regionaler Datensatz:** Liegt der Ausschnitt in Deutschland, Österreich, der Schweiz, Liechtenstein oder Luxemburg, liest die App die Punkte aus einer PMTiles-Datei der [OpenFireMap-Pipeline](https://openfiremap.org/) (`pipeline.openfiremap.org`). Die Datei wird regelmäßig aus OpenStreetMap erzeugt. Die App lädt per HTTP-Range-Anfrage nur die Kacheln, die sie braucht. Die Karte ist damit nach wenigen hundert Millisekunden gefüllt.
-2. **Live-Abgleich:** Danach fragt die App bei Overpass nur nach Punkten, die **neuer** sind als der Stand des Datensatzes (`newer:`). Diese ersetzen die alten. Klappt der Abgleich nicht, bleibt der regionale Stand sichtbar.
-3. **Overpass direkt:** Außerhalb der Region oder wenn der Datensatz nicht erreichbar ist, kommen alle Punkte von Overpass.
+1. **Datensatz des Landes:** Die [OpenFireMap-Pipeline](https://openfiremap.org/) (`pipeline.openfiremap.org`) erzeugt aus OpenStreetMap PMTiles-Dateien: eine für Deutschland, Österreich, die Schweiz, Liechtenstein und Luxemburg (jede Nacht) und je eine für die übrigen Länder Europas sowie für Japan, Taiwan und Malaysia mit Singapur und Brunei (meist einmal pro Woche). Russland, die Ukraine, Belarus und die Türkei sind nicht dabei. Welche Länder-Dateien es gibt, steht in einer Liste (`eu/regions.json`). Die App nimmt nur die Datei des Landes, in dem der Ausschnitt liegt. An einer Grenze liest sie beide Länder und führt die Punkte zusammen. Fehlt eines der Länder, gilt Schritt 3. Die App lädt per HTTP-Range-Anfrage nur die Kacheln, die sie braucht. Die Karte ist damit nach wenigen hundert Millisekunden gefüllt.
+2. **Live-Abgleich:** Danach fragt die App bei Overpass nur nach Punkten, die **neuer** sind als der Stand des Datensatzes (`newer:`). Bei zwei Ländern zählt der ältere Stand. Diese Punkte ersetzen die alten. Klappt der Abgleich nicht, bleibt der Stand des Datensatzes sichtbar. Ist ein Länder-Datensatz älter als zehn Tage, lädt die App den Ausschnitt gleich ganz von Overpass.
+3. **Overpass direkt:** Außerhalb der abgedeckten Länder oder wenn ein Datensatz nicht erreichbar ist, kommen alle Punkte von Overpass.
 :::
 
 **Ausfallsicherheit bei Overpass.** Die öffentlichen Overpass-Server sind oft ausgelastet. Die App wechselt deshalb zwischen vier Instanzen: `overpass-api.de`, `lz4.overpass-api.de`, `z.overpass-api.de` und `overpass.kumi.systems`. Bei Netzfehlern, Zeitüberschreitung (12 s je Anfrage), Überlastung (429, 5xx) oder anderen HTTP-Fehlern ist der nächste dran. Ein Server, der gerade gebremst hat, pausiert 30 bis 90 Sekunden. Nur bei HTTP 400 bricht sie sofort ab, weil eine fehlerhafte Abfrage auf jedem Server scheitert.
@@ -62,7 +62,7 @@ Die Karte gibt es für Deutschland, Österreich und die Schweiz. Außerhalb davo
 
 ## Sofort sichtbar {#sofort-sichtbar}
 
-Nach einem Upload dauert es eine Weile, bis Overpass und der regionale Datensatz die Änderung kennen. Damit du deinen Hydranten trotzdem sofort siehst, merkt sich die App neue, geänderte und gelöschte Punkte im Browser-Speicher (`created_hydrants`, `updated_hydrants`, `deleted_hydrants`). Beim Zeichnen der Karte legt sie diese Liste über die geladenen Daten. Diese Technik heißt **Optimistic UI**.
+Nach einem Upload dauert es eine Weile, bis Overpass und der Datensatz des Landes die Änderung kennen. Damit du deinen Hydranten trotzdem sofort siehst, merkt sich die App neue, geänderte und gelöschte Punkte im Browser-Speicher (`created_hydrants`, `updated_hydrants`, `deleted_hydrants`). Beim Zeichnen der Karte legt sie diese Liste über die geladenen Daten. Diese Technik heißt **Optimistic UI**.
 
 ## Der 3-Meter-Versatz {#versatz}
 
@@ -156,7 +156,7 @@ Eine Sicherheitslücke gefunden? Bitte nicht öffentlich melden, sondern an [inf
 | --- | --- | --- |
 | GitHub Pages (hydrantenjaeger.de) | IP-Adresse (Server-Log des Hosters) | Beim Aufruf der App und der Doku |
 | Kartenkacheln: OpenStreetMap, Esri, OpenTopoMap | IP-Adresse, Kartenausschnitt | Beim Anzeigen der Karte, je nach Kartenstil |
-| OpenFireMap-Pipeline | IP-Adresse, Kartenausschnitt | Beim Laden der Hydranten in D, A, CH, LI, LU und der OpenFireMap-Karte in D, A, CH |
+| OpenFireMap-Pipeline | IP-Adresse, Kartenausschnitt | Beim Laden der Hydranten in fast ganz Europa, Japan, Taiwan, Malaysia, Singapur und Brunei und der OpenFireMap-Karte in D, A, CH |
 | Overpass-Server | IP-Adresse, Kartenausschnitt, beim Dienstgrad dein OSM-Name | Beim Laden der Hydranten, beim Dienstgrad |
 | Nominatim | IP-Adresse, Position des Hydranten | Beim Hochladen (Ortsname für den Kommentar) |
 | OpenStreetMap | Token, Hydrantendaten, Position | Beim Anmelden, Hochladen, Bearbeiten, Löschen |

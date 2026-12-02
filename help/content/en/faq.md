@@ -30,7 +30,7 @@ Not to look at the map. To upload, edit and delete you do, because every change 
 
 ### Does the app work everywhere? {#weltweit}
 
-Yes, worldwide. In Germany, Austria, Switzerland, Liechtenstein and Luxembourg the map loads particularly fast because there is a dedicated dataset. Elsewhere the data comes straight from OpenStreetMap.
+Yes, worldwide. In almost all of Europe and in Japan, Taiwan, Malaysia, Singapore and Brunei the map loads particularly fast because there is a dedicated dataset for each country. Elsewhere the data comes straight from OpenStreetMap. That takes a little longer.
 
 ### When will others see my hydrant? {#sichtbar}
 
