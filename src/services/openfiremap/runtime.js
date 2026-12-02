@@ -75,9 +75,10 @@ export async function createOpenFireMapLayer(source, attribution, pane) {
     const layer = maplibreGL({ style, interactive: false, attribution, pane });
     layer.once('add', () => {
         const glMap = layer.getMaplibreMap();
-        glMap.on('styleimagemissing', event => {
-            const image = icons.get(event.id);
-            if (image && !glMap.hasImage(event.id)) glMap.addImage(event.id, image.data, { pixelRatio: image.pixelRatio });
+        // Supply images while the tile worker is still waiting for them.
+        glMap.setMissingStyleImageResolver(id => {
+            const image = icons.get(id);
+            if (image && !glMap.hasImage(id)) glMap.addImage(id, image.data, { pixelRatio: image.pixelRatio });
         });
     });
     return { layer };
