@@ -46,6 +46,10 @@ Innerhalb der vollständigen DACHLiLu-Abdeckung (Deutschland, Österreich, Schwe
 
 ## 📋 Changelog
 
+### Unveröffentlicht
+
+*   **OpenFireMap sichtbar:** Die App zeichnet die OpenFireMap Grundkarte über den Standardkacheln und unter den Objektmarkern. Außerhalb der Abdeckung bleibt OpenStreetMap sichtbar.
+
 ### v1.10.0 (02.12.2026) – sichere Bearbeitung & DACH-Karte
 *   **Sicherer Bearbeitungsmodus:** Bestehende Objekte öffnen mit großer Karte; Positionsänderungen sind ausdrücklich bestätigt und nutzen ein festes Fadenkreuz. Bearbeitungen speichern nur geänderte Tags, zeigen entfernte Werte vor einem Typwechsel und behandeln unklare Way-Prüfungen als gesperrt.
 *   **OpenFireMap als Standard-Basiskarte:** Die Vektorkarte wird bei gültiger PMTiles-Abdeckung in Deutschland, Österreich und der Schweiz über der Standardkarte angezeigt. Ein Wechsel zwischen OpenFireMap, Satellit, OSM und Topo aktualisiert auch eine bereits geöffnete Karte sofort. Außerhalb des unterstützten Gebiets sowie bei Manifest-, Range- oder WebGL-Fehlern bleibt OpenStreetMap sichtbar. Der App-Origin `https://hydrantenjaeger.de` muss für Manifest- und Range-Anfragen auf `pipeline.openfiremap.org` per CORS freigegeben sein.
