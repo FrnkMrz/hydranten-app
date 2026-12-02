@@ -60,7 +60,7 @@ async function loadSource() {
     return { url, header, maplibre };
 }
 
-export async function createOpenFireMapLayer(source, attribution) {
+export async function createOpenFireMapLayer(source, attribution, pane) {
     const { maplibreGL } = await import('@maplibre/maplibre-gl-leaflet');
     if (!iconsPromise) iconsPromise = rasterizeIcons().catch(error => { iconsPromise = null; throw error; });
     const icons = await iconsPromise;
@@ -71,7 +71,7 @@ export async function createOpenFireMapLayer(source, attribution) {
         glyphsUrl: `${glyphsBase}{fontstack}/{range}.pbf`
     });
     style.sources.protomaps.attribution = '© OpenStreetMap contributors | © OpenFireMap | © Protomaps';
-    const layer = maplibreGL({ style, interactive: false, attribution });
+    const layer = maplibreGL({ style, interactive: false, attribution, pane });
     layer.once('add', () => {
         const glMap = layer.getMaplibreMap();
         glMap.on('styleimagemissing', event => {

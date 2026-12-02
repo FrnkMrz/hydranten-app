@@ -6,6 +6,7 @@ export const MAP_STYLE_CHANGE_EVENT = 'map-style-change';
 const OSM_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>';
 const OFM_ATTRIBUTION = `${OSM_ATTRIBUTION} · <a href="https://openfiremap.org/">OpenFireMap</a> · <a href="https://protomaps.com/">Protomaps</a>`;
+const OFM_PANE = 'openFireMapBasemap';
 const EXCLUDED_AREAS = [
     // Conservative boxes ensure Luxembourg and Liechtenstein stay on the standard map.
     { south: 49.43, west: 5.72, north: 50.21, east: 6.54 },
@@ -98,8 +99,14 @@ export function addConfiguredBasemap(map, { onAttribution = null } = {}) {
                 return;
             }
             if (ofmLayer) { credit(); return; }
-            const { layer } = await (await import('./openfiremap/runtime.js')).createOpenFireMapLayer(source, OFM_ATTRIBUTION);
+            const { layer } = await (await import('./openfiremap/runtime.js')).createOpenFireMapLayer(source, OFM_ATTRIBUTION, OFM_PANE);
             if (disposed || requestId !== generation) return;
+            if (!map.getPane(OFM_PANE)) {
+                // Place vectors above Leaflet's raster tiles (200) and below its overlays (400).
+                const pane = map.createPane(OFM_PANE);
+                pane.style.zIndex = '250';
+                pane.style.pointerEvents = 'none';
+            }
             ofmLayer = layer;
             layer.addTo(map);
             const glMap = layer.getMaplibreMap();
