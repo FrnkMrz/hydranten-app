@@ -1,6 +1,6 @@
 // tests/regional-data.test.js
 // Loader tests with fake PMTiles files: each fake file returns its nodes as JSON in every tile.
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { EUROPE_REGION_BOUNDS } from '../src/data/europe-coverage.js';
 
 const files = {};
@@ -63,6 +63,8 @@ const NEW_YORK = bounds(40.70, -74.02, 40.72, -74.00);
 const fetchedPaths = () => fetch.mock.calls.map(([url]) => new URL(url).pathname);
 
 beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-02T00:00:00Z'));
     resetRegionalDataForTests();
     for (const key of Object.keys(files)) delete files[key];
     files['openfiremap.pmtiles'] = {
@@ -79,6 +81,10 @@ beforeEach(() => {
         throw new Error(`unexpected fetch ${url}`);
     }));
     vi.spyOn(console, 'warn').mockImplementation(() => {});
+});
+
+afterEach(() => {
+    vi.useRealTimers();
 });
 
 describe('regionalData.fetchRegionalNodes', () => {
