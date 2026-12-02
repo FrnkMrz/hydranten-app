@@ -30,7 +30,7 @@ Meld problemen via een [GitHub-issue](https://github.com/FrnkMrz/hydranten-app/i
 
 ## Vertalen {#uebersetzen}
 
-De app is beschikbaar in 15 talen. De documentatie is er nu in het Duits, Engels, Arabisch, Tsjechisch, Spaans, Frans, Kroatisch, Italiaans, Japans, Koreaans, Nederlands, Pools en Portugees en Turks. Meer talen volgen. De handleiding staat in `help/TRANSLATING.md`.
+De app is beschikbaar in 15 talen. De documentatie is beschikbaar in alle 15 talen van de app. De handleiding staat in `help/TRANSLATING.md`.
 
 ## Programmeren {#code}
 

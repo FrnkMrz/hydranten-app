@@ -36,7 +36,7 @@ Etwas funktioniert nicht oder du hast eine Idee? Eröffne ein [Issue auf GitHub]
 
 ## Übersetzen {#uebersetzen}
 
-Die App gibt es in 15 Sprachen, diese Doku zurzeit auf Deutsch und Englisch. Weitere Sprachen folgen. Du sprichst eine davon und hast Lust, Texte zu prüfen? Melde dich. Die Anleitung für neue Doku-Sprachen steht in `help/TRANSLATING.md` im Projekt.
+Die App und diese Doku gibt es in allen 15 App-Sprachen. Du sprichst eine davon und hast Lust, Texte zu prüfen? Melde dich. Die Anleitung für neue Doku-Sprachen steht in `help/TRANSLATING.md` im Projekt.
 
 ## Programmieren {#code}
 

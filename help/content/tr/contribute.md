@@ -30,7 +30,7 @@ Su idaresi veya belediye planları yalnızca açık izinle OpenStreetMap'e aktar
 
 ## Çeviri {#uebersetzen}
 
-Uygulama 15 dili destekler. Belgeler Almanca, İngilizce, Arapça, Çekçe, İspanyolca, Fransızca, Hırvatça, İtalyanca, Japonca, Korece, Felemenkçe, Lehçe, Portekizce ve Türkçe sunulur. Daha fazla dil eklenecek. Kılavuz `help/TRANSLATING.md` dosyasındadır.
+Uygulama 15 dili destekler. Belgeler uygulamanın desteklediği 15 dilin tamamında sunulur. Kılavuz `help/TRANSLATING.md` dosyasındadır.
 
 ## Kodlama {#code}
 
