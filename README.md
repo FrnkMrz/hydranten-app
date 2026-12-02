@@ -47,6 +47,8 @@ Innerhalb der vollständigen DACHLiLu-Abdeckung (Deutschland, Österreich, Schwe
 ## 📋 Changelog
 
 ### Unveröffentlicht
+*   **Sicherer Bearbeitungsmodus:** Bestehende Objekte öffnen mit großer Karte; Positionsänderungen sind ausdrücklich bestätigt und nutzen ein festes Fadenkreuz. Bearbeitungen speichern nur geänderte Tags, zeigen entfernte Werte vor einem Typwechsel und behandeln unklare Way-Prüfungen als gesperrt.
+*   **OpenFireMap als Standard-Basiskarte:** Die Vektorkarte wird bei gültiger PMTiles-Abdeckung in Deutschland, Österreich und der Schweiz über der Standardkarte angezeigt. Außerhalb dieses Gebiets sowie bei Manifest-, Range- oder WebGL-Fehlern bleibt OpenStreetMap sichtbar. Satellit, OSM und Topo bleiben auswählbar. Der App-Origin `https://hydrantenjaeger.de` muss für Manifest- und Range-Anfragen auf `pipeline.openfiremap.org` per CORS freigegeben sein.
 *   **Datenschutzerklärung und Impressum:** Eigene statische Seiten unter [/datenschutz/](https://hydrantenjaeger.de/datenschutz/) und [/impressum/](https://hydrantenjaeger.de/impressum/), Deutsch und Englisch (`#en`) auf einer Seite, ohne Skript und ohne fremde Server, heller und dunkler Modus. Jede Aussage der Datenschutzerklärung ist im Code belegt (Quellen im HTML-Kommentar der Seite). Der Info-Dialog auf der Startseite und in den Einstellungen verlinkt beide Seiten in allen 15 Sprachen und öffnet sie in einem neuen Tab. Wer am Datenfluss etwas ändert (neuer Host in der CSP, neue Browser-Speicherung, andere Changeset-Tags), muss `public/datenschutz/index.html` mit anpassen.
 
 ### v1.9.0 (18.11.2026) - Neues Design, Sicherheitshärtung & Rang-Korrekturen

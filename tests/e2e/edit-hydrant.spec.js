@@ -10,6 +10,7 @@ test.describe('Edit Hydrant Flow', () => {
     });
 
     test('Edit an existing hydrant', async ({ page }) => {
+        page.on('dialog', dialog => dialog.accept());
         // --- MOCKS ---
 
         // 1. Geolocation
@@ -71,6 +72,10 @@ test.describe('Edit Hydrant Flow', () => {
                         <tag k="emergency" v="fire_hydrant"/>
                         <tag k="fire_hydrant:type" v="pillar"/>
                         <tag k="fire_hydrant:diameter" v="80"/>
+                        <tag k="fire_hydrant:position" v="street"/>
+                        <tag k="note" v="mapper note"/>
+                        <tag k="description" v="separate description"/>
+                        <tag k="custom:source" v="unknown value"/>
                     </node>
                 </osm>
             `;
@@ -115,6 +120,10 @@ test.describe('Edit Hydrant Flow', () => {
                         <tag k="emergency" v="fire_hydrant"/>
                         <tag k="fire_hydrant:type" v="pillar"/>
                         <tag k="fire_hydrant:diameter" v="80"/>
+                        <tag k="fire_hydrant:position" v="street"/>
+                        <tag k="note" v="mapper note"/>
+                        <tag k="description" v="separate description"/>
+                        <tag k="custom:source" v="unknown value"/>
                     </node>
                 </osm>
             `;
@@ -183,6 +192,9 @@ test.describe('Edit Hydrant Flow', () => {
         // 4. Wait for Edit View / Form
         const diameterInput = page.locator('#hydrant-diameter');
         await expect(diameterInput).toBeVisible({ timeout: 15000 });
+        await expect(page.locator('#map-shell')).toHaveClass(/h-\[48vh\]/);
+        await expect(page.locator('#way-status')).toContainText(/Position gesperrt|Position locked/);
+        await expect(page.locator('#position-change-btn')).toBeDisabled();
 
         // A node that belongs to a way must not be draggable, otherwise moving
         // the hydrant would also alter the connected way geometry.
@@ -222,6 +234,11 @@ test.describe('Edit Hydrant Flow', () => {
         // 9. Verify Success via Network Request
         // The most important thing is that the PUT request was sent with correct data.
         expect(updatePayload).toContain('v="100"'); // Changed from 80
+        expect(updatePayload).toContain('<tag k="fire_hydrant:position" v="street"/>');
+        expect(updatePayload).toContain('<tag k="note" v="mapper note"/>');
+        expect(updatePayload).toContain('<tag k="description" v="separate description"/>');
+        expect(updatePayload).toContain('<tag k="custom:source" v="unknown value"/>');
+        expect(updatePayload).not.toContain('v="lane"');
 
         // UI Verification (Overlay/Intro) is flaky in test environment
         // We try to close overlay if found, otherwise we assume success if payload was sent.

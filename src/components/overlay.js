@@ -53,6 +53,7 @@ export function showProcessOverlay(parentElement, title, promiseAction, options 
                 <button id="overlay-close-btn" class="hj-btn hj-btn-ghost w-full">
                     ${t('general.close')}
                 </button>
+                ${error.code === 'OSM_CONFLICT' ? `<button id="overlay-conflict-btn" class="hj-btn hj-btn-light w-full mt-2">${t('upload_log.compare_reload')}</button>` : ''}
             `;
         } else if (result) {
             // Success State
@@ -96,6 +97,12 @@ export function showProcessOverlay(parentElement, title, promiseAction, options 
                 closeOverlay(overlay, options.onClose, error, result);
             };
         }
+        const conflictBtn = overlay.querySelector('#overlay-conflict-btn');
+        if (conflictBtn) conflictBtn.onclick = () => {
+            conflictBtn.disabled = true;
+            closeOverlay(overlay, options.onClose, error, null);
+            options.onConflict?.(error);
+        };
     };
 
     const addLog = (msg) => {

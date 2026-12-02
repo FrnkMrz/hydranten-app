@@ -2,11 +2,12 @@ import { t } from '../../services/i18n.js';
 import { icon } from '../icons.js';
 import { renderAedFormMarkup } from './aed-form.js';
 
-export function renderConfirmView() {
+export function renderConfirmView(editMode = false) {
+   const mapHeight = editMode ? 'h-[48vh] min-h-[20rem] max-h-[34rem]' : 'h-[25vh]';
    return `
     <div class="hj-screen h-full w-full flex flex-col animate-fade-in pb-safe">
-      <!-- Top: Map (Compact Hero 25%) -->
-      <div class="relative w-full h-[25vh] bg-ink-800 shrink-0 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.9)]">
+      <!-- Existing objects open with a large map; new-object flow keeps its compact preview. -->
+      <div id="map-shell" class="relative w-full ${mapHeight} bg-ink-800 shrink-0 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.9)]">
         
         <!-- MAIN: Map -->
         <div id="map" class="w-full h-full z-0"></div>
@@ -36,14 +37,29 @@ export function renderConfirmView() {
            <button id="gps-retry-btn" class="hj-pill min-h-9 px-3.5 py-2 text-[11px] font-medium text-ivory active:scale-95 transition hidden flex items-center gap-1.5" aria-label="${t('confirm.retry_gps_aria')}">
               ${icon('refresh', 'w-3.5 h-3.5')}<span>GPS</span>
            </button>
+           <span id="gps-accuracy-hint" class="hidden max-w-[15rem] rounded-xl bg-ink-950/85 px-3 py-2 text-right text-[11px] leading-snug text-ivory shadow-lg" role="status" aria-live="polite"></span>
         </div>
 
-        <!-- Expand Button (Bottom Left) -->
-        <div class="absolute bottom-4 left-4 z-50">
-                       <button id="map-expand-btn" class="hj-fab" aria-label="${t('confirm.position_adjustable')}">
-              ${icon('expand')}
-           </button>
+        ${editMode ? `
+        <div id="position-view-controls" class="absolute bottom-3 left-3 right-3 z-50 flex items-center justify-between gap-2">
+           <span id="way-status" class="hj-pill px-3 py-2 text-[11px] leading-tight" role="status"></span>
+           <div class="flex gap-2">
+             <button id="way-retry-btn" class="hj-btn hj-btn-ghost min-h-11 px-3 hidden">${t('confirm.way_retry')}</button>
+             <button id="position-change-btn" class="hj-btn hj-btn-light min-h-11 px-3">${t('confirm.change_position')}</button>
+           </div>
         </div>
+        <div id="position-mode-controls" class="absolute inset-0 z-[70] hidden flex-col justify-between bg-ink-950/25 p-4" style="padding-top:calc(1rem + env(safe-area-inset-top, 0px));padding-bottom:calc(1rem + env(safe-area-inset-bottom, 0px))">
+           <div class="self-center rounded-2xl bg-ink-950/85 px-4 py-3 text-center text-sm text-ivory shadow-xl" id="position-instruction">${t('confirm.position_instruction')}</div>
+           <div class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-ember-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]" aria-hidden="true">${icon('locate', 'w-12 h-12')}</div>
+           <div class="mt-auto grid grid-cols-3 gap-2">
+             <button id="position-original-btn" class="hj-btn hj-btn-ghost min-h-12 px-2 text-xs">${t('confirm.position_restore')}</button>
+             <button id="position-cancel-btn" class="hj-btn hj-btn-ghost min-h-12 px-2">${t('general.cancel')}</button>
+             <button id="position-apply-btn" class="hj-btn hj-btn-light min-h-12 px-2">${t('confirm.position_apply')}</button>
+           </div>
+        </div>` : `
+        <div class="absolute bottom-4 left-4 z-50">
+           <button id="map-expand-btn" class="hj-fab" aria-label="${t('confirm.position_adjustable')}">${icon('expand')}</button>
+        </div>`}
       </div>
 
       <!-- Scrollable Form Content -->
@@ -75,6 +91,7 @@ export function renderConfirmView() {
              <div id="type-grid-aed" class="pt-1">
                  <!-- JS Populated AED -->
              </div>
+             <p id="hydrant-preserved-values" class="hidden text-xs leading-relaxed text-ivory/55" aria-live="polite"></p>
              
              <!-- SIGN Container (Moved here for proximity) -->
              <div id="sign-container" class="hidden mt-3 animate-fade-in">

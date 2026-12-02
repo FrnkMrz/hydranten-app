@@ -31,8 +31,10 @@
   "dependencies": {
     "@fontsource/instrument-serif": "^5.3.0",
     "@mapbox/vector-tile": "^3.0.0",
+    "@maplibre/maplibre-gl-leaflet": "^0.1.4",
     "geolib": "^3.3.4",
     "leaflet": "^1.9.4",
+    "maplibre-gl": "^6.20.0",
     "pbf": "^5.1.2",
     "piexifjs": "^1.0.6",
     "pmtiles": "^4.5.0"
