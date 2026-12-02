@@ -101,8 +101,8 @@
   "note.care_text": "Erfasse nur Hydranten, die du wirklich vor Ort siehst, und prüfe die Position, bevor du hochlädst.",
   "note.privacy_title": "Privatsphäre",
   "note.privacy_text": "Keine Personen, Kennzeichen oder Hausnummern fotografieren und private Grundstücke nicht ohne Erlaubnis betreten.",
-  "note.emergency_title": "Im Notfall",
-  "note.emergency_text": "Immer den Notruf <span class=\"big\">112</span> wählen. Hydranten Jäger ist ein Mapping-Werkzeug und kein Einsatzmittel – die Daten können unvollständig oder veraltet sein.",
+  "note.emergency_title": "Kein Einsatzmittel",
+  "note.emergency_text": "Hydranten Jäger ist ein Mapping-Werkzeug, kein Einsatzmittel. Die Daten können unvollständig oder veraltet sein und ersetzen keine amtlichen Hydrantenpläne.",
   "outro.title": "Bereit für den <em>ersten Fund?</em>",
   "outro.text": "Der nächste Hydrant ist meist nur ein paar Schritte entfernt.",
   "outro.cta": "App öffnen"

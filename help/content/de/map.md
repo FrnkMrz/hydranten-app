@@ -74,4 +74,4 @@ Der Stil gilt für die Karte auf dem Startbildschirm und im Formular.
 Der Info-Dialog: App-Version, Link zur Anleitung, Hinweis zur Nutzung, Impressum, Datenschutzerklärung und Lizenzen.
 :::
 
-Über das **ⓘ** unten rechts erreichst du jederzeit diese Doku, das Impressum und die Datenschutzerklärung. Dort steht auch der wichtigste Hinweis: **Hydranten Jäger ist kein Einsatzmittel.** Im Notfall wählst du immer die 112.
+Über das **ⓘ** unten rechts erreichst du jederzeit diese Doku, das Impressum und die Datenschutzerklärung. Dort steht auch der wichtigste Hinweis: **Hydranten Jäger ist kein Einsatzmittel.** Die Daten können unvollständig oder veraltet sein.

@@ -74,4 +74,4 @@ The style applies to the map on the home screen and in the form.
 The info dialog: app version, link to the guide, usage notice, legal notice, privacy policy and licences.
 :::
 
-The **ⓘ** at the bottom right always takes you to these docs, the legal notice and the privacy policy. It also carries the most important notice: **Hydranten Jäger is not an emergency tool.** In an emergency, always call 112 (or your local emergency number).
+The **ⓘ** at the bottom right always takes you to these docs, the legal notice and the privacy policy. It also carries the most important notice: **Hydranten Jäger is not an emergency tool.** The data can be incomplete or out of date.

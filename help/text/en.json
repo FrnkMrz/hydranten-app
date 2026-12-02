@@ -101,8 +101,8 @@
   "note.care_text": "Only add hydrants you can actually see on site, and check the position before you upload.",
   "note.privacy_title": "Privacy",
   "note.privacy_text": "Don’t photograph people, number plates or house numbers, and don’t enter private property without permission.",
-  "note.emergency_title": "In an emergency",
-  "note.emergency_text": "Always call the emergency number – <span class=\"big\">112</span> in Europe. Hydranten Jäger is a mapping tool, not an emergency tool – the data can be incomplete or out of date.",
+  "note.emergency_title": "Not an emergency tool",
+  "note.emergency_text": "Hydranten Jäger is a mapping tool, not an emergency tool. The data can be incomplete or out of date and does not replace official hydrant plans.",
   "outro.title": "Ready for your <em>first find?</em>",
   "outro.text": "The next hydrant is usually just a few steps away.",
   "outro.cta": "Open the app"
