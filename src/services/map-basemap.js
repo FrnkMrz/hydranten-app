@@ -2,6 +2,7 @@ import L from 'leaflet';
 import { isRegionalCoverage } from './regional-data.js';
 
 export const MAP_STYLES = new Set(['ofm', 'osm', 'satellite', 'topo']);
+export const MAP_STYLE_CHANGE_EVENT = 'map-style-change';
 const OSM_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>';
 const OFM_ATTRIBUTION = `${OSM_ATTRIBUTION} · <a href="https://openfiremap.org/">OpenFireMap</a> · <a href="https://protomaps.com/">Protomaps</a>`;
@@ -66,8 +67,8 @@ function rasterLayer(style) {
 
 /** Adds a selected raster style and, when available and fully in bounds, the non-interactive OFM vector layer. */
 export function addConfiguredBasemap(map, { onAttribution = null } = {}) {
-    const selected = getMapStylePreference();
-    const underlay = rasterLayer(selected === 'ofm' ? 'osm' : selected).addTo(map);
+    let selected = getMapStylePreference();
+    let underlay = rasterLayer(selected === 'ofm' ? 'osm' : selected).addTo(map);
     let ofmLayer = null;
     let disposed = false;
     let generation = 0;
@@ -121,8 +122,21 @@ export function addConfiguredBasemap(map, { onAttribution = null } = {}) {
             }
         }
     };
+    const onStyleChange = event => {
+        const style = event?.detail?.style;
+        if (!MAP_STYLES.has(style) || style === selected) return;
+
+        // Invalidate any in-flight OpenFireMap load before replacing its layers.
+        generation++;
+        selected = style;
+        removeOfm();
+        if (underlay && map.hasLayer(underlay)) map.removeLayer(underlay);
+        underlay = rasterLayer(style === 'ofm' ? 'osm' : style).addTo(map);
+        void sync();
+    };
     map.on('moveend', sync);
     map.on('resize', sync);
+    globalThis.window?.addEventListener(MAP_STYLE_CHANGE_EVENT, onStyleChange);
     credit();
     if (selected === 'ofm') void sync();
     return () => {
@@ -130,6 +144,7 @@ export function addConfiguredBasemap(map, { onAttribution = null } = {}) {
         generation++;
         map.off('moveend', sync);
         map.off('resize', sync);
+        globalThis.window?.removeEventListener(MAP_STYLE_CHANGE_EVENT, onStyleChange);
         removeOfm();
         if (map.hasLayer(underlay)) map.removeLayer(underlay);
     };

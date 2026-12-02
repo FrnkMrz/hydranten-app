@@ -1,11 +1,51 @@
-import { describe, expect, it } from 'vitest';
-import { getMapStylePreference, isInsidePmtilesBounds, isWithinDachBasemapCoverage } from '../src/services/map-basemap.js';
+import L from 'leaflet';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { initMapStyleControls } from '../src/controllers/map-style-controller.js';
+import { addConfiguredBasemap, getMapStylePreference, isInsidePmtilesBounds, isWithinDachBasemapCoverage } from '../src/services/map-basemap.js';
+
+afterEach(() => {
+    localStorage.clear();
+    vi.restoreAllMocks();
+});
 
 const area = (lat, lng, delta = 0.0001) => ({
     south: lat - delta, north: lat + delta, west: lng - delta, east: lng + delta
 });
 
 describe('OpenFireMap basemap selection and coverage', () => {
+    it('updates the visible basemap immediately when a settings choice is selected', () => {
+        localStorage.setItem('map_style', 'osm');
+        const layers = new Set();
+        const map = {
+            addLayer: layer => layers.add(layer),
+            hasLayer: layer => layers.has(layer),
+            removeLayer: layer => layers.delete(layer),
+            on: vi.fn(),
+            off: vi.fn()
+        };
+        const tileLayers = [];
+        vi.spyOn(L, 'tileLayer').mockImplementation(url => {
+            const layer = { url, addTo: target => { target.addLayer(layer); return layer; } };
+            tileLayers.push(layer);
+            return layer;
+        });
+
+        const cleanup = addConfiguredBasemap(map);
+        const settings = document.createElement('div');
+        settings.innerHTML = '<button class="map-style-btn" data-style="osm"></button><button class="map-style-btn" data-style="satellite"></button>';
+        initMapStyleControls(settings);
+
+        settings.querySelector('[data-style="satellite"]').click();
+
+        expect(getMapStylePreference()).toBe('satellite');
+        expect(layers.has(tileLayers[0])).toBe(false);
+        expect(layers.has(tileLayers[1])).toBe(true);
+        expect(tileLayers[1].url).toContain('World_Imagery');
+
+        cleanup();
+        expect(layers.size).toBe(0);
+    });
+
     it('defaults to OpenFireMap when no valid selection exists', () => {
         expect(getMapStylePreference({ getItem: () => null })).toBe('ofm');
         expect(getMapStylePreference({ getItem: () => 'invalid' })).toBe('ofm');

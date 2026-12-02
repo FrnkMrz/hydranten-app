@@ -1,4 +1,4 @@
-import { getMapStylePreference, MAP_STYLES } from '../services/map-basemap.js';
+import { getMapStylePreference, MAP_STYLES, MAP_STYLE_CHANGE_EVENT } from '../services/map-basemap.js';
 
 /**
  * Controls the Map Style switcher UI in Settings.
@@ -24,6 +24,7 @@ export function initMapStyleControls(element) {
                 localStorage.setItem('map_style', style);
             } catch (e) { console.warn("Storage Full", e); }
             updateMapStyleUI();
+            globalThis.window?.dispatchEvent(new CustomEvent(MAP_STYLE_CHANGE_EVENT, { detail: { style } }));
         };
     });
 
