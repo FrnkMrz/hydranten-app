@@ -30,7 +30,7 @@ Abra uma [issue no GitHub](https://github.com/FrnkMrz/hydranten-app/issues) ou e
 
 ## Traduzir {#uebersetzen}
 
-A app está disponível em 15 idiomas. A documentação existe em alemão, inglês, árabe, checo, espanhol, francês, croata, italiano, japonês, coreano, neerlandês, polaco e português. Mais idiomas virão. O guia está em `help/TRANSLATING.md`.
+A app está disponível em 15 idiomas. A documentação existe em alemão, inglês, árabe, checo, espanhol, francês, croata, italiano, japonês, coreano, neerlandês, polaco e português e turco. Mais idiomas virão. O guia está em `help/TRANSLATING.md`.
 
 ## Programar {#code}
 
