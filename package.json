@@ -11,7 +11,9 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "verify:i18n": "node scripts/verify-i18n.js",
-    "lint": "eslint src/"
+    "lint": "eslint src/",
+    "help:build": "node scripts/build-help.mjs",
+    "help:shots": "node help/screenshots.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -22,6 +24,7 @@
     "eslint": "^10.0.0",
     "globals": "^17.14.0",
     "jsdom": "^31.0.1",
+    "marked": "^18.2.1",
     "postcss": "^8.5.6",
     "tailwindcss": "^4.1.18",
     "vite": "^8.1.0",

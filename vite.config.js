@@ -3,6 +3,13 @@ import { VitePWA } from 'vite-plugin-pwa';
 import packageJson from './package.json';
 import { createDevCspStylePlugin } from './scripts/dev-csp-style-plugin.js';
 import { createLegalPagesPlugin } from './scripts/legal-pages-plugin.js';
+import { buildHelpPages, helpPagesPlugin } from './scripts/build-help.mjs';
+
+// The docs (/help/) are generated from help/ before every run (scripts/build-help.mjs);
+// the generated HTML files are the Vite entry points. Only a production build insists on
+// complete screenshots: the dev server is what help/screenshots.mjs takes them from.
+const isBuild = process.argv.includes('build');
+const { inputs: helpInputs } = buildHelpPages({ strict: isBuild });
 
 /**
  * Vite Configuration with PWA Support
@@ -23,10 +30,10 @@ export default defineConfig({
         outDir: 'dist',
         assetsDir: 'assets',
         rollupOptions: {
-            // The help page is a second, standalone page served at /help/.
+            // The docs are standalone pages served at /help/ (German) and /help/<lang>/.
             input: {
                 main: 'index.html',
-                help: 'help/index.html',
+                ...helpInputs,
             },
         },
     },
@@ -62,5 +69,6 @@ export default defineConfig({
         }),
         createDevCspStylePlugin(),
         createLegalPagesPlugin(),
+        helpPagesPlugin(),
     ]
 });

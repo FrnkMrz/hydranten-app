@@ -26,6 +26,7 @@ import { t, lang, setLanguage } from '../services/i18n.js';
 import { escapeHTML } from '../utils/security.js';
 import { icon } from './icons.js';
 import { renderLegalLinks } from './legal-links.js';
+import { renderHelpLink } from './help-link.js';
 import { APP_VERSION } from '../version.js';
 import { addConfiguredBasemap } from '../services/map-basemap.js';
 
@@ -284,9 +285,7 @@ export function initIntroView(element, onStart, onSettings, onEdit) {
                  
                  <div class="space-y-5 text-sm leading-relaxed text-ivory/70">
                      <p><strong>${t('intro.title_pre')} ${t('intro.title_post')}</strong> (v${APP_VERSION})</p>
-                     <a href="./help/" target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-ivory underline underline-offset-4 decoration-ivory/30">
-                         ${icon('question', 'w-4 h-4')} ${t('intro.help_link')}
-                     </a>
+                     ${renderHelpLink()}
 
                      <!-- Disclaimer Moved Here -->
                      <div class="rounded-2xl border border-ember-400/35 p-4 text-xs leading-relaxed text-ember-300">
