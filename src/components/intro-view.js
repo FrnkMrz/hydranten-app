@@ -155,15 +155,23 @@ export function renderIntroView() {
 
 // Debounce Helper
 function debounce(func, wait) {
-   let timeout;
-   return function executedFunction(...args) {
+   let timeout = null;
+   const executedFunction = function (...args) {
       const later = () => {
          clearTimeout(timeout);
+         timeout = null;
          func(...args);
       };
       clearTimeout(timeout);
       timeout = setTimeout(later, wait);
    };
+   executedFunction.cancel = () => {
+      if (timeout !== null) {
+         clearTimeout(timeout);
+         timeout = null;
+      }
+   };
+   return executedFunction;
 }
 
 export function initIntroView(element, onStart, onSettings, onEdit) {
@@ -410,6 +418,9 @@ export function initIntroView(element, onStart, onSettings, onEdit) {
    const mapContainer = element.querySelector('#intro-map');
    let map = null;
    let cleanupBasemap = null;
+   let disposed = false;
+   let initResizeTimeout = null;
+   let debouncedUpdate = null;
    //    let marker = null;
    const hydrantRequestState = {
       latestRequestId: 0,
@@ -418,7 +429,7 @@ export function initIntroView(element, onStart, onSettings, onEdit) {
    const hydrantLoadStatus = createHydrantLoadStatus(
       element.querySelector('#hydrant-data-status'),
       () => {
-         if (map) {
+         if (!disposed && map) {
             updateHydrants(map, onEdit, hydrantLoadStatus, hydrantRequestState, { immediate: true });
          }
       }
@@ -454,6 +465,7 @@ export function initIntroView(element, onStart, onSettings, onEdit) {
       };
 
       const initMap = (centerLat, centerLng, zoomLevel) => {
+         if (disposed) return;
          mapContainer.innerHTML = ''; // Clear loading
 
          const mapElement = element.querySelector('#intro-map');
@@ -487,22 +499,28 @@ export function initIntroView(element, onStart, onSettings, onEdit) {
             // Check 'permissions' API to auto-start ONLY if already granted (avoids violation warning)
             if (navigator.permissions && navigator.permissions.query) {
                navigator.permissions.query({ name: 'geolocation' }).then(res => {
+                  if (disposed || !map) return;
                   if (res.state === 'granted') {
                      startMapGps(map, (lat, lng) => {
+                        if (disposed || !map) return;
                         if (!userMarker) {
                            userMarker = L.marker([lat, lng], { interactive: false }).addTo(map);
                         } else {
                            userMarker.setLatLng([lat, lng]);
                         }
-                     }, onEdit);
+                     }, onEdit, () => disposed || !map);
                   }
                }).catch(() => { });
             }
 
             // Debounced Map Move Handler
             // Pass onEdit here!
-            const debouncedUpdate = debounce(
-               () => updateHydrants(map, onEdit, hydrantLoadStatus, hydrantRequestState),
+            debouncedUpdate?.cancel();
+            debouncedUpdate = debounce(
+               () => {
+                  if (disposed || !map) return;
+                  updateHydrants(map, onEdit, hydrantLoadStatus, hydrantRequestState);
+               },
                1000
             );
 
@@ -510,7 +528,10 @@ export function initIntroView(element, onStart, onSettings, onEdit) {
             map.on('moveend', debouncedUpdate);
 
             // Force a resize invalidation shortly after render to ensure map fills container
-            setTimeout(() => {
+            clearTimeout(initResizeTimeout);
+            initResizeTimeout = setTimeout(() => {
+               initResizeTimeout = null;
+               if (disposed || !map) return;
                map.invalidateSize();
 
                // Apply constraints if we have a specific position (zoom 18)
@@ -532,16 +553,18 @@ export function initIntroView(element, onStart, onSettings, onEdit) {
       let hasUserDragged = false;
 
       const fetchGpsAndUpdate = (forceCenter = false, showBtnSpinner = false) => {
+         if (disposed) return Promise.resolve();
          const locateBtnLoader = showBtnSpinner ? element.querySelector('#locate-me-btn svg') : null;
          if (locateBtnLoader) locateBtnLoader.classList.add('animate-spin');
 
          return getPosition(true)
             .then(pos => {
+               if (disposed) return;
                // Initial map load check
                if (!map) {
                   initMap(pos.lat, pos.lng, 18);
                   // Setup drag listening after map is ready
-                  map.on('dragstart', () => { hasUserDragged = true; });
+                  if (map) map.on('dragstart', () => { hasUserDragged = true; });
                } else {
                   if (userMarker) userMarker.setLatLng([pos.lat, pos.lng]);
 
@@ -560,6 +583,7 @@ export function initIntroView(element, onStart, onSettings, onEdit) {
                updatePosition({ coords: { latitude: pos.lat, longitude: pos.lng, accuracy: pos.accuracy, heading: pos.heading }, timestamp: pos.timestamp, timestampIsDevice: pos.timestampIsDevice });
             })
             .catch(err => {
+               if (disposed) return;
                console.warn("GPS update failed", err);
                if (!map) {
                   showToast(t('error.gps_unavailable'), true);
@@ -595,6 +619,13 @@ export function initIntroView(element, onStart, onSettings, onEdit) {
 
    // Return Cleanup Function
    return () => {
+      disposed = true;
+      if (initResizeTimeout !== null) {
+         clearTimeout(initResizeTimeout);
+         initResizeTimeout = null;
+      }
+      debouncedUpdate?.cancel();
+      debouncedUpdate = null;
       if (element && element._gpsPollInterval) {
          clearInterval(element._gpsPollInterval);
          element._gpsPollInterval = null;
@@ -612,7 +643,7 @@ export function initIntroView(element, onStart, onSettings, onEdit) {
 }
 
 // Extracted GPS start logic
-function startMapGps(map, onLocationFound, _onEdit) {
+function startMapGps(map, onLocationFound, _onEdit, isDisposed = () => false) {
    if (!navigator.geolocation) return;
 
    // BOUND_OFFSET ~ 200m
@@ -620,11 +651,13 @@ function startMapGps(map, onLocationFound, _onEdit) {
 
    // Single fetch for center
    navigator.geolocation.getCurrentPosition(pos => {
+      if (isDisposed()) return;
       const { latitude, longitude } = pos.coords;
       map.setView([latitude, longitude], 18);
 
       // RESTRICT DRAGGING (New) - Ensure it applies after view is set
       setTimeout(() => {
+         if (isDisposed()) return;
          map.setMaxBounds([
             [latitude - BOUND_OFFSET, longitude - BOUND_OFFSET],
             [latitude + BOUND_OFFSET, longitude + BOUND_OFFSET]
