@@ -10,6 +10,7 @@ describe('Content Security Policy', () => {
   it('allows scripts only from the app origin', () => {
     expect(csp).toMatch(/script-src\s+'self';/);
     expect(csp).not.toContain('cdnjs.cloudflare.com');
+    expect(csp).not.toContain('master.apis.dev.openstreetmap.org');
   });
 
   it('blocks framing of third-party content and cross-origin form posts', () => {

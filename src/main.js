@@ -257,28 +257,28 @@ function handleEdit(nodeId) {
 function showHistory() {
   stopTracking();
   stopCompass();
-  state.view = 'history';
-  app.innerHTML = renderHistoryView();
-  initHistoryView(app, () => showSettings());
+  switchView('history', renderHistoryView, () =>
+    initHistoryView(app, () => showSettings())
+  );
 }
 
 function showRankList(count) {
   stopTracking();
   stopCompass();
-  state.view = 'rank-list';
-  app.innerHTML = renderRankListView();
-  initRankListView(app, () => showSettings(), count);
+  switchView('rank-list', renderRankListView, () =>
+    initRankListView(app, () => showSettings(), count)
+  );
 }
 
 function showSettings() {
   stopTracking();
   stopCompass();
-  state.view = 'settings';
-  app.innerHTML = renderSettingsView();
-  initSettingsView(app,
-    () => showIntro(), // onBack
-    () => showHistory(), // onHistory
-    (count) => showRankList(count) // onShowRankList
+  switchView('settings', renderSettingsView, () =>
+    initSettingsView(app,
+      () => showIntro(), // onBack
+      () => showHistory(), // onHistory
+      (count) => showRankList(count) // onShowRankList
+    )
   );
 }
 

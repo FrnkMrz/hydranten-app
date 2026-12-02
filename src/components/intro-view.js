@@ -24,6 +24,7 @@ let hydrantLayer = null;
 
 import { t, lang, setLanguage } from '../services/i18n.js';
 import { escapeHTML } from '../utils/security.js';
+import { normalizeAvatarUrl } from '../services/auth.js';
 import { icon } from './icons.js';
 import { renderLegalLinks } from './legal-links.js';
 import { renderHelpLink } from './help-link.js';
@@ -43,9 +44,7 @@ export function renderIntroView() {
          // Security: Escape HTML special chars to prevent XSS from usernames
          name = escapeHTML(name);
 
-         const img = localStorage.getItem('osm_user_img');
-         // We trust img URL as it is validated by browser when setting src, 
-         // and CSP restricts sources.
+         const img = normalizeAvatarUrl(localStorage.getItem('osm_user_img'));
 
          if (img) {
             // Show Avatar
@@ -156,15 +155,23 @@ export function renderIntroView() {
 
 // Debounce Helper
 function debounce(func, wait) {
-   let timeout;
-   return function executedFunction(...args) {
+   let timeout = null;
+   const executedFunction = function (...args) {
       const later = () => {
          clearTimeout(timeout);
+         timeout = null;
          func(...args);
       };
       clearTimeout(timeout);
       timeout = setTimeout(later, wait);
    };
+   executedFunction.cancel = () => {
+      if (timeout !== null) {
+         clearTimeout(timeout);
+         timeout = null;
+      }
+   };
+   return executedFunction;
 }
 
 export function initIntroView(element, onStart, onSettings, onEdit) {
@@ -174,8 +181,8 @@ export function initIntroView(element, onStart, onSettings, onEdit) {
       // ... existing start logic ...
       btn.onclick = () => {
          // UI Feedback
-         // const originalText = btn.innerHTML;
-         btn.innerHTML = '<svg class="animate-spin h-5 w-5 text-white inline-block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> ' + btn.innerText;
+         const labelText = escapeHTML(btn.textContent?.trim() || '');
+         btn.innerHTML = `<svg class="animate-spin h-5 w-5 text-white inline-block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> ${labelText}`;
          btn.classList.add('opacity-75', 'cursor-wait', 'pointer-events-none');
 
          const startApp = () => {
@@ -411,6 +418,9 @@ export function initIntroView(element, onStart, onSettings, onEdit) {
    const mapContainer = element.querySelector('#intro-map');
    let map = null;
    let cleanupBasemap = null;
+   let disposed = false;
+   let initResizeTimeout = null;
+   let debouncedUpdate = null;
    //    let marker = null;
    const hydrantRequestState = {
       latestRequestId: 0,
@@ -419,7 +429,7 @@ export function initIntroView(element, onStart, onSettings, onEdit) {
    const hydrantLoadStatus = createHydrantLoadStatus(
       element.querySelector('#hydrant-data-status'),
       () => {
-         if (map) {
+         if (!disposed && map) {
             updateHydrants(map, onEdit, hydrantLoadStatus, hydrantRequestState, { immediate: true });
          }
       }
@@ -455,6 +465,7 @@ export function initIntroView(element, onStart, onSettings, onEdit) {
       };
 
       const initMap = (centerLat, centerLng, zoomLevel) => {
+         if (disposed) return;
          mapContainer.innerHTML = ''; // Clear loading
 
          const mapElement = element.querySelector('#intro-map');
@@ -488,22 +499,28 @@ export function initIntroView(element, onStart, onSettings, onEdit) {
             // Check 'permissions' API to auto-start ONLY if already granted (avoids violation warning)
             if (navigator.permissions && navigator.permissions.query) {
                navigator.permissions.query({ name: 'geolocation' }).then(res => {
+                  if (disposed || !map) return;
                   if (res.state === 'granted') {
                      startMapGps(map, (lat, lng) => {
+                        if (disposed || !map) return;
                         if (!userMarker) {
                            userMarker = L.marker([lat, lng], { interactive: false }).addTo(map);
                         } else {
                            userMarker.setLatLng([lat, lng]);
                         }
-                     }, onEdit);
+                     }, onEdit, () => disposed || !map);
                   }
                }).catch(() => { });
             }
 
             // Debounced Map Move Handler
             // Pass onEdit here!
-            const debouncedUpdate = debounce(
-               () => updateHydrants(map, onEdit, hydrantLoadStatus, hydrantRequestState),
+            debouncedUpdate?.cancel();
+            debouncedUpdate = debounce(
+               () => {
+                  if (disposed || !map) return;
+                  updateHydrants(map, onEdit, hydrantLoadStatus, hydrantRequestState);
+               },
                1000
             );
 
@@ -511,7 +528,10 @@ export function initIntroView(element, onStart, onSettings, onEdit) {
             map.on('moveend', debouncedUpdate);
 
             // Force a resize invalidation shortly after render to ensure map fills container
-            setTimeout(() => {
+            clearTimeout(initResizeTimeout);
+            initResizeTimeout = setTimeout(() => {
+               initResizeTimeout = null;
+               if (disposed || !map) return;
                map.invalidateSize();
 
                // Apply constraints if we have a specific position (zoom 18)
@@ -533,16 +553,18 @@ export function initIntroView(element, onStart, onSettings, onEdit) {
       let hasUserDragged = false;
 
       const fetchGpsAndUpdate = (forceCenter = false, showBtnSpinner = false) => {
+         if (disposed) return Promise.resolve();
          const locateBtnLoader = showBtnSpinner ? element.querySelector('#locate-me-btn svg') : null;
          if (locateBtnLoader) locateBtnLoader.classList.add('animate-spin');
 
          return getPosition(true)
             .then(pos => {
+               if (disposed) return;
                // Initial map load check
                if (!map) {
                   initMap(pos.lat, pos.lng, 18);
                   // Setup drag listening after map is ready
-                  map.on('dragstart', () => { hasUserDragged = true; });
+                  if (map) map.on('dragstart', () => { hasUserDragged = true; });
                } else {
                   if (userMarker) userMarker.setLatLng([pos.lat, pos.lng]);
 
@@ -561,6 +583,7 @@ export function initIntroView(element, onStart, onSettings, onEdit) {
                updatePosition({ coords: { latitude: pos.lat, longitude: pos.lng, accuracy: pos.accuracy, heading: pos.heading }, timestamp: pos.timestamp, timestampIsDevice: pos.timestampIsDevice });
             })
             .catch(err => {
+               if (disposed) return;
                console.warn("GPS update failed", err);
                if (!map) {
                   showToast(t('error.gps_unavailable'), true);
@@ -596,18 +619,31 @@ export function initIntroView(element, onStart, onSettings, onEdit) {
 
    // Return Cleanup Function
    return () => {
+      disposed = true;
+      if (initResizeTimeout !== null) {
+         clearTimeout(initResizeTimeout);
+         initResizeTimeout = null;
+      }
+      debouncedUpdate?.cancel();
+      debouncedUpdate = null;
       if (element && element._gpsPollInterval) {
          clearInterval(element._gpsPollInterval);
+         element._gpsPollInterval = null;
       }
       hydrantRequestState.latestRequestId++;
       hydrantRequestState.controller?.abort();
       hydrantLoadStatus.destroy();
       cleanupBasemap?.();
+      if (map) {
+         map.remove();
+         map = null;
+      }
+      hydrantLayer = null;
    };
 }
 
 // Extracted GPS start logic
-function startMapGps(map, onLocationFound, _onEdit) {
+function startMapGps(map, onLocationFound, _onEdit, isDisposed = () => false) {
    if (!navigator.geolocation) return;
 
    // BOUND_OFFSET ~ 200m
@@ -615,11 +651,13 @@ function startMapGps(map, onLocationFound, _onEdit) {
 
    // Single fetch for center
    navigator.geolocation.getCurrentPosition(pos => {
+      if (isDisposed()) return;
       const { latitude, longitude } = pos.coords;
       map.setView([latitude, longitude], 18);
 
       // RESTRICT DRAGGING (New) - Ensure it applies after view is set
       setTimeout(() => {
+         if (isDisposed()) return;
          map.setMaxBounds([
             [latitude - BOUND_OFFSET, longitude - BOUND_OFFSET],
             [latitude + BOUND_OFFSET, longitude + BOUND_OFFSET]
@@ -678,19 +716,29 @@ function updateHydrants(map, onEdit, loadStatus, requestState, { immediate = fal
          };
          const isNode = n => n && typeof n === 'object' && n.id !== null && n.id !== undefined &&
             Number.isFinite(n.lat) && Number.isFinite(n.lon);
-         localDeleted = readList('deleted_hydrants').map(String);
+         const now = Date.now();
+         const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
+         const rawDeleted = readList('deleted_hydrants');
+         const validDeleted = rawDeleted
+            .map(entry => (typeof entry === 'object' && entry !== null)
+               ? { id: String(entry.id), timestamp: Number(entry.timestamp) }
+               : { id: String(entry), timestamp: now })
+            .filter(entry => entry.id && Number.isFinite(entry.timestamp) && (now - entry.timestamp) < thirtyDaysMs);
+         if (validDeleted.length !== rawDeleted.length || rawDeleted.some(entry => typeof entry !== 'object' || entry === null)) {
+            localStorage.setItem('deleted_hydrants', JSON.stringify(validDeleted));
+         }
+         localDeleted = validDeleted.map(entry => entry.id);
          localCreated = readList('created_hydrants').filter(isNode);
          localUpdated = readList('updated_hydrants').filter(isNode);
 
          // Cleanup Created: Remove items older than 15 minutes or arguably if they appear in API (handled below)
-         const now = Date.now();
          const validCreated = localCreated.filter(n => (now - (n.timestamp || 0)) < 15 * 60 * 1000);
          if (validCreated.length !== localCreated.length) {
             localStorage.setItem('created_hydrants', JSON.stringify(validCreated));
             localCreated = validCreated;
          }
 
-         const validUpdated = localUpdated.filter(node => (now - (node.timestamp || 0)) < 30 * 24 * 60 * 60 * 1000);
+         const validUpdated = localUpdated.filter(node => (now - (node.timestamp || 0)) < thirtyDaysMs);
          if (validUpdated.length !== localUpdated.length) {
             localStorage.setItem('updated_hydrants', JSON.stringify(validUpdated));
             localUpdated = validUpdated;

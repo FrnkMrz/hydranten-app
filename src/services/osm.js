@@ -12,7 +12,7 @@ const c = {
 
 import { getAuthHeaderAsync } from './auth.js';
 import { USER_AGENT, CREATED_BY } from '../version.js';
-import { t } from './i18n.js';
+import { t, lang } from './i18n.js';
 import { overpass } from './overpass.js';
 
 // XML Escaping Helper
@@ -181,7 +181,7 @@ export async function createHydrant(data, log = console.log) {
   <changeset>
     <tag k="created_by" v="${escapeXml(CREATED_BY)}"/>
     <tag k="comment" v="${escapeXml(`Adding ${getTypeName(finalTags)} in ${locationStr} via Hydranten Jäger`)}"/>
-    <tag k="locale" v="de"/>
+    <tag k="locale" v="${escapeXml(lang || 'de')}"/>
   </changeset>
 </osm>`;
 
@@ -331,7 +331,7 @@ export async function updateHydrant(id, version, tags, lat, lng, log = console.l
   <changeset>
     <tag k="created_by" v="${escapeXml(CREATED_BY)}"/>
     <tag k="comment" v="${escapeXml(`Updating ${getTypeName(finalTags)} #${id} in ${locationStr} via Hydranten Jäger`)}"/>
-    <tag k="locale" v="de"/>
+    <tag k="locale" v="${escapeXml(lang || 'de')}"/>
   </changeset>
 </osm>`;
 
@@ -439,7 +439,7 @@ export async function deleteHydrant(id, version, lat, lng, tags = {}, log = cons
   <changeset>
     <tag k="created_by" v="${escapeXml(CREATED_BY)}"/>
     <tag k="comment" v="${escapeXml(`Deleting ${typeName} #${id} in ${locationStr} via Hydranten Jäger`)}"/>
-    <tag k="locale" v="de"/>
+    <tag k="locale" v="${escapeXml(lang || 'de')}"/>
   </changeset>
 </osm>`;
 
@@ -481,13 +481,18 @@ export async function deleteHydrant(id, version, lat, lng, tags = {}, log = cons
         const newVersion = (await delRes.text()).trim();
         log(c.success(t('upload_log.delete_success') + ` (v${newVersion})`));
 
-        // Optimistic UI: Remember deleted ID locally to hide it from map until Overpass catches up
+        // Optimistic UI: Remember deleted ID locally (30-day TTL) to hide it from map until Overpass catches up
         try {
-            const deleted = JSON.parse(localStorage.getItem('deleted_hydrants') || '[]');
-            if (!deleted.includes(id)) {
-                deleted.push(id);
-                localStorage.setItem('deleted_hydrants', JSON.stringify(deleted));
-            }
+            const now = Date.now();
+            const ttlMs = 30 * 24 * 60 * 60 * 1000;
+            const raw = JSON.parse(localStorage.getItem('deleted_hydrants') || '[]');
+            const deleted = (Array.isArray(raw) ? raw : [])
+                .map(entry => (typeof entry === 'object' && entry !== null)
+                    ? { id: String(entry.id), timestamp: Number(entry.timestamp) || now }
+                    : { id: String(entry), timestamp: now })
+                .filter(entry => entry.id && entry.id !== String(id) && (now - entry.timestamp) < ttlMs);
+            deleted.push({ id: String(id), timestamp: now });
+            localStorage.setItem('deleted_hydrants', JSON.stringify(deleted));
         } catch (e) { console.error("Could not save to local storage", e); }
 
         return { id, version: newVersion };

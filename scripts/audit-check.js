@@ -17,18 +17,7 @@ import { readFileSync } from 'fs';
 
 const FAIL_SEVERITIES = new Set(['high', 'critical']);
 
-const ALLOWLIST = [
-    {
-        id: 'GHSA-fc5q-39xc-vjpf',
-        package: 'picomatch',
-        added: '2026-11-17',
-        reason:
-            'ReDoS in picomatch <=4.0.7, which is the latest release, so no fixed ' +
-            'version exists yet. Only reached through build and test tooling ' +
-            '(vite, vitest, workbox); `npm audit --omit=dev` is clean, so nothing ' +
-            'ships to users. Remove this entry once picomatch publishes a fix.',
-    },
-];
+const ALLOWLIST = [];
 
 function readAudit() {
     const file = process.argv[2];

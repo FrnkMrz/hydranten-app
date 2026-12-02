@@ -173,4 +173,27 @@ describe('Auth Service', () => {
         expect(name).toBe('TestUser');
         expect(localStorage.setItem).toHaveBeenCalledWith('osm_user_img', 'https://test.com/avatar.jpg');
     });
+
+    it('revokes tokens at OpenStreetMap on logout and clears storage even when offline', async () => {
+        localStorage.setItem('osm-auth', JSON.stringify({
+            access_token: 'access-123',
+            refresh_token: 'refresh-456'
+        }));
+        localStorage.setItem('osm_user_name', 'Tester');
+        localStorage.setItem('osm_user_img', 'https://example.com/avatar.png');
+        fetch.mockRejectedValue(new Error('Offline'));
+
+        auth.logout();
+
+        expect(localStorage.getItem('osm-auth')).toBeNull();
+        expect(localStorage.getItem('osm_user_name')).toBeNull();
+        expect(localStorage.getItem('osm_user_img')).toBeNull();
+        expect(fetch).toHaveBeenCalledWith(
+            'https://www.openstreetmap.org/oauth2/revoke',
+            expect.objectContaining({ method: 'POST', keepalive: true })
+        );
+        const bodies = fetch.mock.calls.map(([, opts]) => opts.body.toString());
+        expect(bodies.some(b => b.includes('token=refresh-456') && b.includes('token_type_hint=refresh_token'))).toBe(true);
+        expect(bodies.some(b => b.includes('token=access-123') && b.includes('token_type_hint=access_token'))).toBe(true);
+    });
 });
