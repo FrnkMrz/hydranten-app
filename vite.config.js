@@ -45,7 +45,10 @@ export default defineConfig({
             workbox: {
                 // Critical: This pattern matches the hashed assets Vite generates.
                 // Without this, your JS/CSS is NOT cached, and offline mode fails.
-                globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+                globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,pbf}'],
+                // MapLibre is loaded only when the regional vector basemap is selected; keep its
+                // large runtime out of the default offline install cache.
+                globIgnores: ['**/maplibre-gl-*.js', '**/maplibre-gl-worker-*.mjs'],
 
                 // Increase the limit for caching (e.g., Leaflet chunks can be large)
                 maximumFileSizeToCacheInBytes: 3 * 1024 * 1024, // 3 MiB

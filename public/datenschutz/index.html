@@ -105,7 +105,8 @@
           Browserangaben und der angefragte Kartenausschnitt übertragen:
         </p>
         <ul>
-          <li>Kartenbilder: OpenStreetMap Foundation (tile.openstreetmap.org, Vereinigtes Königreich); nur wenn Sie diese Kartenart wählen, OpenTopoMap (opentopomap.org) oder Esri (server.arcgisonline.com, USA) für das Luftbild.</li>
+          <li>Basiskarte: OpenStreetMap (tile.openstreetmap.org) als Standard und als Rückfall außerhalb der DACH-Abdeckung. Wenn OpenFireMap ausgewählt ist und die Ansicht innerhalb Deutschlands, Österreichs oder der Schweiz sowie der verfügbaren PMTiles-Abdeckung liegt, lädt Ihr Browser Vektorkacheln von pipeline.openfiremap.org (Cloudflare, Inc., USA) und zeichnet sie selbst. Fehlt die Freigabe oder schlägt das Laden fehl, bleibt OpenStreetMap sichtbar. Die Schriftdateien liegen auf dieser Website. OSM- und Protomaps-Quellenangaben werden auf der Karte angezeigt.</li>
+          <li>Weitere Kartenarten: OpenTopoMap (opentopomap.org) oder Esri (server.arcgisonline.com, USA) für das Luftbild, nur wenn Sie diese Kartenart wählen.</li>
           <li>Vorberechnete Hydrantendaten für Deutschland, Österreich, die Schweiz, Liechtenstein und Luxemburg: OpenFireMap (pipeline.openfiremap.org), ausgeliefert über Cloudflare (Cloudflare, Inc., USA), ohne eigene Statistik.</li>
           <li>Aktuelle Hydrantendaten und der Abgleich mit den neuesten Änderungen: Overpass API (overpass-api.de, FOSSGIS e.V., Deutschland; Ausweichserver overpass.kumi.systems, Kumi Systems, Österreich). Für die Rangabzeichen fragt die App dort auch ab, wie viele Hydranten unter Ihrem OSM-Benutzernamen eingetragen sind.</li>
           <li>Ortsnamen: Nominatim der OpenStreetMap Foundation (nominatim.openstreetmap.org), nur beim Speichern in OpenStreetMap und beim Speichern oder Teilen eines Fotos; übertragen wird die Position des Hydranten.</li>
@@ -223,7 +224,8 @@
           details and the requested map area:
         </p>
         <ul>
-          <li>Map images: OpenStreetMap Foundation (tile.openstreetmap.org, United Kingdom); only if you choose that map type, OpenTopoMap (opentopomap.org) or Esri (server.arcgisonline.com, USA) for aerial imagery.</li>
+          <li>Basemap: OpenStreetMap (tile.openstreetmap.org) by default and as fallback outside the DACH coverage. If OpenFireMap is selected and the view is within Germany, Austria or Switzerland and the available PMTiles coverage, your browser loads vector tiles from pipeline.openfiremap.org (Cloudflare, Inc., USA) and renders them locally. OpenStreetMap remains visible if access is blocked or loading fails. Font files are served by this website. OSM and Protomaps sources are attributed on the map.</li>
+          <li>Other map types: OpenTopoMap (opentopomap.org) or Esri (server.arcgisonline.com, USA) for aerial imagery, only when you choose that map type.</li>
           <li>Pre-computed hydrant data for Germany, Austria, Switzerland, Liechtenstein and Luxembourg: OpenFireMap (pipeline.openfiremap.org), delivered through Cloudflare (Cloudflare, Inc., USA), without statistics of its own.</li>
           <li>Current hydrant data and the check for the latest changes: Overpass API (overpass-api.de, FOSSGIS e.V., Germany; fallback server overpass.kumi.systems, Kumi Systems, Austria). For the rank badges the app also asks there how many hydrants are recorded under your OSM username.</li>
           <li>Place names: Nominatim of the OpenStreetMap Foundation (nominatim.openstreetmap.org), only when saving to OpenStreetMap and when saving or sharing a photo; the position of the hydrant is transmitted.</li>

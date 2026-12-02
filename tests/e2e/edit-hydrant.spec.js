@@ -10,6 +10,7 @@ test.describe('Edit Hydrant Flow', () => {
     });
 
     test('Edit an existing hydrant', async ({ page }) => {
+        page.on('dialog', dialog => dialog.accept());
         // --- MOCKS ---
 
         // 1. Geolocation
@@ -71,6 +72,10 @@ test.describe('Edit Hydrant Flow', () => {
                         <tag k="emergency" v="fire_hydrant"/>
                         <tag k="fire_hydrant:type" v="pillar"/>
                         <tag k="fire_hydrant:diameter" v="80"/>
+                        <tag k="fire_hydrant:position" v="street"/>
+                        <tag k="note" v="mapper note"/>
+                        <tag k="description" v="separate description"/>
+                        <tag k="custom:source" v="unknown value"/>
                     </node>
                 </osm>
             `;
@@ -115,6 +120,10 @@ test.describe('Edit Hydrant Flow', () => {
                         <tag k="emergency" v="fire_hydrant"/>
                         <tag k="fire_hydrant:type" v="pillar"/>
                         <tag k="fire_hydrant:diameter" v="80"/>
+                        <tag k="fire_hydrant:position" v="street"/>
+                        <tag k="note" v="mapper note"/>
+                        <tag k="description" v="separate description"/>
+                        <tag k="custom:source" v="unknown value"/>
                     </node>
                 </osm>
             `;
@@ -183,6 +192,9 @@ test.describe('Edit Hydrant Flow', () => {
         // 4. Wait for Edit View / Form
         const diameterInput = page.locator('#hydrant-diameter');
         await expect(diameterInput).toBeVisible({ timeout: 15000 });
+        await expect(page.locator('#map-shell')).toHaveClass(/h-\[48vh\]/);
+        await expect(page.locator('#way-status')).toContainText(/Position gesperrt|Position locked/);
+        await expect(page.locator('#position-change-btn')).toBeDisabled();
 
         // A node that belongs to a way must not be draggable, otherwise moving
         // the hydrant would also alter the connected way geometry.
@@ -222,6 +234,11 @@ test.describe('Edit Hydrant Flow', () => {
         // 9. Verify Success via Network Request
         // The most important thing is that the PUT request was sent with correct data.
         expect(updatePayload).toContain('v="100"'); // Changed from 80
+        expect(updatePayload).toContain('<tag k="fire_hydrant:position" v="street"/>');
+        expect(updatePayload).toContain('<tag k="note" v="mapper note"/>');
+        expect(updatePayload).toContain('<tag k="description" v="separate description"/>');
+        expect(updatePayload).toContain('<tag k="custom:source" v="unknown value"/>');
+        expect(updatePayload).not.toContain('v="lane"');
 
         // UI Verification (Overlay/Intro) is flaky in test environment
         // We try to close overlay if found, otherwise we assume success if payload was sent.
@@ -234,6 +251,71 @@ test.describe('Edit Hydrant Flow', () => {
             console.log('UI Verification skipped/failed, but payload was valid.');
         }
 
+    });
+
+    test('Pan the map through the position-mode overlay', async ({ page }) => {
+        await page.context().setGeolocation({ latitude: 48.137154, longitude: 11.576124 });
+        await page.addInitScript(() => {
+            localStorage.setItem('osm-auth', JSON.stringify({
+                access_token: 'mock_token',
+                expires_at: Date.now() + 3600000,
+                token_type: 'Bearer'
+            }));
+            localStorage.setItem('osm_user_name', 'PlaywrightUser');
+            localStorage.setItem('intro_seen', 'true');
+        });
+
+        await page.route('**/interpreter', route => route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ elements: [{
+                type: 'node', id: 12345, lat: 48.137154, lon: 11.5762,
+                tags: { emergency: 'fire_hydrant', 'fire_hydrant:type': 'pillar' }
+            }] })
+        }));
+        await page.route('https://pipeline.openfiremap.org/**', route => route.abort());
+        await page.route('**/api/0.6/node/12345', route => route.fulfill({
+            status: 200,
+            contentType: 'text/xml',
+            body: '<osm><node id="12345" lat="48.137154" lon="11.5762" version="1"><tag k="emergency" v="fire_hydrant"/><tag k="fire_hydrant:type" v="pillar"/></node></osm>'
+        }));
+        await page.route('**/api/0.6/node/12345/ways', route => route.fulfill({
+            status: 200,
+            contentType: 'text/xml',
+            body: '<osm/>'
+        }));
+
+        await page.goto('/');
+        const marker = page.locator('.hydrant-custom-icon').first();
+        await expect(marker).toBeVisible({ timeout: 15000 });
+        await marker.click({ force: true });
+
+        await expect(page.locator('#hydrant-diameter')).toBeVisible({ timeout: 15000 });
+        const changePosition = page.locator('#position-change-btn');
+        await expect(changePosition).toBeEnabled();
+        await changePosition.click();
+
+        const controls = page.locator('#position-mode-controls');
+        await expect(controls).toBeVisible();
+        await expect(controls).toHaveClass(/pointer-events-none/);
+        await expect(page.locator('#position-apply-btn')).toHaveClass(/pointer-events-auto/);
+
+        const mapShell = page.locator('#map-shell');
+        const box = await mapShell.boundingBox();
+        const mapPane = page.locator('#map .leaflet-map-pane');
+        const before = await mapPane.evaluate(element => element.style.transform);
+        const start = { x: box.x + box.width * 0.25, y: box.y + box.height * 0.62 };
+        const end = { x: start.x + Math.min(90, box.width * 0.25), y: start.y };
+        const hitIsMap = await page.evaluate(({ x, y }) => Boolean(
+            document.elementFromPoint(x, y)?.closest('.leaflet-container')
+        ), start);
+        expect(hitIsMap).toBe(true);
+
+        await page.mouse.move(start.x, start.y);
+        await page.mouse.down();
+        await page.mouse.move(end.x, end.y, { steps: 6 });
+        await page.mouse.up();
+        await expect.poll(() => mapPane.evaluate(element => element.style.transform)).not.toBe(before);
     });
 
 });

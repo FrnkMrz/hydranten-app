@@ -18,6 +18,10 @@ describe('Content Security Policy', () => {
     expect(csp).toMatch(/object-src\s+'none';/);
   });
 
+  it('only allows same-origin workers for the bundled MapLibre worker', () => {
+    expect(csp).toMatch(/worker-src\s+'self';/);
+  });
+
   it('restricts base elements to the app origin', () => {
     expect(csp).toMatch(/base-uri\s+'self';/);
   });

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { initPwaUpdates } from '../src/services/pwa-update.js';
+import { hasEditDraftChanges, setEditDraftDirty } from '../src/services/edit-draft.js';
 
 describe('PWA update notification', () => {
     afterEach(() => {
@@ -43,6 +44,27 @@ describe('PWA update notification', () => {
         callbacks.onNeedRefresh();
 
         expect(document.querySelectorAll('#app-update-banner')).toHaveLength(1);
+        cleanup();
+    });
+
+    it('asks before applying an update over a dirty edit draft', async () => {
+        const updateServiceWorker = vi.fn().mockResolvedValue(undefined);
+        const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+        const cleanup = initPwaUpdates(options => {
+            options.onNeedRefresh();
+            return updateServiceWorker;
+        });
+        setEditDraftDirty(true);
+
+        document.getElementById('app-update-btn').click();
+        await vi.waitFor(() => expect(confirm).toHaveBeenCalledOnce());
+        expect(updateServiceWorker).not.toHaveBeenCalled();
+        expect(hasEditDraftChanges()).toBe(true);
+
+        confirm.mockReturnValue(true);
+        document.getElementById('app-update-btn').click();
+        await vi.waitFor(() => expect(updateServiceWorker).toHaveBeenCalledWith(true));
+        expect(hasEditDraftChanges()).toBe(false);
         cleanup();
     });
 });

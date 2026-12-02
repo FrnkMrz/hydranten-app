@@ -252,6 +252,17 @@ export async function createHydrant(data, log = console.log) {
 /**
  * Fetch latest node data (version & tags) to assure safe editing
  */
+export async function checkNodeWayMembership(id, { signal } = {}) {
+    id = assertOsmId(id, 'node id');
+    const response = await fetch(`https://api.openstreetmap.org/api/0.6/node/${id}/ways`, { signal });
+    if (!response.ok) throw new Error(`Fetch parent ways failed: ${response.status}`);
+    const text = await response.text();
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(text, 'text/xml');
+    if (doc.querySelector('parsererror')) throw new Error('Parent ways response is invalid.');
+    return doc.querySelectorAll('way').length > 0 ? 'member' : 'not_member';
+}
+
 export async function fetchNodeData(id, { signal } = {}) {
     id = assertOsmId(id, 'node id');
     const url = `https://api.openstreetmap.org/api/0.6/node/${id}`; // Auth not strictly needed for public read
@@ -273,16 +284,9 @@ export async function fetchNodeData(id, { signal } = {}) {
         tags[t.getAttribute('k')] = t.getAttribute('v');
     });
 
-    let isPartOfWay = false;
+    let wayStatus = 'unknown';
     try {
-        const waysRes = await fetch(`https://api.openstreetmap.org/api/0.6/node/${id}/ways`, { signal });
-        if (waysRes.ok) {
-            const waysText = await waysRes.text();
-            const waysDoc = parser.parseFromString(waysText, "text/xml");
-            if (waysDoc.querySelectorAll('way').length > 0) {
-                isPartOfWay = true;
-            }
-        }
+        wayStatus = await checkNodeWayMembership(id, { signal });
     } catch (e) {
         if (signal?.aborted) throw e;
         console.warn("Could not fetch parent ways", e);
@@ -294,7 +298,8 @@ export async function fetchNodeData(id, { signal } = {}) {
         lng: parseFloat(node.getAttribute('lon')), // OSM uses lon
         version: node.getAttribute('version'),
         tags: tags,
-        _isPartOfWay: isPartOfWay
+        _isPartOfWay: wayStatus === 'member',
+        _wayStatus: wayStatus
     };
 }
 
@@ -314,7 +319,9 @@ export async function updateHydrant(id, version, tags, lat, lng, log = console.l
     // 1. Create Changeset
     log(c.info(t('upload_log.starting_update')));
 
-    const finalTags = normalizeTags(tags);
+    // Edit plans are built from the loaded snapshot. Re-normalizing the whole object here would
+    // mutate untouched values (for example position=street) during an unrelated edit.
+    const finalTags = { ...tags };
 
     // Get Location
     const locationStr = await getLocationName(lat, lng, log);
@@ -365,7 +372,11 @@ export async function updateHydrant(id, version, tags, lat, lng, log = console.l
 
         if (!nodeRes.ok) {
             const errorText = await nodeRes.text();
-            if (nodeRes.status === 409) throw new Error(t('upload_log.update_conflict'));
+            if (nodeRes.status === 409 || nodeRes.status === 412) {
+                const error = new Error(t('upload_log.update_conflict'));
+                error.code = 'OSM_CONFLICT';
+                throw error;
+            }
             throw new Error(`Update Failed: ${nodeRes.status} ${errorText}`);
         }
 

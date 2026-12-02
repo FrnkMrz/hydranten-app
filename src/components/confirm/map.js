@@ -3,6 +3,8 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { t } from '../../services/i18n.js';
 import { CONSTANTS } from '../../constants.js';
+import { checkNodeWayMembership } from '../../services/osm.js';
+import { addConfiguredBasemap } from '../../services/map-basemap.js';
 
 // Fix Leaflet Icons
 import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
@@ -43,33 +45,29 @@ export function initMap(element, location, editMode, initialData, onRetake, chec
     ]);
     map.setMinZoom(17); // Don't allow zooming out too far
 
-    const isLocked = editMode && initialData && initialData._isPartOfWay;
+    let wayStatus = editMode ? (initialData?._wayStatus || (initialData?._isPartOfWay ? 'member' : 'unknown')) : 'not_member';
+    let isLocked = editMode && wayStatus !== 'not_member';
 
-    // Dynamic Tile Layer
-    const style = localStorage.getItem('map_style') || 'osm';
-    let tileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-    let attribution = '';
-    let maxNativeZoom = 19;
-
-    if (style === 'satellite') {
-        tileUrl = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
-        attribution = 'Tiles &copy; Esri';
-    } else if (style === 'topo') {
-        tileUrl = 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png';
-        attribution = 'Map style: &copy; OpenTopoMap';
-        maxNativeZoom = 16;
-    }
-
-    L.tileLayer(tileUrl, {
-        attribution: attribution,
-        maxZoom: 19,
-        maxNativeZoom: maxNativeZoom
-    }).addTo(map);
+    map._cleanupBasemap = addConfiguredBasemap(map);
 
     // Nodes that are part of a way must not move because that would alter the
     // geometry of the entire connected OSM way.
-    const marker = L.marker(center, { draggable: !isLocked, autoPan: true }).addTo(map);
+    const marker = L.marker(center, { draggable: !editMode && !isLocked, autoPan: true }).addTo(map);
     const statusPill = document.querySelector('#geo-status-pill');
+    const gpsHint = element.querySelector('#gps-accuracy-hint');
+    const updateGpsHint = pos => {
+        if (!gpsHint || editMode) return;
+        const accuracy = Number(pos?.accuracy);
+        if (Number.isFinite(accuracy) && accuracy >= 0) {
+            gpsHint.textContent = accuracy <= CONSTANTS.GPS_ACCURACY_THRESHOLD_M
+                ? t('confirm.gps_accuracy_good').replace('{accuracy}', String(Math.round(accuracy)))
+                : t('confirm.gps_accuracy_low').replace('{accuracy}', String(Math.round(accuracy)));
+        } else {
+            gpsHint.textContent = t('confirm.gps_accuracy_unknown');
+        }
+        gpsHint.classList.remove('hidden');
+    };
+    updateGpsHint(location);
 
     marker.on('dragend', function () {
         const position = marker.getLatLng();
@@ -85,7 +83,7 @@ export function initMap(element, location, editMode, initialData, onRetake, chec
     map.on('click', function (e) {
         // Only allow if editable (or confirm view always allows adjustment?)
         // Confirm view allows adjustment too.
-        if (isLocked) return;
+        if (editMode || isLocked) return;
 
         marker.setLatLng(e.latlng);
 
@@ -96,6 +94,82 @@ export function initMap(element, location, editMode, initialData, onRetake, chec
         // if (statusPill) statusPill.innerText = editMode ? t('confirm.position_moved') : `📍 ${t('confirm.position_moved') || 'Verschoben'}`;
         if (editMode && typeof checkChanges === 'function') checkChanges();
     });
+
+    if (editMode) {
+        const changeBtn = element.querySelector('#position-change-btn');
+        const retryBtn = element.querySelector('#way-retry-btn');
+        const status = element.querySelector('#way-status');
+        const viewControls = element.querySelector('#position-view-controls');
+        const modeControls = element.querySelector('#position-mode-controls');
+        const mapParent = element.querySelector('#map-shell');
+        const original = [initialData.lat, initialData.lng];
+        let priorCenter = center;
+        let inPositionMode = false;
+
+        const updateWayUI = () => {
+            isLocked = wayStatus !== 'not_member';
+            if (status) status.textContent = t(`confirm.way_status_${wayStatus}`);
+            if (changeBtn) {
+                changeBtn.disabled = isLocked;
+                changeBtn.classList.toggle('opacity-50', isLocked);
+                changeBtn.setAttribute('aria-disabled', String(isLocked));
+            }
+            if (retryBtn) retryBtn.classList.toggle('hidden', wayStatus !== 'unknown');
+        };
+        updateWayUI();
+
+        retryBtn?.addEventListener('click', async () => {
+            retryBtn.disabled = true;
+            retryBtn.textContent = t('general.loading');
+            try {
+                wayStatus = await checkNodeWayMembership(initialData.id);
+            } catch (_error) {
+                wayStatus = 'unknown';
+            } finally {
+                retryBtn.disabled = false;
+                retryBtn.textContent = t('confirm.way_retry');
+                updateWayUI();
+            }
+        });
+
+        const exitPositionMode = () => {
+            inPositionMode = false;
+            mapParent.classList.remove('fixed', 'inset-0', 'z-[60]', 'h-full', 'w-full');
+            mapParent.classList.add('relative', 'w-full', 'h-[48vh]');
+            modeControls?.classList.add('hidden');
+            modeControls?.classList.remove('flex');
+            viewControls?.classList.remove('hidden');
+            setTimeout(() => map.invalidateSize(), 50);
+        };
+        changeBtn?.addEventListener('click', () => {
+            if (isLocked) return;
+            priorCenter = map.getCenter();
+            inPositionMode = true;
+            mapParent.classList.remove('relative', 'h-[48vh]', 'min-h-[20rem]', 'max-h-[34rem]');
+            mapParent.classList.add('fixed', 'inset-0', 'z-[60]', 'h-full', 'w-full');
+            viewControls?.classList.add('hidden');
+            modeControls?.classList.remove('hidden');
+            modeControls?.classList.add('flex');
+            setTimeout(() => map.invalidateSize(), 50);
+        });
+        element.querySelector('#position-original-btn')?.addEventListener('click', () => {
+            if (inPositionMode) map.setView(original, Math.max(map.getZoom(), 17));
+        });
+        element.querySelector('#position-cancel-btn')?.addEventListener('click', () => {
+            if (!inPositionMode) return;
+            map.setView(priorCenter, map.getZoom());
+            exitPositionMode();
+        });
+        element.querySelector('#position-apply-btn')?.addEventListener('click', () => {
+            if (!inPositionMode || isLocked) return;
+            const target = map.getCenter();
+            location.lat = target.lat;
+            location.lng = target.lng;
+            marker.setLatLng(target);
+            if (typeof checkChanges === 'function') checkChanges();
+            exitPositionMode();
+        });
+    }
 
     // const accuracy = location.accuracy ? Math.round(location.accuracy) : '?';
     if (statusPill && !statusPill.innerText.includes('Verschoben')) {
@@ -121,6 +195,7 @@ export function initMap(element, location, editMode, initialData, onRetake, chec
                     location.lat = newLoc.lat;
                     location.lng = newLoc.lng;
                     location.accuracy = newLoc.accuracy;
+                    updateGpsHint(newLoc);
 
                     // Update Map
                     map.setView([newLoc.lat, newLoc.lng], 19);

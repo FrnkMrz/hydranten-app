@@ -5,6 +5,7 @@ import { renderConfirmView } from './confirm/template.js';
 import { initMap } from './confirm/map.js';
 import { initFormLogic } from './confirm/form.js';
 import { initPhoto } from './confirm/photo.js';
+import { setEditDraftDirty } from '../services/edit-draft.js';
 
 // Retain export for backward compatibility if needed, but render is now imported
 export { renderConfirmView };
@@ -52,6 +53,8 @@ export function initConfirmView(element, imageBlob, location, onRetake, onSubmit
       retakeBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
+        if (editMode && formLogic?.hasChanges() && !confirm(t('confirm.discard_changes'))) return;
+        setEditDraftDirty(false);
         if (onRetake && typeof onRetake.back === 'function') {
           onRetake.back();
         } else {
@@ -104,6 +107,7 @@ export function initConfirmView(element, imageBlob, location, onRetake, onSubmit
         const changes = formLogic ? formLogic.hasChanges() : false;
 
         if (editMode && formLogic && !changes) {
+          setEditDraftDirty(false);
           if (onRetake && onRetake.back) onRetake.back();
           return;
         }
@@ -131,19 +135,33 @@ export function initConfirmView(element, imageBlob, location, onRetake, onSubmit
           aedTags = plan.tags;
         }
 
-        // Prepare Tags using Service
-        const tags = prepareHydrantTags(
-          (editMode && initialData) ? initialData.tags : {},
-          selectedType,
-          selectedPos,
-          diameterInput ? diameterInput.value : null,
-          refInput ? refInput.value : null,
-          noteInput ? noteInput.value : null,
-          sourceInput ? sourceInput.value : null,
-          volumeInput ? volumeInput.value : null,
-          signInput ? signInput.value : 'unknown',
-          aedTags
-        );
+        let tags;
+        if (editMode && initialData && formLogic?.getUpdatePlan) {
+          const plan = formLogic.getUpdatePlan();
+          if (plan.typeChanged && plan.removedKeys.length) {
+            const keys = plan.removedKeys.join(', ');
+            if (!confirm(`${t('confirm.type_change_warning')}\n\n${keys}`)) return;
+          }
+          const positionChanged = Math.abs(location.lat - initialData.lat) > 0.000001 ||
+            Math.abs(location.lng - initialData.lng) > 0.000001;
+          const changeSummary = [...plan.changedKeys, ...(positionChanged ? [t('confirm.position_label')] : [])];
+          if (!confirm(`${t('confirm.review_changes')}\n\n${changeSummary.join(', ')}`)) return;
+          tags = plan.tags;
+        } else {
+          // Keep the established new-object behavior separate from the sparse edit patch.
+          tags = prepareHydrantTags(
+            {},
+            selectedType,
+            selectedPos,
+            diameterInput ? diameterInput.value : null,
+            refInput ? refInput.value : null,
+            noteInput ? noteInput.value : null,
+            sourceInput ? sourceInput.value : null,
+            volumeInput ? volumeInput.value : null,
+            signInput ? signInput.value : 'unknown',
+            aedTags
+          );
+        }
 
         onSubmit({
           ...location,
@@ -158,7 +176,10 @@ export function initConfirmView(element, imageBlob, location, onRetake, onSubmit
 
     return () => {
       if (typeof cleanupPhoto === 'function') cleanupPhoto();
-      if (map) map.remove();
+      if (map) {
+        map._cleanupBasemap?.();
+        map.remove();
+      }
     };
 
   } catch (err) {

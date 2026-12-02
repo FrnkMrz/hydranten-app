@@ -60,7 +60,11 @@ export function renderSettingsView() {
          
          <!-- Map Style Section -->
          <div class="w-full max-w-sm mb-4">
-             <div class="grid grid-cols-3 gap-2" id="map-style-options">
+             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="map-style-options">
+                <button class="map-style-btn hj-option flex flex-col items-center gap-2.5 px-2 py-4 min-h-[5.5rem]" data-style="ofm">
+                   ${icon('map', 'w-6 h-6')}
+                   <span class="text-xs font-medium tracking-wide">OpenFireMap</span>
+                </button>
                 <button class="map-style-btn hj-option flex flex-col items-center gap-2.5 px-2 py-4" data-style="osm">
                    ${icon('map', 'w-6 h-6')}
                    <span class="text-xs font-medium tracking-wide">Standard</span>
