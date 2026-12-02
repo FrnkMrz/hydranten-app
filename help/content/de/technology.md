@@ -31,7 +31,8 @@ Die App läuft komplett im Browser. Sie spricht direkt mit OpenStreetMap, den Da
 | **vite-plugin-pwa / Workbox** | Service Worker: App-Dateien offline verfügbar, Update-Hinweis. |
 | **geolib** | Geodätische Berechnung des 3-Meter-Versatzes. |
 | **piexifjs** | GPS-Position in die Bilddaten (EXIF) des gespeicherten Fotos schreiben. |
-| **pmtiles** und Vektor-Kacheln | Den regionalen Hydranten-Datensatz lesen. |
+| **pmtiles** und Vektor-Kacheln | Den regionalen Hydranten-Datensatz und die OpenFireMap-Karte lesen. |
+| **MapLibre GL** | Die OpenFireMap-Grundkarte als Vektorkarte zeichnen (WebGL). |
 
 Die App ist eine **Progressive Web App**. Der Service Worker speichert die App selbst (HTML, JavaScript, CSS, Symbole), damit sie schnell startet. Kartenkacheln und Hydrantendaten brauchen eine Verbindung. Einmal pro Stunde sucht die App nach einer neuen Version und fragt dann, bevor sie neu lädt. So geht kein angefangener Eintrag verloren.
 
@@ -52,6 +53,12 @@ Die App lädt alle Punkte mit `emergency=fire_hydrant`, `water_tank`, `suction_p
 **Ausfallsicherheit bei Overpass.** Die öffentlichen Overpass-Server sind oft ausgelastet. Die App wechselt deshalb zwischen vier Instanzen: `overpass-api.de`, `lz4.overpass-api.de`, `z.overpass-api.de` und `overpass.kumi.systems`. Bei Netzfehlern, Zeitüberschreitung (12 s je Anfrage), Überlastung (429, 5xx) oder anderen HTTP-Fehlern ist der nächste dran. Ein Server, der gerade gebremst hat, pausiert 30 bis 90 Sekunden. Nur bei HTTP 400 bricht sie sofort ab, weil eine fehlerhafte Abfrage auf jedem Server scheitert.
 
 **Zwischenspeicher.** Bereits geladene Ausschnitte (bis zu zwölf) hält die App drei Minuten im Speicher. Kleine Kartenbewegungen lösen so keine neue Anfrage aus.
+
+## Die OpenFireMap-Grundkarte {#grundkarte}
+
+Der voreingestellte Kartenstil *OpenFireMap* ist eine Vektorkarte. Die App lädt dafür eine PMTiles-Datei von `pipeline.openfiremap.org`, wieder nur in den Ausschnitten, die gerade zu sehen sind, und zeichnet sie mit MapLibre über die normale OpenStreetMap-Karte. Der Stil ist auf Einsätze ausgelegt: ruhige Flächen ohne Rot, früh lesbare Hausnummern, Einbahnpfeile, Brücken, Tunnel, Bahnübergänge und einsatzwichtige Gebäude.
+
+Die Karte gibt es für Deutschland, Österreich und die Schweiz. Außerhalb davon, oder wenn die Datei, ein Teilabruf oder WebGL scheitert, bleibt einfach die OpenStreetMap-Karte darunter sichtbar. Die Hydranten selbst sind davon unabhängig. Sie liegen immer als eigene Punkte über der Karte.
 
 ## Sofort sichtbar {#sofort-sichtbar}
 
@@ -96,7 +103,7 @@ Jede Änderung läuft über die OSM-API 0.6 in drei Schritten:
 2. **Punkt schreiben:** `PUT /node/create` für neue Hydranten. Beim Bearbeiten `PUT /node/<id>` mit der Versionsnummer, die die App beim Öffnen gelesen hat. Beim Löschen `DELETE /node/<id>`.
 3. **Changeset schließen** (`PUT /changeset/<id>/close`).
 
-Hat jemand den Punkt inzwischen geändert, antwortet OpenStreetMap mit **409 Conflict**. Die App überschreibt dann nichts, sondern bittet dich, neu zu laden. Alle Werte werden vor dem Senden für XML maskiert. Punkt- und Changeset-IDs prüft die App, bevor sie sie in eine Adresse einsetzt.
+Beim Bearbeiten schreibt die App nur die Tags, die du geändert hast. Hat jemand den Punkt inzwischen geändert (Versionsnummer passt nicht, **409 Conflict**), überschreibt die App nichts. Sie lädt den aktuellen Stand, zeigt, was sich seit dem Laden geändert hat, und du entscheidest: Entwurf behalten oder neu laden. Eine Positionsänderung ist nur möglich, wenn die OSM-API bestätigt, dass der Punkt zu keinem Weg gehört. Ist das unklar, bleibt die Position gesperrt. Alle Werte werden vor dem Senden für XML maskiert. Punkt- und Changeset-IDs prüft die App, bevor sie sie in eine Adresse einsetzt.
 
 ## Welche Tags geschrieben werden {#tags}
 
@@ -123,7 +130,7 @@ Dazu kommen je nach Typ und Eingabe:
 | Notiz | `note` | Freitext |
 | AED-Angaben | `defibrillator:location`, `access`, `opening_hours`, `indoor`, `level`, `operator`, `phone`, `description`, `ref` | siehe [Defibrillatoren](../aed/#angaben) |
 
-Beim Bearbeiten ersetzt die App nur die Tags, die das Formular steuert. Alle anderen Tags des Punkts bleiben unverändert. Bei Defibrillatoren löscht die App grundsätzlich keine Tags. Welche Tags die App verwendet, steht auch maschinenlesbar in der [taginfo-Datei](/taginfo.json).
+Beim Bearbeiten speichert die App nur die Tags, die du geändert hast. Alle anderen Tags des Punkts bleiben unverändert. Fallen bei einem Typwechsel Tags weg, zeigt die App sie vorher an. Bei Defibrillatoren löscht die App grundsätzlich keine Tags. Welche Tags die App verwendet, steht auch maschinenlesbar in der [taginfo-Datei](/taginfo.json).
 
 ## Foto und EXIF {#foto}
 
@@ -149,7 +156,7 @@ Eine Sicherheitslücke gefunden? Bitte nicht öffentlich melden, sondern an [inf
 | --- | --- | --- |
 | GitHub Pages (hydrantenjaeger.de) | IP-Adresse (Server-Log des Hosters) | Beim Aufruf der App und der Doku |
 | Kartenkacheln: OpenStreetMap, Esri, OpenTopoMap | IP-Adresse, Kartenausschnitt | Beim Anzeigen der Karte, je nach Kartenstil |
-| OpenFireMap-Pipeline | IP-Adresse, Kartenausschnitt | Beim Laden der Hydranten in D, A, CH, LI, LU |
+| OpenFireMap-Pipeline | IP-Adresse, Kartenausschnitt | Beim Laden der Hydranten in D, A, CH, LI, LU und der OpenFireMap-Karte in D, A, CH |
 | Overpass-Server | IP-Adresse, Kartenausschnitt, beim Dienstgrad dein OSM-Name | Beim Laden der Hydranten, beim Dienstgrad |
 | Nominatim | IP-Adresse, Position des Hydranten | Beim Hochladen (Ortsname für den Kommentar) |
 | OpenStreetMap | Token, Hydrantendaten, Position | Beim Anmelden, Hochladen, Bearbeiten, Löschen |

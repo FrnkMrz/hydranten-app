@@ -88,8 +88,8 @@ You can look at the map without signing in. To upload you need to connect your O
 4. The app opens again and shows your OSM name. Done.
 :::
 
-:::figure settings spots=account,rank,history,style
-The settings after signing in: (1) your OSM account, (2) your rank, (3) the history of your changes, (4) the map style.
+:::figure settings spots=account,history,style
+The settings after signing in: (1) your OSM account, (2) the history of your changes, (3) the map style. Your rank follows below.
 :::
 
 You only ever enter your password on OpenStreetMap itself, never in the app. The app receives an access token with exactly two rights: reading your name and changing map data. It stays on your phone and is renewed automatically. The technical details are on the [Technology](../technology/#anmeldung) page.

@@ -111,6 +111,8 @@ async function mockApis(page, lang) {
   await page.route('**/api/0.6/changeset/create', (r) => r.fulfill({ status: 200, body: '158123456' }));
   await page.route('**/api/0.6/changeset/*/close', (r) => r.fulfill({ status: 200, body: '' }));
   await page.route('**/api/0.6/node/create', (r) => r.fulfill({ status: 200, body: '12345678901' }));
+  // Way check of the opened hydrant: answered as "not part of a way", so the position mode can be shown
+  await page.route(/\/api\/0\.6\/node\/\d+\/ways$/, (r) => r.fulfill({ status: 200, contentType: 'application/xml', body: '<?xml version="1.0"?><osm version="0.6"></osm>' }));
   // Opening a hydrant: the real node (position, version), with example tags so the form shows filled fields.
   // Defibrillators keep their real tags. Saving is answered by the script.
   await page.route(/\/api\/0\.6\/node\/\d+(\.json)?$/, async (r) => {
@@ -349,16 +351,40 @@ async function run() {
       await page.locator('#confirm-title').waitFor({ timeout: 30000 });
       await page.waitForFunction(() => document.querySelectorAll('#map .leaflet-tile-loaded').length >= 4, null, { timeout: 20000 }).catch(() => {});
       await settle(page, 2500);
+      out.edit = await measure(page, {
+        marker: ['#map .leaflet-marker-icon', 'center'],
+        way: ['#way-status', 'left'],
+        change: ['#position-change-btn', 'above'],
+      });
+      await shoot(page, lang, 'edit');
+
+      // Position mode with crosshair (only if OSM confirms the point is in no way)
+      await page.waitForFunction(() => !document.querySelector('#position-change-btn')?.disabled, null, { timeout: 15000 }).catch(() => {});
+      if (await page.locator('#position-change-btn').isEnabled()) {
+        await page.locator('#position-change-btn').click();
+        await settle(page, 1500);
+        out['edit-position'] = await measure(page, {
+          cross: ['#map-shell', 'center'],
+          restore: ['#position-original-btn', 'above'],
+          cancel: ['#position-cancel-btn', 'above'],
+          apply: ['#position-apply-btn', 'above'],
+        });
+        await shoot(page, lang, 'edit-position');
+        await page.locator('#position-cancel-btn').click();
+        await settle(page, 800);
+      } else {
+        console.warn('  position change locked for this hydrant, edit-position not retaken');
+      }
+
       // One change, so the button turns into "Update OSM"
       await page.locator('button[data-value="sidewalk"]').first().click();
       await scrollTo(page, '#confirm-title', 8);
-      out.edit = await measure(page, {
-        marker: ['#map .leaflet-marker-icon', 'center'],
+      out['edit-form'] = await measure(page, {
         type: ['#type-grid-main', 'center'],
         position: ['#position-container', 'center'],
         update: ['#submit-img-btn', 'left'],
       });
-      await shoot(page, lang, 'edit');
+      await shoot(page, lang, 'edit-form');
       await scrollTo(page, '#delete-section', 260);
       out['edit-delete'] = await measure(page, { delete: '#delete-hydrant-btn' });
       await shoot(page, lang, 'edit-delete');
@@ -387,31 +413,35 @@ async function run() {
       }
     }
 
-    // 6) Settings, ranks, history
-    await openHome(page);
-    await page.locator('#intro-settings-btn').click();
-    await page.locator('#rank-name').waitFor({ timeout: 20000 }).catch(() => {});
-    await settle(page, 2500);
+    // 6) Settings, rank, rank list, history
+    const openSettings = async () => {
+      await openHome(page);
+      await page.locator('#intro-settings-btn').click();
+      await page.locator('#gamification-container:not(.hidden)').waitFor({ timeout: 20000 }).catch(() => {});
+      await settle(page, 2000);
+    };
+    await openSettings();
     out.settings = await measure(page, {
-      back: ['#back-btn', 'left'],
-      account: ['#user-display', 'above'],
-      rank: ['#gamification-container', 'center'],
-      history: ['#history-btn', 'left'],
       style: ['#map-style-options', 'above'],
+      account: ['#user-display', 'above'],
+      history: ['#history-btn', 'left'],
+      back: ['#back-btn', 'left'],
     });
     await shoot(page, lang, 'settings');
 
-    await page.locator('#history-btn').click();
-    await page.locator('#history-content a, #history-content li').first().waitFor({ timeout: 15000 }).catch(() => {});
-    await settle(page, 1500);
-    await shoot(page, lang, 'history');
-    await page.locator('#history-back-btn').click();
-    await settle(page, 1500);
+    await scrollTo(page, '#gamification-container', 80);
+    await shoot(page, lang, 'settings-rank');
 
     await page.locator('#gamification-container').click();
     await page.locator('#rank-list-container').waitFor({ timeout: 15000 }).catch(() => {});
     await settle(page, 1500);
     await shoot(page, lang, 'ranks');
+
+    await openSettings();
+    await page.locator('#history-btn').click();
+    await page.locator('#history-content a, #history-content li').first().waitFor({ timeout: 15000 }).catch(() => {});
+    await settle(page, 1500);
+    await shoot(page, lang, 'history');
 
     await context.close();
     // Save after every language, so one failing language does not lose the others

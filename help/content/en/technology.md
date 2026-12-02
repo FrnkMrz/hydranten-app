@@ -31,7 +31,8 @@ The app runs entirely in the browser. It talks directly to OpenStreetMap, the da
 | **vite-plugin-pwa / Workbox** | Service worker: app files available offline, update notice. |
 | **geolib** | Geodesic calculation of the 3-meter offset. |
 | **piexifjs** | Writing the GPS position into the image data (EXIF) of the saved photo. |
-| **pmtiles** and vector tiles | Reading the regional hydrant dataset. |
+| **pmtiles** and vector tiles | Reading the regional hydrant dataset and the OpenFireMap map. |
+| **MapLibre GL** | Drawing the OpenFireMap basemap as a vector map (WebGL). |
 
 The app is a **progressive web app**. The service worker stores the app itself (HTML, JavaScript, CSS, icons) so it starts quickly. Map tiles and hydrant data need a connection. Once an hour the app looks for a new version and then asks before reloading, so an entry you have started is never lost.
 
@@ -52,6 +53,12 @@ The app loads all points tagged `emergency=fire_hydrant`, `water_tank`, `suction
 **Resilience with Overpass.** The public Overpass servers are often busy. The app therefore cycles through four instances: `overpass-api.de`, `lz4.overpass-api.de`, `z.overpass-api.de` and `overpass.kumi.systems`. On network errors, timeouts (12 s per request), overload (429, 5xx) or other HTTP errors, the next one takes over. A server that has just throttled pauses for 30 to 90 seconds. Only on HTTP 400 does the app stop at once, because a malformed query fails on every server.
 
 **Cache.** The app keeps areas it has already loaded (up to twelve) in memory for three minutes, so small map movements don’t trigger a new request.
+
+## The OpenFireMap basemap {#grundkarte}
+
+The default map style *OpenFireMap* is a vector map. For it the app loads a PMTiles file from `pipeline.openfiremap.org`, again only for the parts currently in view, and draws it with MapLibre on top of the normal OpenStreetMap map. The style is designed for emergency work: calm areas without red, house numbers readable early, one-way arrows, bridges, tunnels, level crossings and buildings that matter in an emergency.
+
+The map is available for Germany, Austria and Switzerland. Outside that area, or if the file, a range request or WebGL fails, the OpenStreetMap map underneath simply stays visible. The hydrants are independent of this; they always sit on top of the map as their own points.
 
 ## Visible at once {#sofort-sichtbar}
 
@@ -96,7 +103,7 @@ Every change goes through the OSM API 0.6 in three steps:
 2. **Write the point:** `PUT /node/create` for new hydrants. When editing, `PUT /node/<id>` with the version number the app read when opening it. When deleting, `DELETE /node/<id>`.
 3. **Close the changeset** (`PUT /changeset/<id>/close`).
 
-If someone has changed the point in the meantime, OpenStreetMap replies with **409 Conflict**. The app then overwrites nothing and asks you to reload. All values are escaped for XML before sending. The app validates node and changeset IDs before putting them into an address.
+When editing, the app writes only the tags you changed. If someone has changed the point in the meantime (version mismatch, **409 Conflict**), the app overwrites nothing. It loads the current version, shows what has changed since loading and you decide: keep your draft or reload. Moving a point is only possible if the OSM API confirms it belongs to no way. If that is unclear, the position stays locked. All values are escaped for XML before sending. The app validates node and changeset IDs before putting them into an address.
 
 ## Which tags are written {#tags}
 
@@ -123,7 +130,7 @@ Depending on type and input, these are added:
 | Note | `note` | free text |
 | AED details | `defibrillator:location`, `access`, `opening_hours`, `indoor`, `level`, `operator`, `phone`, `description`, `ref` | see [Defibrillators](../aed/#angaben) |
 
-When editing, the app only replaces the tags the form controls. All other tags on the point stay unchanged. For defibrillators the app never deletes tags. The tags the app uses are also listed in machine-readable form in the [taginfo file](/taginfo.json).
+When editing, the app saves only the tags you changed. All other tags on the point stay unchanged. If a type change drops tags, the app shows them first. For defibrillators the app never deletes tags. The tags the app uses are also listed in machine-readable form in the [taginfo file](/taginfo.json).
 
 ## Photo and EXIF {#foto}
 
@@ -149,7 +156,7 @@ Found a security issue? Please don’t report it publicly; write to [info@openfi
 | --- | --- | --- |
 | GitHub Pages (hydrantenjaeger.de) | IP address (host’s server log) | When opening the app and the docs |
 | Map tiles: OpenStreetMap, Esri, OpenTopoMap | IP address, map area | When showing the map, depending on map style |
-| OpenFireMap pipeline | IP address, map area | When loading hydrants in DE, AT, CH, LI, LU |
+| OpenFireMap pipeline | IP address, map area | When loading hydrants in DE, AT, CH, LI, LU and the OpenFireMap map in DE, AT, CH |
 | Overpass servers | IP address, map area, your OSM name for the rank | When loading hydrants, for the rank |
 | Nominatim | IP address, hydrant position | When uploading (place name for the comment) |
 | OpenStreetMap | Token, hydrant data, position | When signing in, uploading, editing, deleting |

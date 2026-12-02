@@ -13,22 +13,23 @@ order: 7
 
 Du erreichst sie über den Knopf mit deinem Namen (oder *OSM Login*) unten auf dem Startbildschirm.
 
-:::figure settings spots=style,account,history,rank,back
-Die Einstellungen: (1) Kartenstil, (2) OSM-Konto, (3) Verlauf, (4) Dienstgrad, (5) zurück zur Karte.
+:::figure settings spots=style,account,history,back
+Die Einstellungen: (1) Kartenstil, (2) OSM-Konto, (3) Verlauf, (4) zurück zur Karte.
 :::
 
-1. **Kartenstil:** Standard, Satellit oder Topo. Siehe [Die Karte](../map/#kartenstil).
+1. **Kartenstil:** OpenFireMap, Standard, Satellit oder Topo. Siehe [Die Karte](../map/#kartenstil).
 2. **OSM-Konto:** dein Name bei OpenStreetMap. Hier meldest du dich an oder ab.
 3. **Verlauf:** deine letzten Änderungen.
-4. **Dienstgrad:** dein Rang mit Fortschrittsbalken bis zum nächsten.
-5. **Zurück** zum Startbildschirm.
+4. **Zurück** zum Startbildschirm.
+
+Weiter unten folgen dein **Dienstgrad**, ein Link zu dieser Doku und *App Zurücksetzen*.
 
 ## Dienstgrade {#dienstgrade}
 
 Für jeden Hydranten steigst du auf, und zwar in den Dienstgraden der Freiwilligen Feuerwehr in Bayern. Eine kleine Motivation, mehr nicht.
 
 :::pair
-:::figure settings
+:::figure settings-rank
 Dein aktueller Dienstgrad mit Abzeichen und Fortschritt bis zum nächsten.
 :::
 :::figure ranks

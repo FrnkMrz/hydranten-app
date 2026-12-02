@@ -25,6 +25,8 @@ Oben die Karte mit dem Marker und deinem Foto, darunter die Angaben, ganz unten 
 
 ## Position prüfen {#position}
 
+Oben rechts auf der Karte steht, wie genau dein GPS war, z. B. *„GPS-Genauigkeit ±4 m. Position vor dem Speichern prüfen.“* Ist die Genauigkeit gering, schau besonders genau hin.
+
 Sitzt der Marker genau auf dem Hydranten? Wenn nicht:
 
 - **Ziehen:** Marker mit dem Finger an die richtige Stelle schieben.

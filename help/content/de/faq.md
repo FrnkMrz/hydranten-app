@@ -92,7 +92,7 @@ Erlaube den Kamera-Zugriff für den Browser und beende Apps, die gerade die Kame
 
 ### Upload fehlgeschlagen {#upload}
 
-Prüfe deine Internetverbindung und tippe noch einmal auf Hochladen. Dein Formular bleibt erhalten. Meldet die App einen **Konflikt**, hat jemand anderes den Hydranten gerade geändert. Öffne ihn neu von der Karte aus.
+Prüfe deine Internetverbindung und tippe noch einmal auf Hochladen. Dein Formular bleibt erhalten. Meldet die App einen **Konflikt**, hat jemand anderes den Hydranten gerade geändert. Sie zeigt dir, was sich geändert hat. Wähle *Aktuellen Stand neu laden* und trage deine Änderung noch einmal ein.
 
 ### Die App hängt oder zeigt Altes {#haengt}
 

@@ -92,7 +92,7 @@ Allow camera access for the browser and close apps that are currently using the 
 
 ### Upload failed {#upload}
 
-Check your internet connection and tap upload again. Your form is kept. If the app reports a **conflict**, someone else just changed the hydrant. Open it again from the map.
+Check your internet connection and tap upload again. Your form is kept. If the app reports a **conflict**, someone else just changed the hydrant. It shows what changed; choose *Reload current version* and re-enter your change.
 
 ### The app hangs or shows old data {#haengt}
 

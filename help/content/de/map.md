@@ -60,13 +60,14 @@ In Deutschland, Österreich, der Schweiz, Liechtenstein und Luxemburg kommen die
 
 ## Kartenstil {#kartenstil}
 
-In den Einstellungen wählst du den Hintergrund der Karte:
+In den Einstellungen wählst du zwischen vier Hintergründen:
 
-- **Standard:** die bekannte OpenStreetMap-Karte. Straßen und Hausnummern sind gut zu erkennen.
+- **OpenFireMap** (Voreinstellung): unser eigener Kartenstil für die Feuerwehr, gebaut aus OpenStreetMap-Daten. Ruhige Flächen ohne Rot, damit Hydranten und Wachen herausstechen. Dazu früh lesbare Hausnummern, Einbahnpfeile, Brücken und Tunnel, Bahnübergänge und einsatzwichtige Gebäude wie Kliniken, Schulen, Kitas und Pflegeheime. Er steht in Deutschland, Österreich und der Schweiz zur Verfügung. Anderswo zeigt die App automatisch die normale OpenStreetMap-Karte.
+- **Standard:** die normale OpenStreetMap-Karte, überall auf der Welt.
 - **Satellit:** Luftbild von Esri. Gut, um einen Hydranten am Gehwegrand oder auf einer Wiese genau zu setzen.
 - **Topo:** OpenTopoMap mit Höhenlinien. Gut für Saugstellen und Zisternen draußen in der Landschaft.
 
-Der Stil gilt für die Karte auf dem Startbildschirm und im Formular.
+Der Stil gilt für die Karte auf dem Startbildschirm und im Formular. Ein Wechsel wirkt sofort, auch auf eine schon geöffnete Karte.
 
 ## Info und Rechtliches {#info}
 

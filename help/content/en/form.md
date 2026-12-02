@@ -25,6 +25,8 @@ The map with the marker and your photo at the top, the details below, the upload
 
 ## Check the position {#position}
 
+At the top right of the map the app shows how accurate your GPS was, e.g. *“GPS accuracy ±4 m. Check the position before saving.”* If the accuracy is low, look especially carefully.
+
 Is the marker exactly on the hydrant? If not:
 
 - **Drag:** move the marker with your finger to the right spot.

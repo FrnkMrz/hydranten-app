@@ -13,22 +13,23 @@ order: 7
 
 Open them with the button showing your name (or *OSM Login*) at the bottom of the home screen.
 
-:::figure settings spots=style,account,history,rank,back
-The settings: (1) map style, (2) OSM account, (3) history, (4) rank, (5) back to the map.
+:::figure settings spots=style,account,history,back
+The settings: (1) map style, (2) OSM account, (3) history, (4) back to the map.
 :::
 
-1. **Map style:** Standard, Satellit (satellite) or Topo. See [The map](../map/#kartenstil).
+1. **Map style:** OpenFireMap, Standard, Satellit (satellite) or Topo. See [The map](../map/#kartenstil).
 2. **OSM account:** your OpenStreetMap name. This is where you sign in or out.
 3. **History:** your latest changes.
-4. **Rank:** your rank with a progress bar to the next one.
-5. **Back** to the home screen.
+4. **Back** to the home screen.
+
+Further down follow your **rank**, a link to these docs and *Reset App*.
 
 ## Ranks {#dienstgrade}
 
 With every hydrant you climb the ranks – those of the volunteer fire brigade in Bavaria, Germany. A little motivation, nothing more. The rank names stay in German.
 
 :::pair
-:::figure settings
+:::figure settings-rank
 Your current rank with its badge and your progress to the next one.
 :::
 :::figure ranks

@@ -60,13 +60,14 @@ In Germany, Austria, Switzerland, Liechtenstein and Luxembourg the hydrants come
 
 ## Map style {#kartenstil}
 
-In the settings you choose the map background:
+In the settings you choose between four backgrounds:
 
-- **Standard:** the familiar OpenStreetMap map. Streets and house numbers are easy to read.
+- **OpenFireMap** (default): our own map style for the fire brigade, built from OpenStreetMap data. Calm areas without red, so hydrants and fire stations stand out. Plus house numbers that are readable early, one-way arrows, bridges and tunnels, level crossings and buildings that matter in an emergency, such as hospitals, schools, nurseries and care homes. It is available in Germany, Austria and Switzerland. Elsewhere the app automatically shows the normal OpenStreetMap map.
+- **Standard:** the normal OpenStreetMap map, anywhere in the world.
 - **Satellit:** satellite imagery from Esri. Good for placing a hydrant exactly on the edge of a pavement or on a lawn.
 - **Topo:** OpenTopoMap with contour lines. Good for suction points and cisterns out in the countryside.
 
-The style applies to the map on the home screen and in the form.
+The style applies to the map on the home screen and in the form. A change takes effect at once, even on a map that is already open.
 
 ## Info and legal {#info}
 

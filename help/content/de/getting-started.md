@@ -88,8 +88,8 @@ Ohne Anmeldung kannst du dir die Karte ansehen. Zum Hochladen brauchst du die Ve
 4. Die App öffnet sich wieder und zeigt deinen OSM-Namen. Fertig.
 :::
 
-:::figure settings spots=account,rank,history,style
-Die Einstellungen nach der Anmeldung: (1) dein OSM-Konto, (2) dein Dienstgrad, (3) der Verlauf deiner Änderungen, (4) der Kartenstil.
+:::figure settings spots=account,history,style
+Die Einstellungen nach der Anmeldung: (1) dein OSM-Konto, (2) der Verlauf deiner Änderungen, (3) der Kartenstil. Darunter folgt dein Dienstgrad.
 :::
 
 Dein Passwort gibst du nur bei OpenStreetMap selbst ein, nie in der App. Die App erhält ein Zugriffs-Token mit genau zwei Rechten: deinen Namen lesen und Kartendaten ändern. Es bleibt auf deinem Handy und wird automatisch erneuert. Wie das technisch abläuft, steht auf der Seite [Technik](../technology/#anmeldung).

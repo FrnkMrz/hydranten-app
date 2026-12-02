@@ -21,24 +21,50 @@ Zum Bearbeiten musst du angemeldet sein. Ein Foto brauchst du dafür nicht.
 
 ## Was du ändern kannst {#aendern}
 
-:::figure edit spots=marker,type,position,update
-Ein Hydrant im Bearbeiten-Modus: (1) Position, (2) Typ, (3) Lage, (4) speichern.
+:::figure edit spots=marker,way,change
+Ein Hydrant im Bearbeiten-Modus: (1) gespeicherte Position, (2) ob die Position geändert werden darf, (3) Position ändern.
 :::
 
-1. **Position:** Marker ziehen oder auf die Karte tippen, wenn der Punkt nicht genau stimmt.
-2. **Typ:** z. B. von *Überflur* auf *Unterflur*, wenn er falsch erfasst ist.
-3. **Lage und Details:** Lage, Durchmesser, Nummer, Wasserquelle, Hinweisschild und Notiz. Das Feld *Lage* steht unter dem Typ, die übrigen weiter unten.
-4. **Speichern:** Sobald du etwas änderst, heißt der Knopf unten **OSM Aktualisieren**. Ohne Änderung steht dort **Zurück**.
+Beim Bearbeiten öffnet die App eine große Karte. Der Marker zeigt die Position, die in OpenStreetMap gespeichert ist. Er lässt sich hier absichtlich **nicht** einfach verschieben, damit ein Wisch auf dem Handy nicht aus Versehen einen Hydranten versetzt.
 
-Felder, die das Formular nicht kennt, bleiben unberührt. Hat jemand in OpenStreetMap z. B. `operator` oder `survey:date` eingetragen, bleibt das erhalten.
+### Position ändern {#position}
 
-:::note Punkt lässt sich nicht verschieben?
-Manche Hydranten sind Teil einer Linie in OpenStreetMap, z. B. einer Gebäudewand oder eines Zauns. Ihre Position ist in der App gesperrt, damit die Linie nicht verbogen wird. Typ und Details kannst du trotzdem ändern. Die Position korrigierst du in so einem Fall mit einem OSM-Editor wie [iD](https://www.openstreetmap.org/edit).
+:::steps
+1. Tippe auf **Position ändern**. Die Karte füllt den ganzen Bildschirm, in der Mitte erscheint ein **Fadenkreuz**.
+2. Verschiebe die Karte, bis das Fadenkreuz genau auf dem Hydranten liegt.
+3. Tippe auf **Position übernehmen**. Mit **Ursprüngliche Position** springst du zurück zum alten Punkt, mit **Abbrechen** bleibt alles, wie es war.
 :::
+
+:::figure edit-position spots=cross,restore,cancel,apply
+Position ändern: (1) Fadenkreuz, (2) zurück zur gespeicherten Position, (3) abbrechen, (4) neue Position übernehmen.
+:::
+
+Unten links auf der Karte steht, ob du die Position ändern darfst:
+
+- *„Positionsänderung möglich“*: Der Hydrant ist ein einzelner Punkt.
+- *„Positionsänderung gesperrt: Objekt liegt in einem Weg“*: Der Hydrant ist Teil einer Linie in OpenStreetMap, z. B. einer Gebäudewand oder eines Zauns. Würde die App ihn verschieben, würde die Linie verbogen. Die Position korrigierst du in so einem Fall mit einem OSM-Editor wie [iD](https://www.openstreetmap.org/edit).
+- *„Wegzugehörigkeit unklar“*: Die App konnte das nicht prüfen, meist wegen des Netzes. Zur Sicherheit bleibt die Position gesperrt. Mit **Weg erneut prüfen** versuchst du es noch einmal.
+
+### Typ und Details {#details}
+
+:::figure edit-form spots=type,position,update
+Weiter unten: (1) Typ, (2) Lage und die übrigen Angaben, (3) speichern.
+:::
+
+1. **Typ:** z. B. von *Überflur* auf *Unterflur*, wenn er falsch erfasst ist. Fallen dabei Angaben weg, die zum neuen Typ nicht passen, zeigt die App sie vorher und fragt nach.
+2. **Lage und Details:** Lage, Durchmesser, Nummer, Wasserquelle, Hinweisschild und Notiz.
+3. **Speichern:** Sobald du etwas änderst, heißt der Knopf unten **OSM Aktualisieren**. Ohne Änderung steht dort **Zurück**.
+
+Vor dem Speichern listet die App noch einmal auf, **was sich ändert**, und fragt *„Diese Änderungen am geladenen OSM-Objekt speichern?“*. Gespeichert werden nur die Angaben, die du wirklich geändert hast. Alles andere am Hydranten bleibt, wie es ist, auch Tags, die das Formular gar nicht kennt (z. B. `operator` oder `survey:date`). Werte, die die App nicht darstellen kann, zeigt sie als *„Unbekannter vorhandener Wert“* und lässt sie unverändert.
+
+Willst du die Bearbeitung abbrechen, nachdem du schon etwas geändert hast, fragt die App, ob du die Änderungen verwerfen willst.
 
 ### Wenn jemand schneller war {#konflikt}
 
-Hat jemand denselben Hydranten bearbeitet, während du das Formular offen hattest, meldet die App *„Konflikt! Jemand hat den Hydranten gerade bearbeitet.“* Nichts wird überschrieben. Geh zurück zur Karte, öffne den Hydranten neu und trage deine Änderung noch einmal ein.
+Hat jemand denselben Hydranten bearbeitet, während du das Formular offen hattest, überschreibt die App nichts. Sie meldet einen **OSM-Konflikt** und zeigt, was sich *seit dem Laden geändert* hat. Du entscheidest:
+
+- **Entwurf behalten:** Deine Eingaben bleiben stehen, du kannst sie prüfen.
+- **Aktuellen Stand neu laden:** Die App lädt den Hydranten neu. Trage deine Änderung danach noch einmal ein.
 
 ## Löschen {#loeschen}
 
