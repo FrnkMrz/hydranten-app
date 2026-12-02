@@ -30,7 +30,7 @@ Zgłoś problem przez [GitHub Issues](https://github.com/FrnkMrz/hydranten-app/i
 
 ## Tłumaczenie {#uebersetzen}
 
-Aplikacja obsługuje 15 języków. Dokumentacja jest dostępna po niemiecku, angielsku, arabsku, czesku, hiszpańsku, francusku, chorwacku, włosku, japońsku, koreańsku, niderlandzku, polsku i portugalsku. Kolejne języki są w drodze. Instrukcja jest w `help/TRANSLATING.md`.
+Aplikacja obsługuje 15 języków. Dokumentacja jest dostępna po niemiecku, angielsku, arabsku, czesku, hiszpańsku, francusku, chorwacku, włosku, japońsku, koreańsku, niderlandzku, polsku i portugalsku i turecku. Kolejne języki są w drodze. Instrukcja jest w `help/TRANSLATING.md`.
 
 ## Programowanie {#code}
 
