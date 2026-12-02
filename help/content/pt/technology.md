@@ -82,7 +82,7 @@ A Content Security Policy limita scripts e ligações a serviços autorizados. N
 
 ## Privacidade técnica {#datenschutz}
 
-Os serviços de mapas e dados recebem o endereço IP e a área do mapa; o Nominatim recebe a posição do hidrante durante o envio; o OpenStreetMap recebe o token e as edições. O telemóvel guarda token, nome, idioma, estilo do mapa, posição e cache. As fotos não são guardadas nem enviadas. Consulte a [política de privacidade](/datenschutz/#pt).
+Os serviços de mapas e dados recebem o endereço IP e a área do mapa; o Nominatim recebe a posição do hidrante durante o envio; o OpenStreetMap recebe o token e as edições. O telemóvel guarda token, nome, idioma, estilo do mapa, posição e cache. As fotos não são guardadas nem enviadas. Consulte a [política de privacidade](/datenschutz/#en).
 
 ## Qualidade e publicação {#qualitaet}
 

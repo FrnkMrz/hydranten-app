@@ -56,7 +56,7 @@ O nome de utilizador OSM, a hora e as alterações. A sua posição ao tirar a f
 
 ### O que guarda a app no telemóvel? {#lokal}
 
-Sessão, idioma, estilo do mapa, última posição e pontos adicionados ou removidos recentemente. **Repor app** apaga esses dados. Consulte a [política de privacidade](/datenschutz/#pt).
+Sessão, idioma, estilo do mapa, última posição e pontos adicionados ou removidos recentemente. **Repor app** apaga esses dados. Consulte a [política de privacidade](/datenschutz/#en).
 
 ## Quando algo não funciona {#probleme}
 
