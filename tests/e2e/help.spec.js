@@ -46,9 +46,14 @@ test('the app links to the docs in its language and English otherwise', async ({
     await page.goto('/');
     dialog = await openInfoDialog(page);
     await expect(dialog.locator('a[data-help-link]')).toHaveAttribute('href', './help/fr/');
+
+    await page.addInitScript(() => localStorage.setItem('language', 'hr'));
+    await page.goto('/');
+    dialog = await openInfoDialog(page);
+    await expect(dialog.locator('a[data-help-link]')).toHaveAttribute('href', './help/hr/');
 });
 
-for (const path of ['/help/', '/help/form/', '/help/en/', '/help/en/technology/', '/help/cs/', '/help/cs/technology/', '/help/es/', '/help/es/technology/', '/help/fr/', '/help/fr/technology/']) {
+for (const path of ['/help/', '/help/form/', '/help/en/', '/help/en/technology/', '/help/cs/', '/help/cs/technology/', '/help/es/', '/help/es/technology/', '/help/fr/', '/help/fr/technology/', '/help/hr/', '/help/hr/technology/']) {
     test(`${path} works on a narrow phone and leads back to the app`, async ({ page }) => {
         const foreignRequests = [];
         const policyViolations = [];
@@ -71,7 +76,7 @@ for (const path of ['/help/', '/help/form/', '/help/en/', '/help/en/technology/'
         await expect(page.locator('.topbar a.to-app')).toBeVisible();
 
         // Legal pages in the footer, in the page's language
-        const english = ['en', 'ar', 'cs', 'es', 'fr'].includes(path.split('/')[2]);
+        const english = ['en', 'ar', 'cs', 'es', 'fr', 'hr'].includes(path.split('/')[2]);
         await expect(page.locator(`footer a[href="/impressum/${english ? '#en' : ''}"]`)).toBeVisible();
         await expect(page.locator(`footer a[href="/datenschutz/${english ? '#en' : ''}"]`)).toBeVisible();
 
