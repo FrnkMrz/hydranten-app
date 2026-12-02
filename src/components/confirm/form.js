@@ -1,7 +1,9 @@
 import { t } from '../../services/i18n.js';
 import { determineHydrantType } from '../../services/hydrant-logic.js';
+import { prepareHydrantUpdate } from '../../services/hydrant-edit.js';
 import { typeIcon } from '../icons.js';
 import { initAedForm } from './aed-form.js';
+import { setEditDraftDirty } from '../../services/edit-draft.js';
 
 export function initFormLogic(element, location, editMode, initialData) {
     const typeInput = element.querySelector('#hydrant-type');
@@ -22,6 +24,7 @@ export function initFormLogic(element, location, editMode, initialData) {
     const waterSourceContainer = element.querySelector('#water-source-container');
     const positionContainer = element.querySelector('#position-container');
     const refLabel = element.querySelector('#hydrant-ref-label');
+    const preservedValues = element.querySelector('#hydrant-preserved-values');
 
     const submitBtn = element.querySelector('#submit-img-btn');
 
@@ -86,66 +89,39 @@ export function initFormLogic(element, location, editMode, initialData) {
 
     // --- DIRTY CHECKING LOGIC ---
     let hasChanges = false;
+    let originalForm = null;
+    const readCurrentForm = () => ({
+        type: typeInput?.value || '',
+        position: posInput?.value || '',
+        diameter: diameterInput?.value || '',
+        volume: volumeInput?.value || '',
+        ref: refInput?.value || '',
+        note: noteInput?.value || '',
+        sign: signInput?.value || 'unknown',
+        source: sourceInput?.value || ''
+    });
+    const getUpdatePlan = () => {
+        if (!editMode || !initialData || !originalForm) return null;
+        let aedTags = {};
+        if (typeInput?.value === 'aed' && aedForm) {
+            const plan = aedForm.getPlan();
+            if (plan.ok) aedTags = plan.tags;
+        }
+        return prepareHydrantUpdate(initialData.tags, originalForm, { ...readCurrentForm(), aedTags });
+    };
     const checkChanges = () => {
-        if (!editMode || !initialData) return;
-
-        const currentType = typeInput ? typeInput.value : '';
-        const currentPos = posInput ? posInput.value : '';
-        const currentDiameter = diameterInput ? diameterInput.value : '';
-        const currentVolume = volumeInput ? volumeInput.value : '';
-        const currentRef = refInput ? refInput.value : '';
-        const currentNote = noteInput ? noteInput.value : '';
-        const currentSign = signInput ? signInput.value : 'unknown';
-        const currentSource = sourceInput ? sourceInput.value : '';
-
-        // Helper to safely get tag
-        const getTag = (k) => initialData.tags[k] || '';
-
-        // Compare Tags
-        let typeChanged;
-        if (currentType === 'aed') {
-            typeChanged = getTag('emergency') !== 'defibrillator';
-        } else if (currentType === 'cistern') {
-            typeChanged = (getTag('emergency') !== 'water_tank');
-        } else if (currentType === 'suction_point') {
-            typeChanged = getTag('emergency') !== 'suction_point';
-        } else if (currentType === 'dry_hydrant') {
-            typeChanged = getTag('emergency') !== 'fire_hydrant' || getTag('fire_hydrant:type') !== 'dry_hydrant';
-        } else {
-            typeChanged = getTag('emergency') !== 'fire_hydrant' || getTag('fire_hydrant:type') !== currentType;
-        }
-
-        const posChanged = currentType !== 'aed' && (getTag('fire_hydrant:position') !== currentPos);
-        const diaChanged = currentType !== 'aed' && currentType !== 'cistern' && currentType !== 'suction_point' && (getTag('fire_hydrant:diameter') !== currentDiameter);
-        const volumeChanged = currentType === 'cistern' && (getTag('water_tank:volume') !== currentVolume);
-        // ref and note belong to the hydrant fields; AEDs have their own fields in the AED mask.
-        const refChanged = currentType !== 'aed' && (getTag('ref') !== currentRef);
-        const noteChanged = currentType !== 'aed' && ((getTag('note') || getTag('description')) !== currentNote);
-
-        const originalSource = getTag('water_source') || '';
-        const sourceChanged = currentType !== 'aed' && (originalSource !== (currentSource || ''));
+        if (!editMode || !initialData || !originalForm) return;
+        const plan = getUpdatePlan();
+        const currentType = typeInput?.value || '';
         const aedAttributesChanged = currentType === 'aed' && !!aedForm && aedForm.hasChanges();
-
-        // Sign check logic
-        let signChanged;
-        const originalSign = getTag('fire_hydrant:diameter:signed');
-
-        if (currentType === 'aed' || currentType === 'cistern' || currentType === 'suction_point') {
-            signChanged = false;
-        } else if (currentSign === 'no') {
-            signChanged = (originalSign !== 'no');
-        } else if (currentSign === 'yes') {
-            signChanged = (originalSign !== 'yes');
-        } else {
-            signChanged = (originalSign === 'yes' || originalSign === 'no');
-        }
 
         // Compare Location (Float precision tolerance)
         const latDiff = Math.abs(location.lat - initialData.lat);
         const lngDiff = Math.abs(location.lng - initialData.lng);
         const locChanged = (latDiff > 0.000001 || lngDiff > 0.000001);
 
-        hasChanges = (typeChanged || posChanged || diaChanged || volumeChanged || refChanged || noteChanged || signChanged || sourceChanged || aedAttributesChanged || locChanged);
+        hasChanges = !!plan?.hasChanges || aedAttributesChanged || locChanged;
+        setEditDraftDirty(hasChanges);
 
         // Update UI
         if (submitBtn) {
@@ -226,7 +202,16 @@ export function initFormLogic(element, location, editMode, initialData) {
             }
 
             const currentVal = sourceInput.value;
-            sourceInput.innerHTML = options.map(opt => `<option value="${opt.value}">${opt.label}</option>`).join('');
+            const originalSourceValue = initialData?.tags?.water_source;
+            if (editMode && originalSourceValue && !options.some(o => o.value === originalSourceValue)) {
+                options.push({ value: originalSourceValue, label: `${t('confirm.unknown_existing_value')}: ${originalSourceValue}` });
+            }
+            sourceInput.replaceChildren(...options.map(opt => {
+                const option = document.createElement('option');
+                option.value = opt.value;
+                option.textContent = opt.label;
+                return option;
+            }));
 
             // Try to keep value if valid
             let nextVal = options.some(o => o.value === currentVal) ? currentVal : "";
@@ -237,6 +222,20 @@ export function initFormLogic(element, location, editMode, initialData) {
                 nextVal = MAINS_FED_TYPES.has(val) ? "main" : "";
             }
             sourceInput.value = nextVal;
+        }
+
+        if (preservedValues && editMode && initialData?.tags) {
+            const values = [];
+            const rawType = initialData.tags['fire_hydrant:type'];
+            if (rawType && ![...mainTypes, ...subTypes].some(option => option.id === rawType)) {
+                values.push(`${t('confirm.type_label')}: ${rawType}`);
+            }
+            const rawPosition = initialData.tags['fire_hydrant:position'];
+            if (rawPosition && !['sidewalk', 'lane', 'parking_lane', 'green'].includes(rawPosition)) {
+                values.push(`${t('confirm.position_label')}: ${rawPosition}`);
+            }
+            preservedValues.textContent = values.length ? `${t('confirm.unknown_values_preserved')}: ${values.join(' · ')}` : '';
+            preservedValues.classList.toggle('hidden', values.length === 0);
         }
     };
 
@@ -314,6 +313,9 @@ export function initFormLogic(element, location, editMode, initialData) {
         updateSign('unknown');
     }
 
+    if (editMode && initialData) originalForm = readCurrentForm();
+    setEditDraftDirty(false);
+
     // Attach Listeners
     if (editMode) {
         [typeInput, posInput, diameterInput, refInput, noteInput, volumeInput, signInput, sourceInput].forEach(el => {
@@ -323,5 +325,5 @@ export function initFormLogic(element, location, editMode, initialData) {
         setTimeout(checkChanges, 300);
     }
 
-    return { checkChanges, hasChanges: () => hasChanges, aedForm };
+    return { checkChanges, hasChanges: () => hasChanges, aedForm, getUpdatePlan };
 }

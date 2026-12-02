@@ -15,7 +15,10 @@ const localStorageMock = (() => {
         clear: vi.fn(() => { store = {}; })
     };
 })();
-global.localStorage = localStorageMock;
+Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: localStorageMock
+});
 
 // Mock Window properties (location)
 delete window.location;

@@ -1,4 +1,5 @@
 import { t } from './i18n.js';
+import { hasEditDraftChanges, setEditDraftDirty } from './edit-draft.js';
 
 const UPDATE_CHECK_INTERVAL_MS = 60 * 60 * 1000;
 
@@ -19,13 +20,22 @@ function createUpdateBanner(onUpdate) {
     updateButton.type = 'button';
     updateButton.textContent = t('pwa.update_now');
     updateButton.addEventListener('click', async () => {
+        const discardingDraft = hasEditDraftChanges();
         updateButton.disabled = true;
         updateButton.textContent = t('general.loading');
+
+        if (hasEditDraftChanges() && !window.confirm(t('confirm.discard_changes'))) {
+            updateButton.disabled = false;
+            updateButton.textContent = t('pwa.update_now');
+            return;
+        }
+        setEditDraftDirty(false);
 
         try {
             await onUpdate();
         } catch (error) {
             console.error('App update failed:', error);
+            if (discardingDraft) setEditDraftDirty(true);
             updateButton.disabled = false;
             updateButton.textContent = t('general.retry');
         }

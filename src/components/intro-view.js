@@ -28,6 +28,7 @@ import { icon } from './icons.js';
 import { renderLegalLinks } from './legal-links.js';
 import { renderHelpLink } from './help-link.js';
 import { APP_VERSION } from '../version.js';
+import { addConfiguredBasemap } from '../services/map-basemap.js';
 
 export function renderIntroView() {
    // Check Login Status
@@ -409,6 +410,7 @@ export function initIntroView(element, onStart, onSettings, onEdit) {
    // Live GPS Update & Map
    const mapContainer = element.querySelector('#intro-map');
    let map = null;
+   let cleanupBasemap = null;
    //    let marker = null;
    const hydrantRequestState = {
       latestRequestId: 0,
@@ -469,35 +471,16 @@ export function initIntroView(element, onStart, onSettings, onEdit) {
                zoomSnap: 0,
             }).setView([centerLat, centerLng], zoomLevel);
 
-            // Dynamic Tile Layer
-            const style = localStorage.getItem('map_style') || 'osm';
-            let tileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-            let attribution = '&copy; OpenStreetMap contributors';
-            let maxNativeZoom = 19; // Default OSM
-
-            if (style === 'satellite') {
-               tileUrl = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
-               attribution = 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community';
-            } else if (style === 'topo') {
-               tileUrl = 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png';
-               attribution = 'Map data: &copy; OpenStreetMap contributors, SRTM | Map style: &copy; OpenTopoMap (CC-BY-SA)';
-               maxNativeZoom = 16; // Topo reliable max zoom (scaled up to 19)
-            }
-
             const credit = element.querySelector('#map-credit');
-            if (credit) {
-               credit.textContent = {
-                  satellite: '© Esri · OpenStreetMap',
-                  topo: '© OpenStreetMap · OpenTopoMap'
-               }[style] || '© OpenStreetMap';
-            }
-
-            L.tileLayer(tileUrl, {
-               maxZoom: style === 'topo' ? 17 : 19, // Limit Topo to 17 as requested
-               maxNativeZoom: maxNativeZoom,
-               attribution: attribution,
-               opacity: style === 'osm' ? 0.8 : 1.0
-            }).addTo(map);
+            cleanupBasemap = addConfiguredBasemap(map, {
+               onAttribution: style => {
+                  if (credit) credit.innerHTML = {
+                     ofm: '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a> · <a href="https://openfiremap.org/" target="_blank" rel="noopener noreferrer">OpenFireMap</a> · <a href="https://protomaps.com/" target="_blank" rel="noopener noreferrer">Protomaps</a>',
+                     satellite: '<a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">© Esri</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>',
+                     topo: '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a> · <a href="https://opentopomap.org/" target="_blank" rel="noopener noreferrer">OpenTopoMap</a>'
+                  }[style] || '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a>';
+               }
+            });
 
             // Initial Hydrant Layer
             hydrantLayer = L.layerGroup().addTo(map);
@@ -619,6 +602,7 @@ export function initIntroView(element, onStart, onSettings, onEdit) {
       hydrantRequestState.latestRequestId++;
       hydrantRequestState.controller?.abort();
       hydrantLoadStatus.destroy();
+      cleanupBasemap?.();
    };
 }
 

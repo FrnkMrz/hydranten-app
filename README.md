@@ -1,16 +1,16 @@
-# 🚒 Hydranten Jäger APP (v1.9.0)
+# 🚒 Hydranten Jäger APP (v1.10.0)
 
 **🌐 Live App:** [https://hydrantenjaeger.de](https://hydrantenjaeger.de)
 
 Eine moderne, mobil-optimierte Progressive Web App (PWA) zum Erfassen und Pflegen von Hydranten, Löschwasserstellen und AEDs in OpenStreetMap (OSM).
 Entwickelt für Geschwindigkeit, Einhand-Bedienung und Robustheit im Feld.
 
-> **Status**: Version 1.9.0, veröffentlicht am 18.11.2026 ([Release-Notes](https://github.com/FrnkMrz/hydranten-app/releases/tag/v1.9.0))
-> *Features: neues Design „Ember & Ink“, gehärtete OSM-Uploads, Anmeldung und Content Security Policy, zuverlässiger Rang nach Kontowechsel, Sprachflaggen, eigene AED-Eingabemaske und Hilfeseite.*
+> **Status**: Version 1.10.0, veröffentlicht am 02.12.2026 ([Release-Notes](https://github.com/FrnkMrz/hydranten-app/releases/tag/v1.10.0))
+> *Features: sichere Bearbeitung bestehender Objekte, OpenFireMap-Basiskarte für DACH mit Standardkarten-Fallback sowie Datenschutzerklärung und Impressum auf Deutsch und Englisch.*
 
-### Version 1.9.0 (live seit 18.11.2026)
+### Version 1.10.0 (live seit 02.12.2026)
 
-Version 1.9.0 ist auf [hydrantenjaeger.de](https://hydrantenjaeger.de) verfügbar: neues Design, eigene AED-Eingabemaske, Hilfeseite in 15 Sprachen, Sicherheitshärtung und eine robustere Rang-Anzeige. Details stehen im Changelog unten und in den [Release-Notes](https://github.com/FrnkMrz/hydranten-app/releases/tag/v1.9.0).
+Version 1.10.0 ist auf [hydrantenjaeger.de](https://hydrantenjaeger.de) verfügbar: bestehende Objekte lassen sich mit Schutz unberührter OSM-Tags bearbeiten; die OpenFireMap-Karte wird innerhalb Deutschlands, Österreichs und der Schweiz genutzt und fällt bei fehlender Abdeckung oder Fehlern auf OpenStreetMap zurück. Details stehen im Changelog unten und in den [Release-Notes](https://github.com/FrnkMrz/hydranten-app/releases/tag/v1.10.0).
 
 ### Version 1.8.0 (15.10.2026)
 
@@ -48,6 +48,13 @@ Innerhalb der vollständigen DACHLiLu-Abdeckung (Deutschland, Österreich, Schwe
 
 ### Unveröffentlicht
 *   **Doku unter /help/:** Die einseitige Hilfe ist durch eine mehrseitige Dokumentation im Stil der OpenFireMap-Hilfe ersetzt, zuerst auf Deutsch und Englisch (`/help/`, `/help/en/`). Zehn Seiten: Erste Schritte, Karte, Hydrant erfassen, Daten eintragen, Prüfen & bearbeiten, Defibrillatoren, Konto & Dienstgrad, FAQ, Technik und Mitmachen. Ausgelegt fürs Handy, mit Bildschirmfotos samt nummerierten Markierungen, Diagrammen und Impressum/Datenschutz im Fuß. Die Seiten entstehen beim Build aus Markdown (`help/content/`, `scripts/build-help.mjs`). Die Screenshots nimmt `npm run help:shots` automatisch von der App auf. Die App verlinkt die Doku in ihrer Sprache (sonst Englisch) im Info-Dialog und in den Einstellungen. Weitere Sprachen: siehe `help/TRANSLATING.md`.
+*   **OpenFireMap sichtbar:** Die App zeichnet die OpenFireMap Grundkarte über den Standardkacheln und unter den Objektmarkern. Außerhalb der Abdeckung bleibt OpenStreetMap sichtbar.
+*   **Robuster Kartenabruf:** Liefert der OpenFireMap-Server bei einer Bereichsanfrage das ganze Archiv oder eine fehlerhafte Teilantwort, bricht die App den Abruf ab und versucht es bis zu zweimal ohne Browsercache erneut.
+*   **Kartensymbole:** OpenFireMap zeichnet Andreaskreuze an erfassten Bahnübergängen, Einbahnpfeile und weitere Kartensymbole bereits beim ersten Laden der Kacheln.
+
+### v1.10.0 (02.12.2026) – sichere Bearbeitung & DACH-Karte
+*   **Sicherer Bearbeitungsmodus:** Bestehende Objekte öffnen mit großer Karte; Positionsänderungen sind ausdrücklich bestätigt und nutzen ein festes Fadenkreuz. Bearbeitungen speichern nur geänderte Tags, zeigen entfernte Werte vor einem Typwechsel und behandeln unklare Way-Prüfungen als gesperrt.
+*   **OpenFireMap als Standard-Basiskarte:** Die Vektorkarte wird bei gültiger PMTiles-Abdeckung in Deutschland, Österreich und der Schweiz über der Standardkarte angezeigt. Ein Wechsel zwischen OpenFireMap, Satellit, OSM und Topo aktualisiert auch eine bereits geöffnete Karte sofort. Außerhalb des unterstützten Gebiets sowie bei Manifest-, Range- oder WebGL-Fehlern bleibt OpenStreetMap sichtbar. Der App-Origin `https://hydrantenjaeger.de` muss für Manifest- und Range-Anfragen auf `pipeline.openfiremap.org` per CORS freigegeben sein.
 *   **Datenschutzerklärung und Impressum:** Eigene statische Seiten unter [/datenschutz/](https://hydrantenjaeger.de/datenschutz/) und [/impressum/](https://hydrantenjaeger.de/impressum/), Deutsch und Englisch (`#en`) auf einer Seite, ohne Skript und ohne fremde Server, heller und dunkler Modus. Jede Aussage der Datenschutzerklärung ist im Code belegt (Quellen im HTML-Kommentar der Seite). Der Info-Dialog auf der Startseite und in den Einstellungen verlinkt beide Seiten in allen 15 Sprachen und öffnet sie in einem neuen Tab. Wer am Datenfluss etwas ändert (neuer Host in der CSP, neue Browser-Speicherung, andere Changeset-Tags), muss `public/datenschutz/index.html` mit anpassen.
 
 ### v1.9.0 (18.11.2026) - Neues Design, Sicherheitshärtung & Rang-Korrekturen
