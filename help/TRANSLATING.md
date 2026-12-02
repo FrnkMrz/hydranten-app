@@ -1,6 +1,6 @@
 # Weitere Sprachen für die Doku
 
-Die Doku (`/help/`) gibt es auf Deutsch, Englisch, Arabisch, Tschechisch, Spanisch, Französisch, Kroatisch, Italienisch, Japanisch, Koreanisch, Niederländisch, Polnisch, Portugiesisch und Türkisch. Der Sprachkatalog `help/languages.json` enthält alle 15 Sprachen der App mit ihren nativen Namen. Eine Sprache erscheint auf der Website, sobald `help/text/<code>.json` existiert. Ab dann muss sie vollständig sein, sonst bricht der Build ab.
+Die Doku (`/help/`) gibt es auf Deutsch, Englisch, Arabisch, Tschechisch, Spanisch, Französisch, Kroatisch, Italienisch, Japanisch, Koreanisch, Niederländisch, Polnisch, Portugiesisch, Türkisch und Chinesisch. Der Sprachkatalog `help/languages.json` enthält alle 15 Sprachen der App mit ihren nativen Namen. Eine Sprache erscheint auf der Website, sobald `help/text/<code>.json` existiert. Ab dann muss sie vollständig sein, sonst bricht der Build ab.
 
 ## Neue Sprache ergänzen
 

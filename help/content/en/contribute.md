@@ -36,7 +36,7 @@ Something doesn’t work or you have an idea? Open an [issue on GitHub](https://
 
 ## Translate {#uebersetzen}
 
-The app is available in 15 languages, these docs currently in German and English. More languages will follow. Do you speak one of them and feel like checking texts? Get in touch. The guide for new docs languages is in `help/TRANSLATING.md` in the project.
+The app and these docs are available in all 15 app languages. Do you speak one of them and feel like checking texts? Get in touch. The guide for new docs languages is in `help/TRANSLATING.md` in the project.
 
 ## Code {#code}
 
