@@ -212,10 +212,12 @@ export async function openPhotoQueue(element, onBack) {
       if (!batchPhotos.length) throw new Error(t('photos.noConnection'));
       const requestId = await resolveBatchRequestId(batchPhotos, newAttempt, () => requestIdFor(repo, batchPhotos), newRequestId);
       if (!batchPhotos.some((photo) => photo.retryRequestId)) {
-        const batchIds = new Set(batchPhotos.map((photo) => photo.id));
-        const updatedPhotos = photos.map((photo) => batchIds.has(photo.id) ? { ...photo, retryRequestId: requestId } : photo);
-        await saveQueuedPhotos(updatedPhotos);
-        updatedPhotos.forEach((updated, index) => { photos[index] = updated; });
+        const updatedBatch = batchPhotos.map((photo) => ({ ...photo, retryRequestId: requestId }));
+        await saveQueuedPhotos(updatedBatch);
+        updatedBatch.forEach((updated) => {
+          const index = photos.findIndex((photo) => photo.id === updated.id);
+          if (index >= 0) photos[index] = updated;
+        });
       }
       const retryBatchIds = new Set(batchPhotos.map((photo) => photo.id));
       const activeBatch = photos.filter((photo) => retryBatchIds.has(photo.id));
@@ -223,18 +225,18 @@ export async function openPhotoQueue(element, onBack) {
       const submittedPhotos = activeBatch.filter((photo) => result.added.includes(photo.name));
       await saveSubmission({ repo, number: result.number, url: result.url, count: result.added.length, names: result.added, requestId, photos: submittedPhotos.map(({ kind, lat, lon, name, sha }) => ({ kind, lat, lon, name, sha })) });
       if (result.state === 'closed' && !result.merged) {
-        const batchIds = new Set(activeBatch.map((photo) => photo.id));
         const submittedIds = new Set(submittedPhotos.map((photo) => photo.id));
-        const updatedPhotos = photos.map((photo) => {
+        const updatedBatch = activeBatch.map((photo) => {
           const updated = { ...photo };
-          if (batchIds.has(photo.id)) {
-            delete updated.retryRequestId;
-            if (submittedIds.has(photo.id)) updated.closedPrNumber = result.number;
-          }
+          delete updated.retryRequestId;
+          if (submittedIds.has(photo.id)) updated.closedPrNumber = result.number;
           return updated;
         });
-        await saveQueuedPhotos(updatedPhotos);
-        updatedPhotos.forEach((updated, index) => { photos[index] = updated; });
+        await saveQueuedPhotos(updatedBatch);
+        updatedBatch.forEach((updated) => {
+          const index = photos.findIndex((photo) => photo.id === updated.id);
+          if (index >= 0) photos[index] = updated;
+        });
         status.textContent = t('photos.previousClosed').replace('{number}', result.number);
         button.textContent = t('photos.resubmitClosed');
         button.disabled = false;
@@ -242,15 +244,13 @@ export async function openPhotoQueue(element, onBack) {
         return;
       }
       await deleteQueuedPhotos(submittedPhotos.map((photo) => photo.id));
-      const remainingPhotos = photos.filter((photo) => !submittedPhotos.includes(photo)).map((photo) => {
+      const remainingBatch = activeBatch.filter((photo) => !submittedPhotos.some((submitted) => submitted.id === photo.id)).map((photo) => {
         const updated = { ...photo };
-        if (retryBatchIds.has(photo.id)) {
-          delete updated.retryRequestId;
-          if (result.added.includes(photo.name)) delete updated.closedPrNumber;
-        }
+        delete updated.retryRequestId;
+        if (result.added.includes(photo.name)) delete updated.closedPrNumber;
         return updated;
       });
-      if (remainingPhotos.length) await saveQueuedPhotos(remainingPhotos);
+      if (remainingBatch.length) await saveQueuedPhotos(remainingBatch);
       status.textContent = t('photos.batchSent').replace('{number}', result.number);
       button.textContent = t('photos.openQueue');
       button.disabled = false;
