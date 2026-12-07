@@ -168,6 +168,7 @@ export function githubApi({ token: tok, repo, fetch: fetchImpl = globalThis.fetc
  * @param {typeof fetch} [o.fetch]
  * @param {Date} [o.now]
  * @param {(msg:string)=>void} [o.progress]
+ * @param {()=>Promise<void>} [o.beforeUpload]  Freigabe prüfen, wenn kein Versuch wiederaufgenommen wird
  * @param {(ms:number)=>Promise<void>} [o.sleep]  Warten vor erneuten Versuchen (testbar)
  * @returns {Promise<{ url:string, number:number, branch:string, added:string[], existing:string[] }>}
  */
@@ -181,6 +182,7 @@ export async function submitPhotos({
   fetch: fetchImpl = globalThis.fetch,
   now = new Date(),
   progress = () => {},
+  beforeUpload = async () => {},
   sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 }) {
   const tok = parseToken(token);
@@ -261,6 +263,7 @@ export async function submitPhotos({
   }
 
   if (!branchExists) {
+    await beforeUpload();
     // Dateien parallel hochladen (Blobs), danach ein einziger Commit auf einem neuen Zweig.
     const shas = new Array(sent.length);
     let next = 0;

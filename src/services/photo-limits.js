@@ -72,9 +72,9 @@ export async function resolveBatchRequestId(photos, newAttempt, makeStableId, ma
 }
 
 export function selectSubmissionBatch(photos, newAttempt) {
-  if (!newAttempt) return photos;
   const retryPhotos = photos.filter((photo) => photo.retryRequestId);
   if (retryPhotos.length) return retryPhotos;
+  if (!newAttempt) return photos;
   return photos.filter((photo) => Number.isInteger(photo.closedPrNumber));
 }
 

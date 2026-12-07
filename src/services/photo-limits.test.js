@@ -97,6 +97,7 @@ describe('submission history and retries', () => {
 
     expect(selectSubmissionBatch([closed, unrelated], true)).toEqual([closed]);
     expect(selectSubmissionBatch([retry, unrelated], true)).toEqual([retry]);
+    expect(selectSubmissionBatch([retry, unrelated], false)).toEqual([retry]);
     expect(selectSubmissionBatch([closed, unrelated], false)).toEqual([closed, unrelated]);
   });
 

@@ -209,9 +209,8 @@ export async function openPhotoQueue(element, onBack) {
       if (!rightsConfirmed) throw new Error(t('photos.rightsNeeded'));
       const batchPhotos = selectSubmissionBatch(photos, newAttempt);
       if (!batchPhotos.length) throw new Error(t('photos.noConnection'));
-      await verifyObjectLimits(batchPhotos);
       const requestId = await resolveBatchRequestId(batchPhotos, newAttempt, () => requestIdFor(repo, batchPhotos), newRequestId);
-      if (newAttempt && !batchPhotos.some((photo) => photo.retryRequestId)) {
+      if (!batchPhotos.some((photo) => photo.retryRequestId)) {
         const batchIds = new Set(batchPhotos.map((photo) => photo.id));
         const updatedPhotos = photos.map((photo) => batchIds.has(photo.id) ? { ...photo, retryRequestId: requestId } : photo);
         await saveQueuedPhotos(updatedPhotos);
@@ -219,7 +218,7 @@ export async function openPhotoQueue(element, onBack) {
       }
       const retryBatchIds = new Set(batchPhotos.map((photo) => photo.id));
       const activeBatch = photos.filter((photo) => retryBatchIds.has(photo.id));
-      const result = await submitPhotos({ token: localStorage.getItem(TOKEN_KEY), repo, rightsConfirmed, requestId, via: 'die Hydrantenjäger-App', files: activeBatch.map(({ kind, name, bytes }) => ({ kind, name, bytes })), progress: (message) => { status.textContent = message; } });
+      const result = await submitPhotos({ token: localStorage.getItem(TOKEN_KEY), repo, rightsConfirmed, requestId, beforeUpload: () => verifyObjectLimits(activeBatch), via: 'die Hydrantenjäger-App', files: activeBatch.map(({ kind, name, bytes }) => ({ kind, name, bytes })), progress: (message) => { status.textContent = message; } });
       const submittedPhotos = activeBatch.filter((photo) => result.added.includes(photo.name));
       await saveSubmission({ repo, number: result.number, url: result.url, count: result.added.length, names: result.added, requestId, photos: submittedPhotos.map(({ kind, lat, lon, name, sha }) => ({ kind, lat, lon, name, sha })) });
       if (result.state === 'closed' && !result.merged) {
@@ -370,9 +369,8 @@ export async function editAndQueuePhoto(element, { bitmap, location, kind, isPla
       }
       await saveQueuedPhoto(photo);
       if (direct && navigator.onLine) {
-        await verifyObjectLimits([photo]);
         const requestId = await requestIdFor(photo.repo, [photo]);
-        const result = await submitPhotos({ token: localStorage.getItem(TOKEN_KEY), repo: photo.repo, rightsConfirmed: true, requestId, via: 'die Hydrantenjäger-App', files: [{ kind, name, bytes: cleaned.bytes }], progress: (message) => { status.textContent = message; } });
+        const result = await submitPhotos({ token: localStorage.getItem(TOKEN_KEY), repo: photo.repo, rightsConfirmed: true, requestId, beforeUpload: () => verifyObjectLimits([photo]), via: 'die Hydrantenjäger-App', files: [{ kind, name, bytes: cleaned.bytes }], progress: (message) => { status.textContent = message; } });
         if (!result.added.includes(name)) throw new Error(t('photos.duplicate'));
         await saveSubmission({ repo: photo.repo, number: result.number, url: result.url, count: result.added.length, names: result.added, requestId, shas: [photo.sha], photos: [{ kind, lat: photo.lat, lon: photo.lon, name, sha: photo.sha }] });
         if (result.state === 'closed' && !result.merged) {
