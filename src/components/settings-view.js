@@ -6,6 +6,7 @@ import { initGamificationWidget } from '../controllers/gamification-controller.j
 import { icon } from './icons.js';
 import { renderLegalLinks } from './legal-links.js';
 import { renderHelpLink } from './help-link.js';
+import { renderPhotoSettings, initPhotoSettings } from './photo-submission.js';
 
 export function renderSettingsView() {
   // Check Login Status for Dynamic UI
@@ -85,6 +86,8 @@ export function renderSettingsView() {
             ${loginStatusHTML}
          </div>
 
+         ${renderPhotoSettings()}
+
          <!-- Rank / Gamification Section (Separate Box) -->
          <div id="gamification-container" class="hidden w-full max-w-sm mt-6">
               <h3 class="hj-eyebrow mt-2 mb-3 text-center">${t('gamification.level_title')}</h3>
@@ -136,8 +139,9 @@ export function renderSettingsView() {
   `;
 }
 
-export function initSettingsView(element, onBack, onHistory, onShowRankList) {
+export function initSettingsView(element, onBack, onHistory, onShowRankList, onOpenPhotoQueue = () => {}) {
   element.querySelector('#back-btn').onclick = onBack;
+  initPhotoSettings(element, onOpenPhotoQueue);
 
   const loginBtn = element.querySelector('#login-btn');
   const logoutContainer = element.querySelector('#logout-btn');

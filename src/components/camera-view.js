@@ -170,7 +170,8 @@ export async function initCamera(element, onBack, onCapture) {
     canvas.height = finalHeight;
     const ctx = canvas.getContext('2d');
 
-    if (stream && stream.active) {
+    const isPlaceholder = !(stream && stream.active);
+    if (!isPlaceholder) {
       // 3. Draw image
       ctx.drawImage(video, 0, 0, finalWidth, finalHeight);
       stream.getTracks().forEach(track => track.stop());
@@ -181,9 +182,10 @@ export async function initCamera(element, onBack, onCapture) {
     }
 
     // 4. Compress to 0.80 (80%) quality (Reduces size ~80%)
-    canvas.toBlob((blob) => {
-      onCapture(blob);
-    }, 'image/jpeg', 0.80);
+    Promise.all([
+      new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.80)),
+      isPlaceholder ? Promise.resolve(null) : createImageBitmap(canvas).catch(() => null)
+    ]).then(([blob, bitmap]) => onCapture(blob, bitmap, isPlaceholder || !blob));
   };
 
   btn.onclick = performCapture;

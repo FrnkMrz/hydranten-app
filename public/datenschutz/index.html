@@ -141,7 +141,26 @@
           Abs. 1 lit. b DSGVO.
         </p>
 
-        <h2>8. Übermittlung in Drittländer</h2>
+        <h2>8. Feuerwehrfotos</h2>
+        <p>
+          Wenn Sie die Foto-Funktion in den Einstellungen aktivieren und ein Foto ausdrücklich speichern oder einreichen,
+          speichert die App die geschwärzte JPEG-Datei und die dazugehörigen Angaben (Objektart, Aufnahmeort, optional
+          Blickrichtung, Datum und Dateiname) lokal in IndexedDB. Das ungeschwärzte Kamerabild bleibt nur während der
+          Bearbeitung im Arbeitsspeicher. Beim Einrichten prüft die App den Zugriff auf das gewählte Quell-Repo bei
+          api.github.com. Beim Einreichen werden bereinigte Fotos an GitHub übertragen und als Pull Request unter Ihrem
+          GitHub-Konto angelegt. Beim Öffnen der Liste „Eingereicht“ fragt die App den Status dieser Pull Requests ab.
+          GitHub verarbeitet die Daten nach seinen Datenschutzbedingungen. Die Feuerwehr prüft den Pull Request und ist
+          für eine anschließende Veröffentlichung verantwortlich. Ein Foto wird nicht automatisch im Hintergrund gesendet.
+          Den GitHub-Token speichert die App lokal in diesem Browserprofil. Er wird nicht an die App-Server übertragen
+          und erscheint nicht in Links.
+        </p>
+        <p>
+          Für die Prüfung veröffentlichter Fotos kann die App beim Einreichen kleine, aus der Position abgeleitete
+          Kartenbereiche aus dem Fotoverzeichnis der Feuerwehr unter github.io abrufen. Die genaue Aufnahmeposition wird
+          dafür nicht an dieses Fotoverzeichnis gesendet.
+        </p>
+
+        <h2>9. Übermittlung in Drittländer</h2>
         <p>
           GitHub und Cloudflare sitzen in den USA und sind nach dem EU-US Data Privacy Framework zertifiziert. Esri,
           Amazon Web Services und Automattic (Gravatar) sitzen ebenfalls in den USA. Die OpenStreetMap Foundation sitzt im
@@ -149,7 +168,7 @@
           Systems (Österreich) sitzen in der EU.
         </p>
 
-        <h2>9. Ihre Rechte</h2>
+        <h2>10. Ihre Rechte</h2>
         <p>
           Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung,
           Datenübertragbarkeit und Widerspruch (Art. 15 bis 21 DSGVO). Wenden Sie sich dafür an die oben genannte
@@ -260,7 +279,23 @@
           of this outside your device. Legal basis: Art. 6(1)(b) GDPR.
         </p>
 
-        <h2>8. Transfers to third countries</h2>
+        <h2>8. Brigade photos</h2>
+        <p>
+          If you enable the photo feature in Settings and explicitly save or submit a photo, the app stores the redacted
+          JPEG and related details (object type, capture location, optional bearing, date and filename) locally in
+          IndexedDB. The unredacted camera image remains in memory only while you edit it. During setup, the app checks
+          access to the selected source repository through api.github.com. When you submit, cleaned photos are sent to
+          GitHub and opened as a pull request under your GitHub account. When you open the Submitted list, the app checks
+          the status of those pull requests. GitHub processes this data under its privacy terms. The brigade reviews the
+          pull request and is responsible for any later publication. Photos are not sent in the background. The GitHub
+          token is stored locally in this browser profile. It is not sent to app servers or included in links.
+        </p>
+        <p>
+          To check already published photos, the app may request small map areas derived from the location from the
+          brigade photo directory on github.io. The precise capture location is not sent to that directory.
+        </p>
+
+        <h2>9. Transfers to third countries</h2>
         <p>
           GitHub and Cloudflare are based in the USA and certified under the EU-US Data Privacy Framework. Esri, Amazon Web
           Services and Automattic (Gravatar) are also based in the USA. The OpenStreetMap Foundation is based in the United
@@ -268,7 +303,7 @@
           in the EU.
         </p>
 
-        <h2>9. Your rights</h2>
+        <h2>10. Your rights</h2>
         <p>
           You have the right of access, rectification, erasure, restriction of processing, data portability and objection
           (Art. 15 to 21 GDPR). Contact the email address above. Because the app stores no data on servers of its own, the

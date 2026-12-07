@@ -1,0 +1,38 @@
+# Feuerwehrfotos: Entwicklungsnotizen
+
+Die Foto-Funktion verwendet das Format und die Bearbeitungs-/Einreichungsmodule aus
+[open-object-photos](https://github.com/FrnkMrz/open-object-photos). Die vendorte Quelle ist im Ordner
+`src/vendor/open-object-photos/README.md` samt vollständiger Commit-SHA vermerkt.
+
+## Abhängigkeiten
+
+- OOP `via` ist in [PR #39](https://github.com/FrnkMrz/open-object-photos/pull/39) gemergt.
+- Der OOP-Wiederaufnahmevertrag (`requestId`) ist in [Draft-PR #40](https://github.com/FrnkMrz/open-object-photos/pull/40) vorgeschlagen. Die App verwendet den Stand aus dessen Branch, bis der PR gemergt ist.
+- OpenFireMap ordnet Zisternenfotos seit [PR #322](https://github.com/FrnkMrz/OpenFireMapV2/pull/322) zu.
+
+Ein lokaler Checkout von `open-object-photos` muss neben dem App-Repo liegen. `node scripts/sync-oop.mjs <commit>`
+kopiert die Reader-, Redaktions- und GitHub-Module sowie die gebaute libheif-js-WebAssembly-Datei. Der Synchronisierungstest
+prüft `water_tank`, die Pflichtcheckliste und die Rechtebestätigung. Nach dem Kopieren bleibt der Quellstand in der README
+nachvollziehbar. Das minifizierte libheif-Bundle ist vom App-Lint ausgenommen; der übrige vendorte Code wird geprüft.
+
+## Ablauf und Grenzen
+
+- `PHOTO_SUBMIT_ENABLED` ist der Code-Notschalter. Die Funktion ist zusätzlich erst nach ausdrücklicher Aktivierung in den Einstellungen sichtbar.
+- Der bestehende OSM-Upload läuft unverändert. Die Fotoaktion erscheint erst nach dessen Erfolg; vorhandene Objekte starten direkt Kamera und Prüfansicht.
+- Foto-Position stammt aus dem frischen Geräte-GPS vor dem Drei-Meter-Versatz. Blickrichtung kommt ausschließlich aus dem Kompass. Die Kamera-Bitmap bleibt flüchtig; nur das durch `renderCleanJpeg` geprüfte JPEG wird gespeichert.
+- Die Warteschlange ist je GitHub-Quell-Repo getrennt. Beim Repo-Wechsel verhindert die App, dass unerledigte Fotos versehentlich dem neuen Repo zugeordnet werden.
+- Höchstzahl und veröffentlichte Fotos werden über den OOP-Reader abgefragt. Gezählt wird nur das Zielverzeichnis, das die Registry dem Quell-Repo zuordnet. Offene PRs zählen als wartend; gemergte Fotos zählen weiter, bis ihr Bildhash im veröffentlichten Index erscheint; geschlossene, nicht gemergte PRs zählen nicht. Der Reader lädt feste Zellen; die genaue Position bleibt auf dem Gerät. Wenn Registry, Zuordnung oder Index unvollständig sind, bleibt das Foto lokal und der Versand stoppt.
+- Jede Übermittlung hat eine deterministische Auftrags-ID aus Repo, Foto-IDs und bereinigten Bildhashes. Geänderte Schwärzungen sind damit ein neuer Einreichungsversuch. Die App speichert die Auftrags-ID vor dem Versand in IndexedDB; bei einer Wiederaufnahme verarbeitet die Sammlung jeweils nur eine Auftragsgruppe, während weitere Fotos und andere fehlgeschlagene Versuche ihre eigenen IDs behalten. Limits werden nur geprüft, wenn GitHub noch keinen Zweig oder Pull Request für diesen Auftrag hat. Bei einer Wiederaufnahme muss der Dateiname zur tatsächlichen PR-Dateiliste gehören, bevor die App das Foto aus der Sammlung löscht. Nach einem geschlossenen, nicht gemergten PR umfasst die ausdrückliche Wiederholung nur die Fotos dieses geschlossenen Versuchs.
+
+## Speicherung und Datenschutz
+
+`photo-queue` und `photo-submitted` liegen in IndexedDB. Der Token bleibt in `localStorage` unter `ofm-photos-token`; er
+steht nie in URL oder Log. Die Datenschutzerklärung, Content Security Policy und `/help/`-Anleitung müssen bei Änderungen
+an Hosts, Datenfeldern, Speicherfristen oder sichtbaren Abläufen gemeinsam aktualisiert werden.
+
+## Prüfungen vor der Pilotfreigabe
+
+`npm run lint`, `npm run verify:i18n`, `npm run help:build`, `npm test` und `npm run build` ausführen. Die App-E2E-Prüfung
+soll GitHub-Aufrufe mocken und Abbruchfälle vor/nach Branch- und PR-Erstellung abdecken. Für die endgültige Freigabe am
+iPhone sind Safari und die installierte PWA zu prüfen: Kamera, GPS/Kompass, Schwärzen per Finger, Zoom, Offline-Sammlung
+und Wiederaufnahme bei unterbrochener Verbindung.

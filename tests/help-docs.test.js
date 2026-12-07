@@ -1,4 +1,4 @@
-// The docs (/help/): every page builds in every docs language, links back to the app and to the legal pages,
+// The docs (/help/): each page builds in its declared languages, links back to the app and to the legal pages,
 // and loads nothing from other servers. The build itself fails on missing texts, sections, pictures or markers.
 import { describe, expect, it } from 'vitest';
 import { readdirSync } from 'node:fs';
@@ -18,7 +18,11 @@ describe('docs build', () => {
     expect(languages).toEqual(expect.arrayContaining(['de', 'en']));
     const slugs = listArticles(process.cwd());
     expect(slugs.length).toBeGreaterThanOrEqual(10);
-    expect(entries).toHaveLength(languages.length * (slugs.length + 1));
+    const guideCount = languages.reduce((count, lang) => count + slugs.filter((slug) => readdirSync(`help/content/${lang}`).includes(`${slug}.md`)).length, 0);
+    expect(entries).toHaveLength(languages.length + guideCount);
+    expect(pages).toHaveProperty('help/photos/index.html');
+    expect(pages).toHaveProperty('help/en/photos/index.html');
+    expect(pages).not.toHaveProperty('help/ar/photos/index.html');
   });
 
   it('leaves no placeholder unfilled', () => {
@@ -48,6 +52,10 @@ describe('docs build', () => {
       expect(html, file).toContain(`<html lang="${lang}"`);
       for (const code of languages) expect(html, file).toContain(`hreflang="${code}"`);
     }
+  });
+
+  it('sends a language switch to the start page where a guide is not translated', () => {
+    expect(pages['help/photos/index.html']).toContain('href="/help/ar/"');
   });
 });
 

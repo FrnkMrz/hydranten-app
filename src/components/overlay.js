@@ -110,6 +110,9 @@ export function showProcessOverlay(parentElement, title, promiseAction, options 
                     ${t('general.done')}
                 </button>
             `;
+            if (result.id && options.successAction?.onClick) {
+                content += `<button id="overlay-success-action" type="button" class="hj-btn hj-btn-ghost w-full mt-2">${escapeHtml(options.successAction.label)}</button>`;
+            }
         } else {
             // Loading State
             content += `
@@ -129,6 +132,8 @@ export function showProcessOverlay(parentElement, title, promiseAction, options 
                 handleClose(error, result);
             };
         }
+        const successAction = overlay.querySelector('#overlay-success-action');
+        if (successAction) successAction.onclick = () => handleClose(null, { ...result, openPhotoSubmission: true });
         const conflictBtn = overlay.querySelector('#overlay-conflict-btn');
         if (conflictBtn) conflictBtn.onclick = () => {
             conflictBtn.disabled = true;

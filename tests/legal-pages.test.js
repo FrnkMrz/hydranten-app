@@ -44,6 +44,8 @@ describe('static legal pages', () => {
             'nominatim.openstreetmap.org': 'nominatim.openstreetmap.org',
             'api.openstreetmap.org': 'api.openstreetmap.org',
             'www.openstreetmap.org': 'openstreetmap.org',
+            'api.github.com': 'api.github.com',
+            'github.io': 'github.io',
         };
         const hosts = [...appCsp.matchAll(/https:\/\/([^\s;]+)/g)].map(match => match[1].replace(/^\*\./, ''));
         // The OSM development API is allowed by the CSP but not used by the app code.
