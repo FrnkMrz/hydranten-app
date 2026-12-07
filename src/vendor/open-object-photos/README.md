@@ -1,5 +1,5 @@
 Source repository: FrnkMrz/open-object-photos
-Source commit: ff03d497edac58da6aa04d896e4b8f031f710f10
+Source commit: 43bef108f2d6ceb013e1c8c0fdc9392a4935aca1
 Vendored on: 2026-12-07
 
 These files are vendored for browser use. Update with scripts/sync-oop.mjs after upstream changes.

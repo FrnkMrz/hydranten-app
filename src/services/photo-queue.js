@@ -60,13 +60,18 @@ export async function listQueuedPhotos(repo) {
 }
 
 export async function saveQueuedPhoto(photo) {
-  if (!photo?.id || !photo?.repo || !photo?.bytes || !photo?.kind || !photo?.name) {
-    throw new TypeError('Foto, Ziel-Repo und Dateiname müssen vollständig sein.');
+  return saveQueuedPhotos([photo]);
+}
+
+export async function saveQueuedPhotos(photos) {
+  if (!Array.isArray(photos) || photos.some((photo) => !photo?.id || !photo?.repo || !photo?.bytes || !photo?.kind || !photo?.name)) {
+    throw new TypeError('Fotos, Ziel-Repo und Dateiname müssen vollständig sein.');
   }
   const database = await openDatabase();
   const transaction = database.transaction(STORE_NAME, 'readwrite');
   const completed = transactionResult(transaction);
-  transaction.objectStore(STORE_NAME).put({ ...photo, createdAt: photo.createdAt || new Date().toISOString() });
+  const store = transaction.objectStore(STORE_NAME);
+  photos.forEach((photo) => store.put({ ...photo, createdAt: photo.createdAt || new Date().toISOString() }));
   await completed;
 }
 

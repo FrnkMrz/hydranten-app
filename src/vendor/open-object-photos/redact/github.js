@@ -224,12 +224,22 @@ export async function submitPhotos({
   const priorPull = await findPullRequest();
   if (priorPull) {
     progress(`Einreichung #${priorPull.number} wiedergefunden …`);
+    const pullFiles = new Set();
+    for (let page = 1; page <= 30; page++) {
+      const result = await get(`/pulls/${priorPull.number}/files?per_page=100&page=${page}`, 'Dateiliste der Einreichung lesen');
+      if (!Array.isArray(result.data)) throw new SubmitError('GitHub hat keine gültige Dateiliste für die vorhandene Einreichung geliefert.');
+      for (const file of result.data) if (typeof file?.filename === 'string') pullFiles.add(file.filename);
+      if (result.data.length < 100) break;
+      if (page === 30) throw new SubmitError('Die Dateiliste der vorhandenen Einreichung ist zu groß zum sicheren Wiederaufnehmen.');
+    }
+    const added = files.filter((f) => pullFiles.has(`photos/${f.kind}/${f.name}`)).map((f) => f.name);
+    const existing = files.filter((f) => !pullFiles.has(`photos/${f.kind}/${f.name}`)).map((f) => f.name);
     return {
       url: priorPull.html_url,
       number: priorPull.number,
       branch,
-      added: files.map((f) => f.name),
-      existing: [],
+      added,
+      existing,
       state: priorPull.state,
       merged: Boolean(priorPull.merged_at),
       resumed: true

@@ -21,8 +21,8 @@ nachvollziehbar. Das minifizierte libheif-Bundle ist vom App-Lint ausgenommen; d
 - Der bestehende OSM-Upload läuft unverändert. Die Fotoaktion erscheint erst nach dessen Erfolg; vorhandene Objekte starten direkt Kamera und Prüfansicht.
 - Foto-Position stammt aus dem frischen Geräte-GPS vor dem Drei-Meter-Versatz. Blickrichtung kommt ausschließlich aus dem Kompass. Die Kamera-Bitmap bleibt flüchtig; nur das durch `renderCleanJpeg` geprüfte JPEG wird gespeichert.
 - Die Warteschlange ist je GitHub-Quell-Repo getrennt. Beim Repo-Wechsel verhindert die App, dass unerledigte Fotos versehentlich dem neuen Repo zugeordnet werden.
-- Höchstzahl und veröffentlichte Fotos werden über den OOP-Reader abgefragt. Er lädt feste Zellen; die genaue Position bleibt auf dem Gerät. Wenn diese Prüfung nicht klappt, bleibt das Foto lokal und der Versand stoppt.
-- Jede Übermittlung hat eine deterministische Auftrags-ID aus Repo und Foto-IDs. Ein Wiederholungsversuch findet einen vorhandenen Pull Request oder setzt einen vorhandenen Branch fort. Ein geschlossener, nicht gemergter PR bleibt sichtbar; eine neue ID gibt es erst nach ausdrücklicher Bestätigung.
+- Höchstzahl und veröffentlichte Fotos werden über den OOP-Reader abgefragt. Gezählt wird nur das Zielverzeichnis, das die Registry dem Quell-Repo zuordnet. Offene PRs zählen als wartend; gemergte Fotos zählen weiter, bis ihr Bildhash im veröffentlichten Index erscheint; geschlossene, nicht gemergte PRs zählen nicht. Der Reader lädt feste Zellen; die genaue Position bleibt auf dem Gerät. Wenn Registry, Zuordnung oder Index unvollständig sind, bleibt das Foto lokal und der Versand stoppt.
+- Jede Übermittlung hat eine deterministische Auftrags-ID aus Repo und Foto-IDs. Nach einem geschlossenen, nicht gemergten PR startet die ausdrückliche Wiederholung mit einer neuen ID. Diese ID bleibt bei einem Netzfehler in der lokalen Foto-Sammlung gespeichert und wird auch nach dem erneuten Öffnen der Sammlung wiederverwendet.
 
 ## Speicherung und Datenschutz
 

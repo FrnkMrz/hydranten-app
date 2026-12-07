@@ -1,5 +1,5 @@
-import { saveQueuedPhoto, listQueuedPhotos, deleteQueuedPhotos, saveSubmission, listSubmissions } from '../services/photo-queue.js';
-import { loadPublishedPhotosNear } from '../services/photo-limits.js';
+import { saveQueuedPhoto, saveQueuedPhotos, listQueuedPhotos, deleteQueuedPhotos, saveSubmission, listSubmissions } from '../services/photo-queue.js';
+import { excludePublishedSubmissionPhotos, loadActiveSubmissionPhotos, loadPublishedPhotosNear, resolveBatchRequestId } from '../services/photo-limits.js';
 import { PhotoReader } from '../vendor/open-object-photos/reader/index.js';
 import { CONSTANTS } from '../constants.js';
 import { lang, t } from '../services/i18n.js';
@@ -130,12 +130,13 @@ export async function openPhotoQueue(element, onBack) {
   const repo = localStorage.getItem(REPO_KEY);
   const photos = await listQueuedPhotos(repo);
   const submissions = await listSubmissions(repo);
+  const resubmittingClosed = photos.some((photo) => Number.isInteger(photo.closedPrNumber));
   element.innerHTML = `<section class="hj-screen h-full overflow-y-auto p-5" aria-labelledby="photo-queue-title">
     <header class="flex items-center justify-between mb-5"><h1 id="photo-queue-title" class="hj-wordmark text-2xl">${t('photos.queueTitle')}</h1><button id="photo-queue-back" class="hj-btn hj-btn-ghost">${t('photos.back')}</button></header>
     <div class="flex items-center justify-between gap-3 mb-4"><p id="photo-target" class="text-sm text-ivory/60"></p><a id="photo-manage-link" class="text-xs underline text-ivory/70" target="_blank" rel="noopener noreferrer" href="https://frnkmrz.github.io/open-object-photos/manage/">${t('photos.managePhotos')}</a></div>
     <label class="hj-card p-3 flex gap-3 items-start text-sm mb-4"><input id="photo-batch-rights" type="checkbox" class="mt-1"><span>${t('photos.approveBatch')}</span></label>
     <div id="photo-list" class="space-y-3"></div>
-    <button id="photo-submit-all" class="hj-btn hj-btn-light w-full mt-5" ${photos.length ? '' : 'disabled'}>${t('photos.uploadAll').replace('{count}', photos.length)}</button>
+    <button id="photo-submit-all" class="hj-btn hj-btn-light w-full mt-5" ${photos.length ? '' : 'disabled'}>${resubmittingClosed ? t('photos.resubmitClosed') : t('photos.uploadAll').replace('{count}', photos.length)}</button>
     <p id="photo-list-status" class="mt-3 text-sm" role="status" aria-live="polite"></p>
     <h2 class="hj-wordmark text-xl mt-7 mb-3">${t('photos.submitted')}</h2><div id="photo-submitted-list" class="space-y-2"></div>
   </section>`;
@@ -208,11 +209,25 @@ export async function openPhotoQueue(element, onBack) {
       const rightsConfirmed = element.querySelector('#photo-batch-rights').checked;
       if (!rightsConfirmed) throw new Error(t('photos.rightsNeeded'));
       await verifyObjectLimits(photos);
-      const requestId = newAttempt ? newRequestId() : await requestIdFor(repo, photos);
+      const requestId = await resolveBatchRequestId(photos, newAttempt, () => requestIdFor(repo, photos), newRequestId);
+      if (newAttempt && !photos.some((photo) => photo.retryRequestId)) {
+        const updatedPhotos = photos.map((photo) => ({ ...photo, retryRequestId: requestId }));
+        await saveQueuedPhotos(updatedPhotos);
+        updatedPhotos.forEach((updated, index) => Object.assign(photos[index], updated));
+      }
       const result = await submitPhotos({ token: localStorage.getItem(TOKEN_KEY), repo, rightsConfirmed, requestId, via: 'die Hydrantenjäger-App', files: photos.map(({ kind, name, bytes }) => ({ kind, name, bytes })), progress: (message) => { status.textContent = message; } });
       const submittedPhotos = photos.filter((photo) => result.added.includes(photo.name));
       await saveSubmission({ repo, number: result.number, url: result.url, count: result.added.length, names: result.added, requestId, photos: submittedPhotos.map(({ kind, lat, lon, name, sha }) => ({ kind, lat, lon, name, sha })) });
       if (result.state === 'closed' && !result.merged) {
+        const submittedIds = new Set(submittedPhotos.map((photo) => photo.id));
+        const updatedPhotos = photos.map((photo) => {
+          const updated = { ...photo };
+          delete updated.retryRequestId;
+          if (submittedIds.has(photo.id)) updated.closedPrNumber = result.number;
+          return updated;
+        });
+        await saveQueuedPhotos(updatedPhotos);
+        updatedPhotos.forEach((updated, index) => Object.assign(photos[index], updated));
         status.textContent = t('photos.previousClosed').replace('{number}', result.number);
         button.textContent = t('photos.resubmitClosed');
         button.disabled = false;
@@ -220,6 +235,13 @@ export async function openPhotoQueue(element, onBack) {
         return;
       }
       await deleteQueuedPhotos(submittedPhotos.map((photo) => photo.id));
+      const remainingPhotos = photos.filter((photo) => !submittedPhotos.includes(photo)).map((photo) => {
+        const updated = { ...photo };
+        delete updated.retryRequestId;
+        if (result.added.includes(photo.name)) delete updated.closedPrNumber;
+        return updated;
+      });
+      if (remainingPhotos.length) await saveQueuedPhotos(remainingPhotos);
       status.textContent = t('photos.batchSent').replace('{number}', result.number);
       button.textContent = t('photos.openQueue');
       button.disabled = false;
@@ -229,24 +251,33 @@ export async function openPhotoQueue(element, onBack) {
       button.disabled = false;
     }
   };
-  submitButton.onclick = () => submitBatch();
+  submitButton.onclick = () => submitBatch(resubmittingClosed);
 }
 
 async function verifyObjectLimits(photos) {
   if (!photos.length || !navigator.onLine) throw new Error(t('photos.limitNeedsNetwork'));
+  const repo = photos[0].repo;
   const { countAtObject, objectLimitMessage } = await import('../vendor/open-object-photos/redact/core.js');
-  const reader = new PhotoReader({ registryUrl: 'https://frnkmrz.github.io/open-object-photos/registry/publishers.json' });
+  const reader = new PhotoReader({ registryUrl: 'https://frnkmrz.github.io/open-object-photos/registry/publishers.json', sourceRepo: repo });
+  const [pending, submissions] = await Promise.all([listQueuedPhotos(repo), listSubmissions(repo)]);
+  let activeSubmissions;
+  try {
+    activeSubmissions = await loadActiveSubmissionPhotos(repo, localStorage.getItem(TOKEN_KEY), submissions);
+  } catch {
+    throw new Error(t('photos.limitNeedsNetwork'));
+  }
+  const queuedHashes = new Set(pending.map((item) => item.sha).filter(Boolean));
   for (const photo of photos) {
     let published;
     try {
-      published = await loadPublishedPhotosNear(reader, photo);
+      published = await loadPublishedPhotosNear(reader, photo, repo);
     } catch {
       throw new Error(t('photos.limitNeedsNetwork'));
     }
-    const [pending, submissions] = await Promise.all([listQueuedPhotos(photo.repo), listSubmissions(photo.repo)]);
+    const historyNotPublished = excludePublishedSubmissionPhotos(activeSubmissions, published).filter((item) => !queuedHashes.has(item.sha));
     const otherPending = [
       ...pending.filter((item) => item.id !== photo.id),
-      ...submissions.flatMap((submission) => submission.photos || [])
+      ...historyNotPublished
     ];
     const limit = objectLimitMessage(photo.kind, published.length, countAtObject(photo, otherPending));
     if (limit) throw new Error(t('photos.limitReached'));

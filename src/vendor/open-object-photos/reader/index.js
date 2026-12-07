@@ -80,16 +80,17 @@ export class PhotoReader {
   /**
    * @param {object} options
    * @param {string} [options.registryUrl]  URL von publishers.json
-   * @param {Array<{name:string,url:string,bbox?:BBox|null,test?:boolean}>} [options.publishers]  statt Registry
+   * @param {Array<{name:string,url:string,bbox?:BBox|null,test?:boolean,sourceRepo?:string}>} [options.publishers]  statt Registry
    *   (bbox ist freiwillig: ohne bbox wird das Manifest immer geladen, das Gebiet steht dann dort)
    * @param {boolean} [options.includeTest=false]  Testverzeichnisse einbeziehen
    * @param {typeof fetch} [options.fetch]
    */
-  constructor({ registryUrl, publishers, includeTest = false, fetch: fetchImpl } = {}) {
+  constructor({ registryUrl, publishers, includeTest = false, sourceRepo, fetch: fetchImpl } = {}) {
     if (!registryUrl && !publishers) throw new Error('registryUrl oder publishers angeben');
     this.registryUrl = registryUrl ?? null;
-    this.publishers = publishers ? publishers.map((p) => ({ ...p, url: withSlash(p.url), bbox: p.bbox ?? null })) : null;
+    this.publishers = publishers ? publishers.map((p) => ({ ...p, url: withSlash(p.url), bbox: p.bbox ?? null, sourceRepo: p.sourceRepo?.toLowerCase() ?? null })) : null;
     this.includeTest = includeTest;
+    this.sourceRepo = sourceRepo?.toLowerCase() ?? null;
     this.fetchImpl = fetchImpl ?? globalThis.fetch.bind(globalThis);
     /** @type {Map<string, {status:'loading'|'ok'|'error', promise?:Promise<any>, manifest?:any, error?:Error}>} */
     this.manifests = new Map();
@@ -113,9 +114,12 @@ export class PhotoReader {
     if (this.publishers) return this.publishers;
     const json = await this.#getJson(this.registryUrl, signal);
     if (json?.format !== REGISTRY_FORMAT || !Array.isArray(json.publishers)) throw new Error('Registry: unbekanntes Format');
+    if (json.publishers.some((p) => p?.sourceRepo !== undefined && (typeof p.sourceRepo !== 'string' || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(p.sourceRepo)))) {
+      throw new Error('Registry: sourceRepo ungültig');
+    }
     this.publishers = json.publishers
       .filter((p) => p && typeof p.url === 'string' && p.url.startsWith('https://') && (p.bbox === undefined || isBbox(p.bbox)))
-      .map((p) => ({ name: String(p.name ?? ''), url: withSlash(p.url), bbox: p.bbox ?? null, test: p.test === true }));
+      .map((p) => ({ name: String(p.name ?? ''), url: withSlash(p.url), bbox: p.bbox ?? null, test: p.test === true, sourceRepo: p.sourceRepo?.toLowerCase() ?? null }));
     return this.publishers;
   }
 
@@ -125,7 +129,11 @@ export class PhotoReader {
    */
   async loadManifestsFor(bounds, signal) {
     const publishers = await this.loadRegistry(signal);
-    const relevant = publishers.filter((p) => (this.includeTest || !p.test) && (!p.bbox || bboxIntersects(p.bbox, bounds)));
+    const relevant = publishers.filter((p) =>
+      (this.includeTest || !p.test) &&
+      (!p.bbox || bboxIntersects(p.bbox, bounds)) &&
+      (!this.sourceRepo || p.sourceRepo === this.sourceRepo)
+    );
     await Promise.all(relevant.map((p) => this.#loadManifest(p, signal)));
   }
 
