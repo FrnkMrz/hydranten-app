@@ -38,7 +38,7 @@ The app stores only the newly encoded, redacted JPEG for this workflow. The unre
 
 After submission, the app shows the pull request link. **Submitted** lists its number, date and photo count. Status is checked when you open the list. **Approved** means the pull request was merged. The photo may take longer to appear in the public directory.
 
-If a pull request is closed, the photos stay in the collection. Choose **Submit intentionally as a new pull request** to start a new attempt.
+If a pull request is closed, the photos stay in the collection. Choose **Submit intentionally as a new pull request** to start a new attempt. Only photos from the closed attempt are sent again; photos added later remain separate in the collection.
 
 The **My photos** link opens the OOP management page. You can withdraw or delete a submission there; enter the GitHub token separately on that site.
 

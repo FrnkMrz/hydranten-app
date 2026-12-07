@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { PhotoReader } from '../vendor/open-object-photos/reader/index.js';
 import { cellsInRadius, cellKey } from '../vendor/open-object-photos/core/geo.js';
 import { CELL_ZOOM, FORMAT } from '../vendor/open-object-photos/core/constants.js';
-import { excludePublishedSubmissionPhotos, loadActiveSubmissionPhotos, loadPublishedPhotosNear, resolveBatchRequestId } from './photo-limits.js';
+import { excludePublishedSubmissionPhotos, loadActiveSubmissionPhotos, loadPublishedPhotosNear, resolveBatchRequestId, selectSubmissionBatch } from './photo-limits.js';
 
 const photo = { lat: 49.5, lon: 11.3, kind: 'fire_hydrant' };
 const cell = cellKey(cellsInRadius(photo.lat, photo.lon, 100)[0]);
@@ -45,7 +45,7 @@ describe('loadPublishedPhotosNear', () => {
 
   it('rejects incomplete publisher indexes instead of treating them as zero photos', async () => {
     const { reader } = createReader({ failManifest: true });
-    await expect(loadPublishedPhotosNear(reader, photo)).rejects.toThrow('Fotoverzeichnis unvollständig');
+    await expect(loadPublishedPhotosNear(reader, photo, 'owner/photos')).rejects.toThrow('Fotoverzeichnis unvollständig');
     expect(reader.errors).toHaveLength(1);
   });
 
@@ -88,5 +88,15 @@ describe('submission history and retries', () => {
     expect(makeNewId).not.toHaveBeenCalled();
     await expect(resolveBatchRequestId([{}], true, makeStableId, makeNewId)).resolves.toBe('replacement');
     await expect(resolveBatchRequestId([{}], false, makeStableId, makeNewId)).resolves.toBe('stable');
+  });
+
+  it('keeps a closed-PR retry scoped to its original photos', () => {
+    const closed = { id: 'closed', closedPrNumber: 12 };
+    const unrelated = { id: 'new-photo' };
+    const retry = { id: 'retry', retryRequestId: 'retry-id', closedPrNumber: 12 };
+
+    expect(selectSubmissionBatch([closed, unrelated], true)).toEqual([closed]);
+    expect(selectSubmissionBatch([retry, unrelated], true)).toEqual([retry]);
+    expect(selectSubmissionBatch([closed, unrelated], false)).toEqual([closed, unrelated]);
   });
 });

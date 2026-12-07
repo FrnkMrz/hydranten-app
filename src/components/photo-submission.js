@@ -1,5 +1,5 @@
 import { saveQueuedPhoto, saveQueuedPhotos, listQueuedPhotos, deleteQueuedPhotos, saveSubmission, listSubmissions } from '../services/photo-queue.js';
-import { excludePublishedSubmissionPhotos, loadActiveSubmissionPhotos, loadPublishedPhotosNear, resolveBatchRequestId } from '../services/photo-limits.js';
+import { excludePublishedSubmissionPhotos, loadActiveSubmissionPhotos, loadPublishedPhotosNear, resolveBatchRequestId, selectSubmissionBatch } from '../services/photo-limits.js';
 import { PhotoReader } from '../vendor/open-object-photos/reader/index.js';
 import { CONSTANTS } from '../constants.js';
 import { lang, t } from '../services/i18n.js';
@@ -208,15 +208,20 @@ export async function openPhotoQueue(element, onBack) {
     try {
       const rightsConfirmed = element.querySelector('#photo-batch-rights').checked;
       if (!rightsConfirmed) throw new Error(t('photos.rightsNeeded'));
-      await verifyObjectLimits(photos);
-      const requestId = await resolveBatchRequestId(photos, newAttempt, () => requestIdFor(repo, photos), newRequestId);
-      if (newAttempt && !photos.some((photo) => photo.retryRequestId)) {
-        const updatedPhotos = photos.map((photo) => ({ ...photo, retryRequestId: requestId }));
+      const batchPhotos = selectSubmissionBatch(photos, newAttempt);
+      if (!batchPhotos.length) throw new Error(t('photos.noConnection'));
+      await verifyObjectLimits(batchPhotos);
+      const requestId = await resolveBatchRequestId(batchPhotos, newAttempt, () => requestIdFor(repo, batchPhotos), newRequestId);
+      if (newAttempt && !batchPhotos.some((photo) => photo.retryRequestId)) {
+        const batchIds = new Set(batchPhotos.map((photo) => photo.id));
+        const updatedPhotos = photos.map((photo) => batchIds.has(photo.id) ? { ...photo, retryRequestId: requestId } : photo);
         await saveQueuedPhotos(updatedPhotos);
-        updatedPhotos.forEach((updated, index) => Object.assign(photos[index], updated));
+        updatedPhotos.forEach((updated, index) => { photos[index] = updated; });
       }
-      const result = await submitPhotos({ token: localStorage.getItem(TOKEN_KEY), repo, rightsConfirmed, requestId, via: 'die Hydrantenjäger-App', files: photos.map(({ kind, name, bytes }) => ({ kind, name, bytes })), progress: (message) => { status.textContent = message; } });
-      const submittedPhotos = photos.filter((photo) => result.added.includes(photo.name));
+      const retryBatchIds = new Set(batchPhotos.map((photo) => photo.id));
+      const activeBatch = photos.filter((photo) => retryBatchIds.has(photo.id));
+      const result = await submitPhotos({ token: localStorage.getItem(TOKEN_KEY), repo, rightsConfirmed, requestId, via: 'die Hydrantenjäger-App', files: activeBatch.map(({ kind, name, bytes }) => ({ kind, name, bytes })), progress: (message) => { status.textContent = message; } });
+      const submittedPhotos = activeBatch.filter((photo) => result.added.includes(photo.name));
       await saveSubmission({ repo, number: result.number, url: result.url, count: result.added.length, names: result.added, requestId, photos: submittedPhotos.map(({ kind, lat, lon, name, sha }) => ({ kind, lat, lon, name, sha })) });
       if (result.state === 'closed' && !result.merged) {
         const submittedIds = new Set(submittedPhotos.map((photo) => photo.id));
@@ -227,7 +232,7 @@ export async function openPhotoQueue(element, onBack) {
           return updated;
         });
         await saveQueuedPhotos(updatedPhotos);
-        updatedPhotos.forEach((updated, index) => Object.assign(photos[index], updated));
+        updatedPhotos.forEach((updated, index) => { photos[index] = updated; });
         status.textContent = t('photos.previousClosed').replace('{number}', result.number);
         button.textContent = t('photos.resubmitClosed');
         button.disabled = false;

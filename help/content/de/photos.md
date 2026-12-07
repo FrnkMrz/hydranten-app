@@ -38,7 +38,7 @@ Die App speichert für diesen Fotoablauf nur die neu erzeugte, geschwärzte JPEG
 
 Nach dem Senden zeigt die App den Link zum Pull Request. Unter **Eingereicht** findest du Nummer, Datum und Anzahl. Der Status wird beim Öffnen abgerufen. **Freigegeben** bedeutet, dass der Pull Request gemergt wurde. Das Foto kann danach noch etwas Zeit brauchen, bis es im Fotoverzeichnis erscheint.
 
-Wird ein Pull Request geschlossen, bleiben die Fotos in der Sammlung. Erst **Bewusst als neuen Pull Request einreichen** startet einen neuen Versuch.
+Wird ein Pull Request geschlossen, bleiben die Fotos in der Sammlung. Erst **Bewusst als neuen Pull Request einreichen** startet einen neuen Versuch. Dabei werden nur die Fotos aus dem geschlossenen Versuch erneut gesendet; inzwischen neu abgelegte Fotos bleiben separat in der Sammlung.
 
 Der Link **Meine Fotos** öffnet die OOP-Verwaltungsseite. Dort kannst du eine Einreichung zurückziehen oder löschen; den GitHub-Token musst du dort separat eingeben.
 
