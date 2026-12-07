@@ -1,4 +1,6 @@
 export const CONSTANTS = {
+    PHOTO_SUBMIT_ENABLED: true, // Pilot available only after explicit photo opt-in in Settings
+
     // Map Defaults
     DEFAULT_LAT: 48.137,
     DEFAULT_LNG: 11.576,

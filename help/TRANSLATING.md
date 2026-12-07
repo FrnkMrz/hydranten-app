@@ -7,8 +7,9 @@ Die Doku (`/help/`) gibt es auf Deutsch, Englisch, Arabisch, Tschechisch, Spanis
 Für den Sprachcode `<code>` (z. B. `fr`):
 
 1. **Kurztexte:** `help/text/en.json` nach `help/text/<code>.json` kopieren und übersetzen. Alle Schlüssel behalten. HTML in den Werten (`<em>`, `<strong>`, `<a>`) bleibt erhalten. Für `meta.og_locale` das passende Locale setzen (z. B. `fr_FR`).
-2. **Seiten:** Jede Datei aus `help/content/en/` nach `help/content/<code>/` kopieren und übersetzen.
+2. **Seiten:** Jede Datei aus `help/content/en/` nach `help/content/<code>/` kopieren und übersetzen. Eine Seite mit `languages: de, en` im Frontmatter ist absichtlich nur auf Deutsch und Englisch verfügbar und muss nicht kopiert werden.
    - Dateinamen, `order`, `icon`, `topnav` sowie die Abschnitts-IDs `{#…}` **nicht** ändern. Sie sind in allen Sprachen gleich, damit Sprachwechsel und Ankerlinks passen.
+   - Neue Seiten ohne `languages` gelten weiter für alle Dokumentationssprachen. Seiten mit einer Sprachliste müssen mindestens Deutsch und für jede weitere genannte Sprache eine Datei enthalten. Nicht verfügbare Seiten im Sprachwechsel führen zur Startseite der gewählten Sprache.
    - Bild-, Diagramm- und Schritt-Blöcke (`:::figure`, `:::diagram`, `:::steps`, `:::pair … ;;;`) in Reihenfolge und Namen beibehalten, nur die Bildunterschriften übersetzen.
    - Begriffe aus der App wörtlich so übernehmen, wie sie in `src/locales/<code>.js` stehen (Knöpfe, Meldungen).
 3. **Diagramme:** `help/diagrams/en/*.svg` nach `help/diagrams/<code>/` kopieren und die Texte darin übersetzen. Keine `style`-Attribute, Farben nur über die `d-…`-Klassen.

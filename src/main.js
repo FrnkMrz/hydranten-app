@@ -7,12 +7,14 @@ import './style.css'
 import { renderCameraView, initCamera } from './components/camera-view.js';
 import { renderConfirmView, initConfirmView } from './components/confirm-view.js';
 import { renderSettingsView, initSettingsView } from './components/settings-view.js';
+import { openPhotoQueue, editAndQueuePhoto } from './components/photo-submission.js';
 import { renderIntroView, initIntroView } from './components/intro-view.js';
 import { renderHistoryView, initHistoryView } from './components/history-view.js';
 import { renderRankListView, initRankListView } from './components/rank-list-view.js';
 import { getPosition, getCurrentHeading, calculateOffsetPosition, getLastKnownPosition, hasReliableGpsFix, updatePosition } from './services/geo.js';
 import { auth } from './services/auth.js';
 import { createHydrant } from './services/osm.js';
+import { canSubmitCapturedPhoto, photoKindForOsmTags } from './services/photo-capture.js';
 import { registerSW } from 'virtual:pwa-register';
 import { initPwaUpdates } from './services/pwa-update.js';
 
@@ -35,11 +37,24 @@ initPwaUpdates(registerSW);
 const state = {
   view: 'intro', // Start with intro
   capturedBlob: null,
+  capturedBitmap: null,
+  isPlaceholder: false,
+  captureLocation: null,
+  selectedPhotoKind: null,
+  captureDate: null,
   location: null
 };
 
 // Clean up function for current view
 let currentCleanup = null;
+
+window.addEventListener('hj-photo-object', (event) => {
+  state.selectedPhotoKind = event.detail?.kind || null;
+  showCamera().catch((error) => {
+    state.selectedPhotoKind = null;
+    import('./components/overlay.js').then(({ showMessageOverlay }) => showMessageOverlay(app, t('general.error'), error.message, 'error'));
+  });
+});
 
 // A11y: Screen Reader Announcer
 let a11yAnnouncer = document.getElementById('a11y-announcer');
@@ -119,8 +134,9 @@ async function showCamera() {
   app.innerHTML = renderCameraView();
 
   const cleanup = await initCamera(app,
-    () => showIntro(), // onBack
-    async (blob) => {  // onCapture
+    () => { state.selectedPhotoKind = null; showIntro(); }, // onBack
+    async (blob, bitmap = null, isPlaceholder = false) => {  // onCapture
+      state.captureDate = new Date();
       // Mock capture if blob is null (from fallback button)
       if (!blob) {
         const canvas = document.createElement('canvas');
@@ -132,6 +148,9 @@ async function showCamera() {
       }
 
       state.capturedBlob = blob;
+      state.capturedBitmap?.close?.();
+      state.capturedBitmap = bitmap;
+      state.isPlaceholder = isPlaceholder;
 
       // Loading State UI
       // Loading State UI
@@ -163,6 +182,9 @@ async function showCamera() {
           loc = { ...last }; // lat, lng, accuracy, heading
         } else {
           state.capturedBlob = null;
+          state.capturedBitmap?.close?.();
+          state.capturedBitmap = null;
+          state.captureLocation = null;
           const { showMessageOverlay } = await import('./components/overlay.js');
           showMessageOverlay(
             app,
@@ -183,6 +205,7 @@ async function showCamera() {
 
         const deviceHeading = Number.isFinite(loc.heading) ? loc.heading : getCurrentHeading();
         const heading = Number.isFinite(deviceHeading) ? deviceHeading : null;
+        state.captureLocation = { lat: loc.lat, lng: loc.lng, accuracy: loc.accuracy, bearingDeg: getCurrentHeading() };
         const finalLoc = calculateOffsetPosition(loc.lat, loc.lng, CONSTANTS.OFFSET_DISTANCE_M, heading);
 
         state.location = {
@@ -205,10 +228,24 @@ async function showCamera() {
           timestampIsDevice: loc.timestampIsDevice
         });
 
+        if (state.selectedPhotoKind) {
+          const kind = state.selectedPhotoKind;
+          state.selectedPhotoKind = null;
+          editAndQueuePhoto(app, { bitmap: state.capturedBitmap, location: state.captureLocation, kind, isPlaceholder: state.isPlaceholder, capturedAt: state.captureDate, onBack: () => { state.capturedBitmap?.close?.(); state.capturedBlob = null; state.capturedBitmap = null; showIntro(); }, onDone: () => { state.capturedBlob = null; state.capturedBitmap?.close?.(); state.capturedBitmap = null; showIntro(); } }).catch((error) => {
+            state.capturedBitmap?.close?.();
+            state.capturedBlob = null;
+            state.capturedBitmap = null;
+            import('./components/overlay.js').then(({ showMessageOverlay }) => showMessageOverlay(app, t('general.error'), error.message, 'error', () => showIntro()));
+          });
+          return;
+        }
         showConfirm();
       } catch (err) {
         console.error("Calculation Error", err);
         state.capturedBlob = null;
+        state.capturedBitmap?.close?.();
+        state.capturedBitmap = null;
+        state.captureLocation = null;
         const { showMessageOverlay } = await import('./components/overlay.js');
         showMessageOverlay(
           app,
@@ -277,7 +314,8 @@ function showSettings() {
     initSettingsView(app,
       () => showIntro(), // onBack
       () => showHistory(), // onHistory
-      (count) => showRankList(count) // onShowRankList
+      (count) => showRankList(count), // onShowRankList
+      () => openPhotoQueue(app, () => showSettings())
     )
   );
 }
@@ -296,7 +334,10 @@ function showConfirm() {
     {
       back: () => {
         console.log("Main: Switching back to Camera...");
+        state.selectedPhotoKind = null;
         state.capturedBlob = null;
+        state.capturedBitmap?.close?.();
+        state.capturedBitmap = null;
         showCamera().catch(err => {
           console.error("Main: Failed to show Camera", err);
           import('./components/overlay.js').then(({ showMessageOverlay }) => {
@@ -363,9 +404,27 @@ function showConfirm() {
           t('messages.upload_wait'),
           (log) => createHydrant(data, log),
           {
+            successAction: CONSTANTS.PHOTO_SUBMIT_ENABLED && localStorage.getItem('ofm-photos-enabled') === 'true' && canSubmitCapturedPhoto({ bitmap: state.capturedBitmap, isPlaceholder: state.isPlaceholder, kind: photoKindForOsmTags(data.tags) }) ? { label: t('photos.captureForBrigade'), onClick: true } : null,
             onClose: (result) => {
               if (result) {
+                if (result.openPhotoSubmission) {
+                  const kind = photoKindForOsmTags(data.tags);
+                  editAndQueuePhoto(app, {
+                    bitmap: state.capturedBitmap,
+                    location: state.captureLocation,
+                    kind,
+                    isPlaceholder: state.isPlaceholder,
+                    capturedAt: state.captureDate,
+                    onBack: () => { state.capturedBitmap?.close?.(); state.capturedBlob = null; state.capturedBitmap = null; showIntro(); },
+                    onDone: () => { state.capturedBlob = null; state.capturedBitmap?.close?.(); state.capturedBitmap = null; showIntro(); }
+                  }).catch((error) => {
+                    import('./components/overlay.js').then(({ showMessageOverlay }) => showMessageOverlay(app, t('general.error'), error.message, 'error', () => showIntro()));
+                  });
+                  return;
+                }
                 state.capturedBlob = null;
+                state.capturedBitmap?.close?.();
+                state.capturedBitmap = null;
                 showIntro(); // Success -> Intro
               }
               else {

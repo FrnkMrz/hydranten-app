@@ -297,11 +297,20 @@ export function buildHelpPages({ root = defaultRoot, write = true, strict = true
     inputs[`help${lang === HELP_DEFAULT_LANG ? '' : '_' + lang}${page === 'index' ? '' : '_' + page}`] = join(root, out);
   };
 
-  // Every language must have the same guide pages, anchors and pictures
+  // Guide pages can be limited to selected documentation languages; translated pages still share anchors and figures.
   const slugs = listArticles(root);
+  const defaultArticles = new Map(slugs.map((slug) => {
+    const file = `content/${HELP_DEFAULT_LANG}/${slug}.md`;
+    const { meta, body } = parseFrontmatter(readFileSync(join(root, 'help', file), 'utf8'), file);
+    const articleLanguages = meta.languages ? meta.languages.split(',').map((code) => code.trim()).filter(Boolean) : helpLangs;
+    if (!articleLanguages.includes(HELP_DEFAULT_LANG) || articleLanguages.some((code) => !helpLangs.includes(code))) {
+      throw new Error(`help/${file}: languages must include ${HELP_DEFAULT_LANG} and use supported help languages`);
+    }
+    return [slug, { file, meta, body, articleLanguages }];
+  }));
   const articlesByLang = {};
   for (const lang of helpLangs) {
-    articlesByLang[lang] = slugs.map((slug) => {
+    articlesByLang[lang] = slugs.filter((slug) => defaultArticles.get(slug).articleLanguages.includes(lang)).map((slug) => {
       const file = `content/${lang}/${slug}.md`;
       const full = join(root, 'help', file);
       if (!existsSync(full)) throw new Error(`help/${file} is missing (it exists in German)`);
@@ -314,9 +323,9 @@ export function buildHelpPages({ root = defaultRoot, write = true, strict = true
   const anchors = (body) => [...body.matchAll(/\{#([a-z0-9-]+)\}/g)].map((m) => m[1]).join(',');
   const figures = (body) => [...body.matchAll(/^:::(figure|diagram)\s+(\S+)/gm)].map((m) => m[2]).join(',');
   for (const lang of helpLangs) {
-    for (const [i, a] of articlesByLang[lang].entries()) {
-      const base = articlesByLang[HELP_DEFAULT_LANG][i];
-      if (a.slug !== base.slug) throw new Error(`help/${a.file}: order differs from the German pages`);
+    for (const a of articlesByLang[lang]) {
+      const base = defaultArticles.get(a.slug);
+      if (!base) throw new Error(`help/${a.file}: page is missing in German`);
       if (anchors(a.body) !== anchors(base.body)) throw new Error(`help/${a.file}: section anchors differ from the German page`);
       if (figures(a.body) !== figures(base.body)) throw new Error(`help/${a.file}: pictures differ from the German page`);
     }
@@ -324,13 +333,15 @@ export function buildHelpPages({ root = defaultRoot, write = true, strict = true
 
   const baseVars = (lang, page, text) => {
     const info = languageByCode[lang];
+    const pageLanguages = page === 'index' ? helpLangs : helpLangs.filter((code) => articlesByLang[code].some((article) => article.slug === page));
     const languageLinks = helpLangs.map((code) => {
       const entry = languageByCode[code];
       const current = code === lang ? ' aria-current="true"' : '';
-      return `<li><a href="${helpUrl(code, page)}" lang="${code}" hreflang="${code}" dir="auto"${current}>${escapeAttr(entry.name)} <span>${code.toUpperCase()}</span></a></li>`;
+      const targetPage = page === 'index' || pageLanguages.includes(code) ? page : 'index';
+      return `<li><a href="${helpUrl(code, targetPage)}" lang="${code}" hreflang="${code}" dir="auto"${current}>${escapeAttr(entry.name)} <span>${code.toUpperCase()}</span></a></li>`;
     }).join('');
-    const alternates = helpLangs.map((code) => `<link rel="alternate" hreflang="${code}" href="${HELP_ORIGIN}${helpUrl(code, page)}">`)
-      .concat([`<link rel="alternate" hreflang="x-default" href="${HELP_ORIGIN}${helpUrl(HELP_X_DEFAULT_LANG, page)}">`]).join('\n    ');
+    const alternates = pageLanguages.map((code) => `<link rel="alternate" hreflang="${code}" href="${HELP_ORIGIN}${helpUrl(code, page)}">`)
+      .concat([`<link rel="alternate" hreflang="x-default" href="${HELP_ORIGIN}${helpUrl(HELP_X_DEFAULT_LANG, pageLanguages.includes(HELP_X_DEFAULT_LANG) ? page : 'index')}">`]).join('\n    ');
     const articles = articlesByLang[lang];
     const navLinks = articles.filter((a) => a.meta.topnav === 'yes')
       .map((a) => `<a class="navlink" href="${helpUrl(lang, a.slug)}">${a.meta.nav}</a>`).join('\n          ');
