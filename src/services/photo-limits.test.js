@@ -101,6 +101,22 @@ describe('submission history and retries', () => {
     expect(selectSubmissionBatch([closed, unrelated], false)).toEqual([closed, unrelated]);
   });
 
+  it('resumes one persisted request group at a time', () => {
+    const first = { id: 'first', retryRequestId: 'request-a' };
+    const second = { id: 'second', retryRequestId: 'request-b' };
+    expect(selectSubmissionBatch([first, second], false)).toEqual([first]);
+    expect(selectSubmissionBatch([second, first], false)).toEqual([second]);
+  });
+
+  it('retries one closed PR group at a time', () => {
+    const first = { id: 'first', closedPrNumber: 12 };
+    const second = { id: 'second', closedPrNumber: 24 };
+    const pending = { id: 'pending', retryRequestId: 'request-a' };
+    expect(selectSubmissionBatch([first, second], true)).toEqual([first]);
+    expect(selectSubmissionBatch([second, first], true)).toEqual([second]);
+    expect(selectSubmissionBatch([pending, first], true)).toEqual([first]);
+  });
+
   it('binds retry identity to the exact cleaned photo payload', () => {
     expect(batchRequestKey('owner/photos', [{ id: 'one', sha: 'redacted-a' }])).not.toBe(
       batchRequestKey('owner/photos', [{ id: 'one', sha: 'redacted-b' }])

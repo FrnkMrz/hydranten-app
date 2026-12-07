@@ -72,10 +72,17 @@ export async function resolveBatchRequestId(photos, newAttempt, makeStableId, ma
 }
 
 export function selectSubmissionBatch(photos, newAttempt) {
+  if (newAttempt) {
+    const firstClosed = photos.find((photo) => Number.isInteger(photo.closedPrNumber));
+    if (firstClosed) return photos.filter((photo) => photo.closedPrNumber === firstClosed.closedPrNumber);
+  }
   const retryPhotos = photos.filter((photo) => photo.retryRequestId);
-  if (retryPhotos.length) return retryPhotos;
+  if (retryPhotos.length) {
+    const requestId = retryPhotos[0].retryRequestId;
+    return retryPhotos.filter((photo) => photo.retryRequestId === requestId);
+  }
   if (!newAttempt) return photos;
-  return photos.filter((photo) => Number.isInteger(photo.closedPrNumber));
+  return [];
 }
 
 export function batchRequestKey(repo, photos) {

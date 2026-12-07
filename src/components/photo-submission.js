@@ -130,12 +130,13 @@ export async function openPhotoQueue(element, onBack) {
   const photos = await listQueuedPhotos(repo);
   const submissions = await listSubmissions(repo);
   const resubmittingClosed = photos.some((photo) => Number.isInteger(photo.closedPrNumber));
+  const firstBatch = selectSubmissionBatch(photos, resubmittingClosed);
   element.innerHTML = `<section class="hj-screen h-full overflow-y-auto p-5" aria-labelledby="photo-queue-title">
     <header class="flex items-center justify-between mb-5"><h1 id="photo-queue-title" class="hj-wordmark text-2xl">${t('photos.queueTitle')}</h1><button id="photo-queue-back" class="hj-btn hj-btn-ghost">${t('photos.back')}</button></header>
     <div class="flex items-center justify-between gap-3 mb-4"><p id="photo-target" class="text-sm text-ivory/60"></p><a id="photo-manage-link" class="text-xs underline text-ivory/70" target="_blank" rel="noopener noreferrer" href="https://frnkmrz.github.io/open-object-photos/manage/">${t('photos.managePhotos')}</a></div>
     <label class="hj-card p-3 flex gap-3 items-start text-sm mb-4"><input id="photo-batch-rights" type="checkbox" class="mt-1"><span>${t('photos.approveBatch')}</span></label>
     <div id="photo-list" class="space-y-3"></div>
-    <button id="photo-submit-all" class="hj-btn hj-btn-light w-full mt-5" ${photos.length ? '' : 'disabled'}>${resubmittingClosed ? t('photos.resubmitClosed') : t('photos.uploadAll').replace('{count}', photos.length)}</button>
+    <button id="photo-submit-all" class="hj-btn hj-btn-light w-full mt-5" ${photos.length ? '' : 'disabled'}>${resubmittingClosed ? t('photos.resubmitClosed') : t('photos.uploadAll').replace('{count}', firstBatch.length)}</button>
     <p id="photo-list-status" class="mt-3 text-sm" role="status" aria-live="polite"></p>
     <h2 class="hj-wordmark text-xl mt-7 mb-3">${t('photos.submitted')}</h2><div id="photo-submitted-list" class="space-y-2"></div>
   </section>`;
@@ -222,11 +223,14 @@ export async function openPhotoQueue(element, onBack) {
       const submittedPhotos = activeBatch.filter((photo) => result.added.includes(photo.name));
       await saveSubmission({ repo, number: result.number, url: result.url, count: result.added.length, names: result.added, requestId, photos: submittedPhotos.map(({ kind, lat, lon, name, sha }) => ({ kind, lat, lon, name, sha })) });
       if (result.state === 'closed' && !result.merged) {
+        const batchIds = new Set(activeBatch.map((photo) => photo.id));
         const submittedIds = new Set(submittedPhotos.map((photo) => photo.id));
         const updatedPhotos = photos.map((photo) => {
           const updated = { ...photo };
-          delete updated.retryRequestId;
-          if (submittedIds.has(photo.id)) updated.closedPrNumber = result.number;
+          if (batchIds.has(photo.id)) {
+            delete updated.retryRequestId;
+            if (submittedIds.has(photo.id)) updated.closedPrNumber = result.number;
+          }
           return updated;
         });
         await saveQueuedPhotos(updatedPhotos);
@@ -240,8 +244,10 @@ export async function openPhotoQueue(element, onBack) {
       await deleteQueuedPhotos(submittedPhotos.map((photo) => photo.id));
       const remainingPhotos = photos.filter((photo) => !submittedPhotos.includes(photo)).map((photo) => {
         const updated = { ...photo };
-        delete updated.retryRequestId;
-        if (result.added.includes(photo.name)) delete updated.closedPrNumber;
+        if (retryBatchIds.has(photo.id)) {
+          delete updated.retryRequestId;
+          if (result.added.includes(photo.name)) delete updated.closedPrNumber;
+        }
         return updated;
       });
       if (remainingPhotos.length) await saveQueuedPhotos(remainingPhotos);
