@@ -59,6 +59,12 @@ describe('loadPublishedPhotosNear', () => {
     const { reader } = createReader({ missingSourceRepo: true });
     await expect(loadPublishedPhotosNear(reader, photo, 'owner/photos')).rejects.toThrow('Registry ohne Quell-Repo-Zuordnung');
   });
+
+  it('rejects a missing destination mapping instead of accepting an empty index', async () => {
+    const { reader, fetch } = createReader();
+    await expect(loadPublishedPhotosNear(reader, photo, 'unknown/photos')).rejects.toThrow('Registry ohne Ziel-Repo-Zuordnung');
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual(['https://photos.example/registry/publishers.json']);
+  });
 });
 
 describe('submission history and retries', () => {

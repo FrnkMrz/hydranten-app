@@ -16,9 +16,13 @@ export async function loadPublishedPhotosNear(reader, photo, sourceRepo) {
   const bounds = boundsAround(photo.lat, photo.lon, FETCH_RADIUS_M);
   if (!sourceRepo) throw new Error('Ziel-Repo fehlt');
   const publishers = await reader.loadRegistry();
+  const normalizedSourceRepo = sourceRepo.toLowerCase();
+  if (!publishers.some((publisher) => publisher.sourceRepo === normalizedSourceRepo)) {
+    throw new Error('Registry ohne Ziel-Repo-Zuordnung');
+  }
   const relevantPublishers = publishers.filter((publisher) => !publisher.bbox || bboxIntersects(publisher.bbox, bounds));
   if (relevantPublishers.some((publisher) => !publisher.sourceRepo)) throw new Error('Registry ohne Quell-Repo-Zuordnung');
-  reader.sourceRepo = sourceRepo.toLowerCase();
+  reader.sourceRepo = normalizedSourceRepo;
   await reader.loadManifestsFor(bounds);
   if (reader.errors.length > previousErrorCount) throw new Error('Fotoverzeichnis unvollständig');
 
