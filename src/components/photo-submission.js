@@ -1,16 +1,14 @@
 import { saveQueuedPhoto, listQueuedPhotos, deleteQueuedPhotos, saveSubmission, listSubmissions } from '../services/photo-queue.js';
+import { loadPublishedPhotosNear } from '../services/photo-limits.js';
+import { PhotoReader } from '../vendor/open-object-photos/reader/index.js';
 import { CONSTANTS } from '../constants.js';
 import { lang, t } from '../services/i18n.js';
 
 const REPO_KEY = 'ofm-photos-repo';
 const TOKEN_KEY = 'ofm-photos-token';
 const MODE_KEY = 'ofm-photos-mode';
-const OOP_CORE = '../vendor/open-object-photos/redact/core.js';
-const OOP_BROWSER = '../vendor/open-object-photos/redact/browser.js';
-const OOP_GITHUB = '../vendor/open-object-photos/redact/github.js';
-
 async function submitPhotos(options) {
-  const { submitPhotos: submit } = await import(OOP_GITHUB);
+  const { submitPhotos: submit } = await import('../vendor/open-object-photos/redact/github.js');
   return submit(options);
 }
 
@@ -72,7 +70,10 @@ export function initPhotoSettings(element, onOpenQueue) {
   element.querySelector('#photo-save-settings').onclick = async () => {
     const repo = repoInput.value.trim();
     const token = tokenInput.value.trim();
-    const [{ parseRepo }, { parseToken }] = await Promise.all([import(OOP_CORE), import(OOP_GITHUB)]);
+    const [{ parseRepo }, { parseToken }] = await Promise.all([
+      import('../vendor/open-object-photos/redact/core.js'),
+      import('../vendor/open-object-photos/redact/github.js')
+    ]);
     const normalizedRepo = parseRepo(repo);
     if (!normalizedRepo || !parseToken(token)) {
       status.textContent = t('photos.tokenInvalid');
@@ -100,7 +101,7 @@ export function initPhotoSettings(element, onOpenQueue) {
   };
   const tokenLink = element.querySelector('#photo-token-link');
   const updateTokenLink = async () => {
-    const { parseRepo } = await import(OOP_CORE);
+    const { parseRepo } = await import('../vendor/open-object-photos/redact/core.js');
     const normalized = parseRepo(repoInput.value.trim());
     const targetName = normalized?.split('/')[0] || '';
     const url = new URL('https://github.com/settings/personal-access-tokens/new');
@@ -233,14 +234,12 @@ export async function openPhotoQueue(element, onBack) {
 
 async function verifyObjectLimits(photos) {
   if (!photos.length || !navigator.onLine) throw new Error(t('photos.limitNeedsNetwork'));
-  const [{ countAtObject, objectLimitMessage }, { PhotoReader }] = await Promise.all([
-    import(OOP_CORE), import('../vendor/open-object-photos/reader/index.js')
-  ]);
+  const { countAtObject, objectLimitMessage } = await import('../vendor/open-object-photos/redact/core.js');
   const reader = new PhotoReader({ registryUrl: 'https://frnkmrz.github.io/open-object-photos/registry/publishers.json' });
   for (const photo of photos) {
     let published;
     try {
-      published = await reader.photosNear({ lat: photo.lat, lon: photo.lon, kind: photo.kind, radiusM: 30, fetchRadiusM: 100 });
+      published = await loadPublishedPhotosNear(reader, photo);
     } catch {
       throw new Error(t('photos.limitNeedsNetwork'));
     }
@@ -257,7 +256,8 @@ async function verifyObjectLimits(photos) {
 export async function editAndQueuePhoto(element, { bitmap, location, kind, isPlaceholder, capturedAt, onBack, onDone }) {
   if (!bitmap || isPlaceholder) throw new Error(t('photos.placeholder'));
   const [{ CHECKLIST_DE, suggestFileName, validateBeforeSave }, { renderCleanJpeg }] = await Promise.all([
-    import(OOP_CORE), import(OOP_BROWSER)
+    import('../vendor/open-object-photos/redact/core.js'),
+    import('../vendor/open-object-photos/redact/browser.js')
   ]);
   if (!location || !Number.isFinite(location.lat) || !Number.isFinite(location.lng) || location.lat === 0 && location.lng === 0) {
     throw new Error(t('photos.locationMissing'));
