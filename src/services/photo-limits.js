@@ -77,3 +77,8 @@ export function selectSubmissionBatch(photos, newAttempt) {
   if (retryPhotos.length) return retryPhotos;
   return photos.filter((photo) => Number.isInteger(photo.closedPrNumber));
 }
+
+export function batchRequestKey(repo, photos) {
+  const items = photos.map((photo) => `${photo.id}:${photo.sha || ''}`).sort().join(',');
+  return `${repo}\n${items}`;
+}

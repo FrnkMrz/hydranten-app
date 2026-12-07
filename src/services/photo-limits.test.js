@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { PhotoReader } from '../vendor/open-object-photos/reader/index.js';
 import { cellsInRadius, cellKey } from '../vendor/open-object-photos/core/geo.js';
 import { CELL_ZOOM, FORMAT } from '../vendor/open-object-photos/core/constants.js';
-import { excludePublishedSubmissionPhotos, loadActiveSubmissionPhotos, loadPublishedPhotosNear, resolveBatchRequestId, selectSubmissionBatch } from './photo-limits.js';
+import { batchRequestKey, excludePublishedSubmissionPhotos, loadActiveSubmissionPhotos, loadPublishedPhotosNear, resolveBatchRequestId, selectSubmissionBatch } from './photo-limits.js';
 
 const photo = { lat: 49.5, lon: 11.3, kind: 'fire_hydrant' };
 const cell = cellKey(cellsInRadius(photo.lat, photo.lon, 100)[0]);
@@ -98,5 +98,11 @@ describe('submission history and retries', () => {
     expect(selectSubmissionBatch([closed, unrelated], true)).toEqual([closed]);
     expect(selectSubmissionBatch([retry, unrelated], true)).toEqual([retry]);
     expect(selectSubmissionBatch([closed, unrelated], false)).toEqual([closed, unrelated]);
+  });
+
+  it('binds retry identity to the exact cleaned photo payload', () => {
+    expect(batchRequestKey('owner/photos', [{ id: 'one', sha: 'redacted-a' }])).not.toBe(
+      batchRequestKey('owner/photos', [{ id: 'one', sha: 'redacted-b' }])
+    );
   });
 });

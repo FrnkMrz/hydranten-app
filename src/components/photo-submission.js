@@ -1,5 +1,5 @@
 import { saveQueuedPhoto, saveQueuedPhotos, listQueuedPhotos, deleteQueuedPhotos, saveSubmission, listSubmissions } from '../services/photo-queue.js';
-import { excludePublishedSubmissionPhotos, loadActiveSubmissionPhotos, loadPublishedPhotosNear, resolveBatchRequestId, selectSubmissionBatch } from '../services/photo-limits.js';
+import { batchRequestKey, excludePublishedSubmissionPhotos, loadActiveSubmissionPhotos, loadPublishedPhotosNear, resolveBatchRequestId, selectSubmissionBatch } from '../services/photo-limits.js';
 import { PhotoReader } from '../vendor/open-object-photos/reader/index.js';
 import { CONSTANTS } from '../constants.js';
 import { lang, t } from '../services/i18n.js';
@@ -18,8 +18,7 @@ async function sha256(bytes) {
 }
 
 async function requestIdFor(repo, photos) {
-  const ids = photos.map((photo) => photo.id).sort().join(',');
-  return (await sha256(new TextEncoder().encode(`${repo}\n${ids}`))).slice(0, 40);
+  return (await sha256(new TextEncoder().encode(batchRequestKey(repo, photos)))).slice(0, 40);
 }
 
 function newRequestId() {
@@ -374,6 +373,7 @@ export async function editAndQueuePhoto(element, { bitmap, location, kind, isPla
         await verifyObjectLimits([photo]);
         const requestId = await requestIdFor(photo.repo, [photo]);
         const result = await submitPhotos({ token: localStorage.getItem(TOKEN_KEY), repo: photo.repo, rightsConfirmed: true, requestId, via: 'die Hydrantenjäger-App', files: [{ kind, name, bytes: cleaned.bytes }], progress: (message) => { status.textContent = message; } });
+        if (!result.added.includes(name)) throw new Error(t('photos.duplicate'));
         await saveSubmission({ repo: photo.repo, number: result.number, url: result.url, count: result.added.length, names: result.added, requestId, shas: [photo.sha], photos: [{ kind, lat: photo.lat, lon: photo.lon, name, sha: photo.sha }] });
         if (result.state === 'closed' && !result.merged) {
           status.textContent = t('photos.previousClosed').replace('{number}', result.number);
