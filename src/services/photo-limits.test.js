@@ -11,8 +11,8 @@ function createReader({ failManifest = false, missingSourceRepo = false, sourceR
   const fetch = vi.fn(async (url) => {
     if (url.endsWith('/publishers.json')) {
       const publishers = [
-        { name: 'Test', url: 'https://photos.example/', sourceRepo: missingSourceRepo ? undefined : sourceRepo },
-        { name: 'Other', url: 'https://other.example/', sourceRepo: 'other/photos' }
+        { name: 'Test', url: 'https://photos.example/', sourceRepo },
+        { name: 'Other', url: 'https://other.example/', sourceRepo: missingSourceRepo ? undefined : 'other/photos' }
       ];
       return { ok: true, json: async () => ({ format: 'open-object-photos-registry/1', publishers }) };
     }
