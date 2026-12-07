@@ -1,5 +1,25 @@
 # Projektnotizen
 
+## Offene Aufgaben
+
+### Objektfotos an die eigene Feuerwehr einreichen (geplant, noch nicht begonnen)
+
+**Stand 07.12.2026:** Planung fertig und mit dem Code abgeglichen, Umsetzung startet demnächst.
+Plan: [planung/hydrantenjaeger-fotos-einreichen.md](planung/hydrantenjaeger-fotos-einreichen.md)
+(Kopie; das Original liegt in OpenFireMap.org unter `planning/`).
+
+Fotos aus der App schwärzen, prüfen und als Pull Request ins Quell-Repo der Wehr einreichen
+(Pilot: `ff-rollhofen/fotos-quelle`), über die Module von `open-object-photos`. Reihenfolge laut Abschnitt 17:
+
+- [ ] 0. open-object-photos: `via`-Option für den PR-Text und Art `water_tank`; danach fotos-quelle und OpenFireMap
+- [ ] 1. Vendor-Ordner + Notschalter `PHOTO_SUBMIT_ENABLED`, `captureLocation`, Blickrichtung vom Kompass, Platzhalter-Flag (noch keine UI)
+- [ ] 2. Einstellungen + Token, CSP, Datenschutz-Entwurf
+- [ ] 3. Schwärzen, Checkliste, Sammlung (IndexedDB), zuerst Nebenweg „Foto für vorhandenes Objekt“
+- [ ] 4. Einreichen (`submitPhotos`), Fehlerfälle, Liste „Eingereicht“, E2E mit Mock (braucht `via` aus Schritt 0)
+- [ ] 5. Hauptweg nach dem OSM-Speichern, Einstellung „Nach dem Bearbeiten“
+- [ ] 6. Hilfe, Bildschirmfotos, Übersetzungen
+- [ ] 7. Echter Test am iPhone gegen `ff-rollhofen/fotos-quelle`
+
 ## Hosting der App: GitHub Pages oder Cloudflare
 
 **Entscheidung (17.10.2026):** Die produktive App bleibt vorerst auf GitHub Pages. Einen Cloudflare-Proxy vor GitHub Pages schalten wir zunächst nicht vor.
