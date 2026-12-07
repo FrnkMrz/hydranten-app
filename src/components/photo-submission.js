@@ -370,10 +370,15 @@ export async function editAndQueuePhoto(element, { bitmap, location, kind, isPla
       await saveQueuedPhoto(photo);
       if (direct && navigator.onLine) {
         const requestId = await requestIdFor(photo.repo, [photo]);
+        photo.retryRequestId = requestId;
+        await saveQueuedPhoto(photo);
         const result = await submitPhotos({ token: localStorage.getItem(TOKEN_KEY), repo: photo.repo, rightsConfirmed: true, requestId, beforeUpload: () => verifyObjectLimits([photo]), via: 'die Hydrantenjäger-App', files: [{ kind, name, bytes: cleaned.bytes }], progress: (message) => { status.textContent = message; } });
         if (!result.added.includes(name)) throw new Error(t('photos.duplicate'));
         await saveSubmission({ repo: photo.repo, number: result.number, url: result.url, count: result.added.length, names: result.added, requestId, shas: [photo.sha], photos: [{ kind, lat: photo.lat, lon: photo.lon, name, sha: photo.sha }] });
         if (result.state === 'closed' && !result.merged) {
+          delete photo.retryRequestId;
+          photo.closedPrNumber = result.number;
+          await saveQueuedPhoto(photo);
           status.textContent = t('photos.previousClosed').replace('{number}', result.number);
         } else {
           await deleteQueuedPhotos([photo.id]);
