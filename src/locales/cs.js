@@ -351,6 +351,8 @@ export default {
       "statusOpen": "In review",
       "statusUnavailable": "Status is not available right now",
       "batchSent": "Submitted as pull request #{number}.",
+      "move": "Přesunout fotografii",
+      "zoomToggle": "Přepnout přiblížení",
       "canvasAlt": "Photo. Draw rectangles over private information with your finger.",
       "zoom": "Zoom in on photo",
       "error": "The photo could not be saved.",

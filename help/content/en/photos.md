@@ -26,7 +26,7 @@ Use one source repository per device. If you change repositories, queued photos 
 
 ## Prepare a photo {#schwaerzen}
 
-Draw solid black rectangles over faces, people, readable number plates, house numbers, names and addresses. You see a preview while dragging. Use **2×** to zoom in and **Whole photo** to fit the entire image in the view. Choose **Move photo** to pan a zoomed image with your finger; choose **Redact** to draw rectangles again. **Undo** removes the last rectangle. **Clear all** resets redaction.
+Draw solid black rectangles over faces, people, readable number plates, house numbers, names and addresses. You see a preview while dragging. The magnifier button toggles between **2×** and **Whole photo**. Use the hand button to pan a zoomed image; tap it again to redact. A check mark shows when zoom or pan is active. **Undo** removes the last rectangle. **Clear all** resets redaction. Each icon button also has a tooltip with its accessible name.
 
 Complete every checklist item. Take photos from public paths and do not photograph into windows, carports or gardens. You must confirm the rights before saving or submitting a photo.
 

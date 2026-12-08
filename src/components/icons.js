@@ -20,6 +20,7 @@ const LEAF_FILL = 'class="hj-icon-leaf hj-icon-tint"';
 const UI_ICONS = {
     arrowLeft: '<path d="M19 12H5"/><path d="m11 6-6 6 6 6"/>',
     arrowRight: '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
+    undo: '<path d="M9 14 4 9l5-5"/><path d="M4.500 9H14a6 6 0 0 1 0 12h-2"/>',
     chevronLeft: '<path d="m14.500 6-6 6 6 6"/>',
     chevronDown: '<path d="m6 9.500 6 6 6-6"/>',
     close: '<path d="m6 6 12 12M18 6 6 18"/>',
@@ -31,6 +32,9 @@ const UI_ICONS = {
     pencil: `<path d="M4 20l1-4.500L16.200 4.300a1.500 1.500 0 0 1 2.100 0l1.400 1.400a1.500 1.500 0 0 1 0 2.100L8.500 19z"/><path d="m14.500 6 3.500 3.500" ${ACCENT}/><path d="M4 20l1-4.500 3.500 3.500z" ${ACCENT_FILL}/>`,
     cloudUp: `<path d="M7 18.500a4.500 4.500 0 0 1-.6-8.960 5.500 5.500 0 0 1 10.700-1.040 5 5 0 0 1 .4 10"/><path d="M12 20v-7.500" ${ACCENT}/><path d="m9 15 3-3 3 3" ${ACCENT}/>`,
     locate: '<circle cx="12" cy="12" r="6.500"/><circle cx="12" cy="12" r="2" class="hj-icon-dot" stroke="none"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3"/>',
+    zoomIn: '<circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5M10.500 7.500v6M7.500 10.500h6"/>',
+    zoomOut: '<circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5M7.500 10.500h6"/>',
+    move: '<path d="M8 13V5.500a1.500 1.500 0 0 1 3 0V12"/><path d="M11 11V3.500a1.500 1.500 0 0 1 3 0V12"/><path d="M14 11V5.500a1.500 1.500 0 0 1 3 0V13"/><path d="M17 12v-1a1.500 1.500 0 0 1 3 0v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-3-1.400l-4-4.400a1.800 1.800 0 0 1 2.600-2.500L10 15"/>',
     expand: '<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>',
     collapse: '<path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/>',
     compass: '<circle cx="12" cy="12" r="9"/><path d="m15.500 8.500-2 5-5 2 2-5z"/>',

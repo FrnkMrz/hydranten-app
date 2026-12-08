@@ -350,6 +350,8 @@ export default {
       "statusOpen": "In review",
       "statusUnavailable": "Status is not available right now",
       "batchSent": "Submitted as pull request #{number}.",
+      "move": "写真を移動",
+      "zoomToggle": "拡大率を切り替え",
       "canvasAlt": "Photo. Draw rectangles over private information with your finger.",
       "zoom": "Zoom in on photo",
       "error": "The photo could not be saved.",
