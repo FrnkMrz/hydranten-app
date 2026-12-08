@@ -279,6 +279,8 @@ export default {
         age: "This photo has been in the collection for more than 30 days.",
         duplicate: "This photo is already in your collection or has already been submitted.", submissionRow: "Pull request #{number} · {count} photos · {date}",
         statusMerged: "Approved", statusClosed: "Closed", statusOpen: "In review", statusUnavailable: "Status is not available right now", batchSent: "Submitted as pull request #{number}.",
+        move: "Move photo", redactMode: "Redact", progress: { connecting: "Connecting to GitHub …", resuming: "Found submission #{number} …", uploading: "Uploading photos: {done} of {total} …", creatingBranch: "Creating branch …", resumingBranch: "Resuming submission …", creatingRequest: "Creating pull request …", working: "Processing submission …" },
+        rateLimited: "GitHub received too many requests. Wait a few minutes, then try again.", submitNetworkError: "The connection to GitHub failed. Photos remain in your collection; check your connection and try again.", submitTokenExpired: "The GitHub token is invalid or expired. Open Settings → Photos for my brigade, replace the token and try again. The photo remains in your collection.", submitFailed: "The photos could not be submitted. They remain in your collection; check GitHub settings and try again.",
         canvasAlt: "Photo. Draw rectangles over private information with your finger.", zoom: "Zoom in on photo",
         error: "The photo could not be saved.",
         placeholder: "The placeholder image cannot be submitted.", locationMissing: "A valid GPS position is not available for this photo.",

@@ -7,9 +7,54 @@ import { lang, t } from '../services/i18n.js';
 const REPO_KEY = 'ofm-photos-repo';
 const TOKEN_KEY = 'ofm-photos-token';
 const MODE_KEY = 'ofm-photos-mode';
+
+export function calculatePhotoFitScale(imageWidth, imageHeight, viewportWidth, viewportHeight, padding = 16) {
+  if (![imageWidth, imageHeight, viewportWidth, viewportHeight].every(Number.isFinite) || imageWidth <= 0 || imageHeight <= 0) return 0;
+  const width = Math.max(0, viewportWidth - padding);
+  const height = Math.max(0, viewportHeight - padding);
+  if (!width || !height) return 0;
+  return Math.min(width / imageWidth, height / imageHeight, 1);
+}
+
+export function localizeSubmissionProgress(message) {
+  if (message.startsWith('Verbinde mit GitHub')) return t('photos.progress.connecting');
+  const resumed = message.match(/^Einreichung #([0-9]+) wiedergefunden/);
+  if (resumed) return t('photos.progress.resuming').replace('{number}', resumed[1]);
+  const upload = message.match(/^Lade Fotos hoch: ([0-9]+) von ([0-9]+)/);
+  if (upload) return t('photos.progress.uploading').replace('{done}', upload[1]).replace('{total}', upload[2]);
+  if (message.startsWith('Lege Zweig an')) return t('photos.progress.creatingBranch');
+  if (message.startsWith('Setze vorhandenen Einreichungszweig fort')) return t('photos.progress.resumingBranch');
+  if (message.startsWith('Lege Pull Request an')) return t('photos.progress.creatingRequest');
+  return t('photos.progress.working');
+}
+
+export function localizeSubmissionError(error) {
+  if (error?.appLocalized) return error;
+  if (error?.tokenInvalid || error?.status === 401) return new Error(t('photos.submitTokenExpired'));
+  const message = String(error?.message || '').toLowerCase();
+  if (/403|404|kein zugriff|keine rechte/.test(message)) return new Error(t('photos.noAccess'));
+  if (/rate limit|zu viele anfragen|bremst gerade/.test(message)) return new Error(t('photos.rateLimited'));
+  if (/keine verbindung|netz prüfen|network/.test(message)) return new Error(t('photos.submitNetworkError'));
+  return new Error(t('photos.submitFailed'));
+}
+
 async function submitPhotos(options) {
   const { submitPhotos: submit } = await import('../vendor/open-object-photos/redact/github.js');
-  return submit(options);
+  try {
+    return await submit({
+      ...options,
+      progress: (message) => options.progress?.(localizeSubmissionProgress(message)),
+      beforeUpload: async () => {
+        try {
+          return await options.beforeUpload?.();
+        } catch (error) {
+          throw Object.assign(new Error(error?.message || String(error)), { appLocalized: true });
+        }
+      }
+    });
+  } catch (error) {
+    throw localizeSubmissionError(error);
+  }
 }
 
 async function sha256(bytes) {
@@ -308,8 +353,8 @@ export async function editAndQueuePhoto(element, { bitmap, location, kind, isPla
   element.innerHTML = `<section class="hj-screen h-full flex flex-col p-4" aria-labelledby="photo-edit-title">
     <header class="flex items-center gap-3 mb-3"><button id="photo-edit-back" class="hj-btn hj-btn-ghost" type="button">${t('photos.back')}</button><h1 id="photo-edit-title" class="hj-wordmark text-2xl">${t('photos.inspect')}</h1></header>
     <p class="text-sm text-ivory/65 mb-3">${t('photos.redact')}</p>
-    <div id="photo-canvas-viewport" class="flex-1 min-h-0 overflow-auto flex items-center justify-center"><canvas id="photo-redact-canvas" class="touch-none" aria-label="${t('photos.canvasAlt')}"></canvas></div>
-    <div class="flex gap-2 my-3"><button id="photo-zoom-in" class="hj-btn hj-btn-ghost" aria-label="${t('photos.zoom')}">2×</button><button id="photo-zoom-fit" class="hj-btn hj-btn-ghost">${t('photos.fit')}</button><button id="photo-undo" class="hj-btn hj-btn-ghost">${t('photos.undo')}</button><button id="photo-clear" class="hj-btn hj-btn-ghost">${t('photos.clear')}</button></div>
+    <div id="photo-canvas-viewport" class="flex-1 min-h-0 overflow-auto p-2"><div id="photo-canvas-stage" class="grid w-max min-w-full min-h-full place-items-center"><canvas id="photo-redact-canvas" class="block max-w-none" aria-label="${t('photos.canvasAlt')}"></canvas></div></div>
+    <div class="flex flex-wrap gap-2 my-3"><button id="photo-zoom-in" class="hj-btn hj-btn-ghost" aria-label="${t('photos.zoom')}">2×</button><button id="photo-zoom-fit" class="hj-btn hj-btn-ghost">${t('photos.fit')}</button><button id="photo-pan-toggle" class="hj-btn hj-btn-ghost" type="button" aria-pressed="false">${t('photos.move')}</button><button id="photo-undo" class="hj-btn hj-btn-ghost">${t('photos.undo')}</button><button id="photo-clear" class="hj-btn hj-btn-ghost">${t('photos.clear')}</button></div>
     <fieldset class="space-y-2 max-h-36 overflow-y-auto"><legend class="font-semibold mb-2">${t('photos.checklist')}</legend>${CHECKLIST_DE.slice(0, 4).map((item) => {
       const text = kind === 'water_tank' && item.id === 'object' ? t('photos.checkTank') : t(`photos.check.${item.id}`);
       return `<label class="flex gap-3 items-start text-sm"><input class="photo-check mt-1" type="checkbox" data-key="${item.id}"><span>${text}</span></label>`;
@@ -318,31 +363,91 @@ export async function editAndQueuePhoto(element, { bitmap, location, kind, isPla
     <button id="photo-direct-save" class="hj-btn w-full mt-2">${t('photos.submit')}</button>
     <p id="photo-edit-status" class="mt-2 text-sm" role="status" aria-live="polite"></p>
   </section>`;
+  const viewport = element.querySelector('#photo-canvas-viewport');
   const canvas = element.querySelector('#photo-redact-canvas');
-  const scale = Math.max(0.01, Math.min((element.clientWidth - 32) / bitmap.width, (element.clientHeight * 0.48) / bitmap.height, 1));
   canvas.width = bitmap.width; canvas.height = bitmap.height;
-  canvas.style.width = `${Math.round(bitmap.width * scale)}px`; canvas.style.height = `${Math.round(bitmap.height * scale)}px`;
+  canvas.style.touchAction = 'none';
   const context = canvas.getContext('2d');
   let start = null;
+  let previewRect = null;
   let zoomed = false;
-  const fitScale = scale;
+  let panMode = false;
+  const viewportSize = () => viewport.getBoundingClientRect();
+  let bounds = viewportSize();
+  let fitScale = calculatePhotoFitScale(bitmap.width, bitmap.height, bounds.width, bounds.height) || 0.01;
   const applyScale = () => {
     const nextScale = fitScale * (zoomed ? 2 : 1);
     canvas.style.width = `${Math.round(bitmap.width * nextScale)}px`;
     canvas.style.height = `${Math.round(bitmap.height * nextScale)}px`;
   };
+  const updateFitScale = () => {
+    bounds = viewportSize();
+    const nextFitScale = calculatePhotoFitScale(bitmap.width, bitmap.height, bounds.width, bounds.height);
+    if (nextFitScale > 0) {
+      fitScale = nextFitScale;
+      applyScale();
+    }
+  };
+  const resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(updateFitScale) : null;
+  resizeObserver?.observe(viewport);
+  window.addEventListener('resize', updateFitScale);
+  const cleanupLayout = () => {
+    resizeObserver?.disconnect();
+    window.removeEventListener('resize', updateFitScale);
+  };
   applyScale();
   const preferred = localStorage.getItem(MODE_KEY) || 'queue';
   element.querySelector('#photo-queue-save').classList.add(preferred === 'queue' ? 'hj-btn-light' : 'hj-btn-ghost');
   element.querySelector('#photo-direct-save').classList.add(preferred === 'direct' ? 'hj-btn-light' : 'hj-btn-ghost');
-  const paint = () => { context.drawImage(bitmap, 0, 0); context.fillStyle = '#000'; rects.forEach((rect) => context.fillRect(rect.x, rect.y, rect.w, rect.h)); };
-  element.querySelector('#photo-edit-back').onclick = () => onBack?.();
+  const paint = () => {
+    context.drawImage(bitmap, 0, 0);
+    context.fillStyle = '#000';
+    rects.forEach((rect) => context.fillRect(rect.x, rect.y, rect.w, rect.h));
+    if (previewRect) {
+      context.fillStyle = 'rgba(0, 0, 0, 0.55)';
+      context.fillRect(previewRect.x, previewRect.y, previewRect.w, previewRect.h);
+    }
+  };
+  element.querySelector('#photo-edit-back').onclick = () => { cleanupLayout(); onBack?.(); };
   paint();
+  updateFitScale();
   element.querySelector('#photo-zoom-in').onclick = () => { zoomed = true; applyScale(); };
   element.querySelector('#photo-zoom-fit').onclick = () => { zoomed = false; applyScale(); };
-  canvas.onpointerdown = (event) => { const bounds = canvas.getBoundingClientRect(); start = { x: (event.clientX - bounds.left) * bitmap.width / bounds.width, y: (event.clientY - bounds.top) * bitmap.height / bounds.height }; canvas.setPointerCapture(event.pointerId); };
-  canvas.onpointerup = (event) => { if (!start) return; const bounds = canvas.getBoundingClientRect(); const end = { x: (event.clientX - bounds.left) * bitmap.width / bounds.width, y: (event.clientY - bounds.top) * bitmap.height / bounds.height }; const rect = { x: Math.min(start.x, end.x), y: Math.min(start.y, end.y), w: Math.abs(end.x - start.x), h: Math.abs(end.y - start.y) }; if (rect.w >= 4 && rect.h >= 4) rects.push(rect); start = null; paint(); };
-  canvas.onpointercancel = () => { start = null; };
+  element.querySelector('#photo-pan-toggle').onclick = (event) => {
+    panMode = !panMode;
+    event.currentTarget.setAttribute('aria-pressed', String(panMode));
+    event.currentTarget.textContent = t(panMode ? 'photos.redactMode' : 'photos.move');
+    canvas.style.touchAction = panMode ? 'auto' : 'none';
+    start = null;
+    previewRect = null;
+    paint();
+  };
+  const pointOnImage = (event) => {
+    const bounds = canvas.getBoundingClientRect();
+    return { x: (event.clientX - bounds.left) * bitmap.width / bounds.width, y: (event.clientY - bounds.top) * bitmap.height / bounds.height };
+  };
+  canvas.onpointerdown = (event) => {
+    if (panMode) return;
+    start = pointOnImage(event);
+    previewRect = { x: start.x, y: start.y, w: 0, h: 0 };
+    canvas.setPointerCapture?.(event.pointerId);
+  };
+  canvas.onpointermove = (event) => {
+    if (!start || panMode) return;
+    const end = pointOnImage(event);
+    previewRect = { x: Math.min(start.x, end.x), y: Math.min(start.y, end.y), w: Math.abs(end.x - start.x), h: Math.abs(end.y - start.y) };
+    paint();
+  };
+  canvas.onpointerup = (event) => {
+    if (!start || panMode) return;
+    const end = pointOnImage(event);
+    const rect = { x: Math.min(start.x, end.x), y: Math.min(start.y, end.y), w: Math.abs(end.x - start.x), h: Math.abs(end.y - start.y) };
+    if (rect.w >= 4 && rect.h >= 4) rects.push(rect);
+    start = null;
+    previewRect = null;
+    paint();
+  };
+  canvas.onpointercancel = () => { start = null; previewRect = null; paint(); };
   element.querySelector('#photo-undo').onclick = () => { rects.pop(); paint(); };
   element.querySelector('#photo-clear').onclick = () => { rects.length = 0; paint(); };
   let saving = false;
@@ -393,7 +498,7 @@ export async function editAndQueuePhoto(element, { bitmap, location, kind, isPla
       } else if (direct) status.textContent = t('photos.offline');
       else status.textContent = t('photos.saved');
       bitmap.close?.();
-      setTimeout(() => onDone?.(), 900);
+      setTimeout(() => { cleanupLayout(); onDone?.(); }, 900);
     } catch (error) { status.textContent = error.message || t('photos.error'); saving = false; buttons.forEach((button) => { button.disabled = false; }); }
   };
   element.querySelector('#photo-queue-save').onclick = () => save(false);

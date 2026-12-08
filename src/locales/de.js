@@ -281,6 +281,8 @@ export default {
         age: "Dieses Foto liegt seit mehr als 30 Tagen in der Sammlung.",
         duplicate: "Dieses Foto liegt bereits in der Sammlung oder wurde schon eingereicht.", submissionRow: "Pull Request #{number} · {count} Fotos · {date}",
         statusMerged: "Freigegeben", statusClosed: "Geschlossen", statusOpen: "In Prüfung", statusUnavailable: "Status derzeit nicht abrufbar", batchSent: "Eingereicht als Pull Request #{number}.",
+        move: "Foto verschieben", redactMode: "Schwärzen", progress: { connecting: "Verbinde mit GitHub …", resuming: "Einreichung #{number} wiedergefunden …", uploading: "Lade Fotos hoch: {done} von {total} …", creatingBranch: "Lege Zweig an …", resumingBranch: "Setze Einreichung fort …", creatingRequest: "Lege Pull Request an …", working: "Einreichung wird verarbeitet …" },
+        rateLimited: "GitHub hat zu viele Anfragen erhalten. Warte einige Minuten und versuche es erneut.", submitNetworkError: "Die Verbindung zu GitHub ist fehlgeschlagen. Die Fotos bleiben in der Sammlung; prüfe deine Verbindung und versuche es erneut.", submitTokenExpired: "Der GitHub-Token ist ungültig oder abgelaufen. Öffne Einstellungen → Fotos für meine Feuerwehr, ersetze den Token und versuche es erneut. Das Foto bleibt in der Sammlung.", submitFailed: "Die Fotos konnten nicht eingereicht werden. Sie bleiben in der Sammlung; prüfe die GitHub-Einstellungen und versuche es erneut.",
         canvasAlt: "Foto. Mit dem Finger Rechtecke über private Informationen ziehen.", zoom: "Foto vergrößern",
         error: "Foto konnte nicht gespeichert werden.",
         placeholder: "Das Platzhalterbild kann nicht eingereicht werden.", locationMissing: "Für das Foto ist keine gültige GPS-Position verfügbar.",
