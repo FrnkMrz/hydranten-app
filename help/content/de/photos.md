@@ -26,7 +26,7 @@ Verwende nur ein Quell-Repo pro Gerät. Wenn du das Repo änderst, werden warten
 
 ## Foto vorbereiten {#schwaerzen}
 
-Ziehe schwarze Flächen über Gesichter, Personen, lesbare Kennzeichen, Hausnummern, Namen und Adressen. Während des Ziehens siehst du eine Vorschau. **2×** vergrößert das Bild, **Ganzes Foto** passt es vollständig in die Ansicht ein. Mit **Foto verschieben** kannst du ein vergrößertes Bild mit dem Finger verschieben; tippe danach auf **Schwärzen**, um wieder Flächen zu ziehen. **Rückgängig** entfernt die letzte Fläche; **Alles entfernen** setzt die Schwärzung zurück.
+Ziehe schwarze Flächen über Gesichter, Personen, lesbare Kennzeichen, Hausnummern, Namen und Adressen. Während des Ziehens siehst du eine Vorschau. Die Lupentaste schaltet zwischen **2×** und **Ganzes Foto** um. Mit der Handtaste kannst du ein vergrößertes Bild verschieben; tippe erneut darauf, um wieder zu schwärzen. Der Haken zeigt aktive Lupen- und Verschiebe-Modi an. **Rückgängig** entfernt die letzte Fläche; **Alles entfernen** setzt die Schwärzung zurück. Die Namen der Symboltasten stehen auch als Kurzinfo beim Darüberfahren bereit.
 
 Prüfe anschließend alle Punkte der Liste. Fotografiere nur von öffentlichen Wegen aus und nicht in Fenster, Carports oder Gärten hinein. Die Rechtebestätigung ist erforderlich, bevor ein Foto gespeichert oder eingereicht wird.
 

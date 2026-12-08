@@ -164,6 +164,23 @@ describe('photo submission UI', () => {
     expect(panToggle.getAttribute('aria-pressed')).toBe('true');
     expect(canvas.style.touchAction).toBe('auto');
     expect(setPointerCapture).toHaveBeenCalledOnce();
+    expect(panToggle.querySelector('.photo-tool-active-indicator')).not.toBeNull();
+  });
+
+  it('uses a single accessible toggle for zoom and fit', async () => {
+    const element = prepareEditor();
+    await openEditor(element);
+    const zoomToggle = element.querySelector('#photo-zoom-toggle');
+    expect(zoomToggle.getAttribute('aria-label')).toBe('Toggle zoom');
+    expect(zoomToggle.getAttribute('aria-pressed')).toBe('false');
+
+    zoomToggle.click();
+    expect(zoomToggle.getAttribute('aria-pressed')).toBe('true');
+    expect(zoomToggle.querySelector('.photo-tool-active-indicator')).not.toBeNull();
+    expect(zoomToggle.querySelector('.hj-icon')).not.toBeNull();
+
+    zoomToggle.click();
+    expect(zoomToggle.getAttribute('aria-pressed')).toBe('false');
   });
 
   it('saves a cleaned photo to the collection', async () => {

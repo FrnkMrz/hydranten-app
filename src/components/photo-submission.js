@@ -3,6 +3,7 @@ import { batchRequestKey, excludePublishedSubmissionPhotos, loadActiveSubmission
 import { PhotoReader } from '../vendor/open-object-photos/reader/index.js';
 import { CONSTANTS } from '../constants.js';
 import { lang, t } from '../services/i18n.js';
+import { icon } from './icons.js';
 
 const REPO_KEY = 'ofm-photos-repo';
 const TOKEN_KEY = 'ofm-photos-token';
@@ -354,7 +355,12 @@ export async function editAndQueuePhoto(element, { bitmap, location, kind, isPla
     <header class="flex items-center gap-3 mb-3"><button id="photo-edit-back" class="hj-btn hj-btn-ghost" type="button">${t('photos.back')}</button><h1 id="photo-edit-title" class="hj-wordmark text-2xl">${t('photos.inspect')}</h1></header>
     <p class="text-sm text-ivory/65 mb-3">${t('photos.redact')}</p>
     <div id="photo-canvas-viewport" class="flex-1 min-h-0 overflow-auto p-2"><div id="photo-canvas-stage" class="grid w-max min-w-full min-h-full place-items-center"><canvas id="photo-redact-canvas" class="block max-w-none" aria-label="${t('photos.canvasAlt')}"></canvas></div></div>
-    <div class="flex flex-wrap gap-2 my-3"><button id="photo-zoom-in" class="hj-btn hj-btn-ghost" aria-label="${t('photos.zoom')}">2×</button><button id="photo-zoom-fit" class="hj-btn hj-btn-ghost">${t('photos.fit')}</button><button id="photo-pan-toggle" class="hj-btn hj-btn-ghost" type="button" aria-pressed="false">${t('photos.move')}</button><button id="photo-undo" class="hj-btn hj-btn-ghost">${t('photos.undo')}</button><button id="photo-clear" class="hj-btn hj-btn-ghost">${t('photos.clear')}</button></div>
+    <div id="photo-edit-tools" class="grid grid-cols-4 gap-2 my-3">
+      <button id="photo-zoom-toggle" class="hj-btn hj-btn-ghost photo-tool-button" type="button" aria-label="${t('photos.zoomToggle')}" title="${t('photos.zoomToggle')}" aria-pressed="false">${icon('zoomIn')}<span class="photo-tool-active-indicator" aria-hidden="true">${icon('check', 'w-3 h-3')}</span></button>
+      <button id="photo-pan-toggle" class="hj-btn hj-btn-ghost photo-tool-button" type="button" aria-label="${t('photos.move')}" title="${t('photos.move')}" aria-pressed="false">${icon('move')}<span class="photo-tool-active-indicator" aria-hidden="true">${icon('check', 'w-3 h-3')}</span></button>
+      <button id="photo-undo" class="hj-btn hj-btn-ghost photo-tool-button" type="button" aria-label="${t('photos.undo')}" title="${t('photos.undo')}">${icon('undo')}</button>
+      <button id="photo-clear" class="hj-btn hj-btn-ghost photo-tool-button" type="button" aria-label="${t('photos.clear')}" title="${t('photos.clear')}">${icon('trash')}</button>
+    </div>
     <fieldset class="space-y-2 max-h-36 overflow-y-auto"><legend class="font-semibold mb-2">${t('photos.checklist')}</legend>${CHECKLIST_DE.slice(0, 4).map((item) => {
       const text = kind === 'water_tank' && item.id === 'object' ? t('photos.checkTank') : t(`photos.check.${item.id}`);
       return `<label class="flex gap-3 items-start text-sm"><input class="photo-check mt-1" type="checkbox" data-key="${item.id}"><span>${text}</span></label>`;
@@ -411,12 +417,16 @@ export async function editAndQueuePhoto(element, { bitmap, location, kind, isPla
   element.querySelector('#photo-edit-back').onclick = () => { cleanupLayout(); onBack?.(); };
   paint();
   updateFitScale();
-  element.querySelector('#photo-zoom-in').onclick = () => { zoomed = true; applyScale(); };
-  element.querySelector('#photo-zoom-fit').onclick = () => { zoomed = false; applyScale(); };
+  const zoomToggle = element.querySelector('#photo-zoom-toggle');
+  zoomToggle.onclick = () => {
+    zoomed = !zoomed;
+    zoomToggle.setAttribute('aria-pressed', String(zoomed));
+    zoomToggle.innerHTML = `${icon(zoomed ? 'zoomOut' : 'zoomIn')}<span class="photo-tool-active-indicator" aria-hidden="true">${icon('check', 'w-3 h-3')}</span>`;
+    applyScale();
+  };
   element.querySelector('#photo-pan-toggle').onclick = (event) => {
     panMode = !panMode;
     event.currentTarget.setAttribute('aria-pressed', String(panMode));
-    event.currentTarget.textContent = t(panMode ? 'photos.redactMode' : 'photos.move');
     canvas.style.touchAction = panMode ? 'auto' : 'none';
     start = null;
     previewRect = null;

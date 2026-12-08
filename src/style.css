@@ -280,6 +280,41 @@ textarea {
     transition: transform 0.2s var(--hj-ease), background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
   }
 
+  .photo-tool-button {
+    justify-self: center;
+    width: 48px;
+    height: 48px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+
+  .photo-tool-button[aria-pressed="true"] {
+    border-color: var(--color-ember-300);
+    background: rgba(232, 71, 43, 0.16);
+    outline: 2px solid var(--color-ember-300);
+    outline-offset: 1px;
+  }
+
+  .photo-tool-active-indicator {
+    position: absolute;
+    top: -0.3rem;
+    right: -0.3rem;
+    display: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--color-ink-900);
+    border-radius: 999px;
+    color: var(--color-ink-900);
+    background: var(--color-ember-300);
+  }
+
+  .photo-tool-button[aria-pressed="true"] .photo-tool-active-indicator {
+    display: inline-flex;
+  }
+
   .hj-btn:active {
     transform: scale(0.975);
   }

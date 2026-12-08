@@ -32,8 +32,34 @@ test('opens the photo editor from the main photo-object flow with the full image
   await page.locator('#capture-btn').click();
 
   const canvas = page.locator('#photo-redact-canvas');
-  const viewport = page.locator('#photo-canvas-viewport');
   await expect(canvas).toBeVisible({ timeout: 20000 });
+  const toolButtons = page.locator('#photo-edit-tools button');
+  await expect(toolButtons).toHaveCount(4);
+  await expect(page.getByRole('button', { name: 'Toggle zoom' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Move photo' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Clear all' })).toBeVisible();
+
+  for (const viewportSize of [{ width: 360, height: 740 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(viewportSize);
+    const toolLayout = await toolButtons.evaluateAll((buttons) => buttons.map((button) => {
+      const rect = button.getBoundingClientRect();
+      return { top: button.offsetTop, width: rect.width, height: rect.height };
+    }));
+    expect(new Set(toolLayout.map(({ top }) => top)).size).toBe(1);
+    expect(toolLayout.every(({ width, height }) => width >= 44 && height >= 44)).toBe(true);
+    const fittedPhoto = await canvas.evaluate((element) => element.getBoundingClientRect().height);
+    expect(fittedPhoto).toBeGreaterThan(150);
+  }
+
+  await page.getByRole('button', { name: 'Toggle zoom' }).click();
+  await expect(page.getByRole('button', { name: 'Toggle zoom' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#photo-zoom-toggle .photo-tool-active-indicator')).toBeVisible();
+  await page.getByRole('button', { name: 'Move photo' }).click();
+  await expect(page.getByRole('button', { name: 'Move photo' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#photo-pan-toggle .photo-tool-active-indicator')).toBeVisible();
+  await page.getByRole('button', { name: 'Toggle zoom' }).click();
+  await expect(page.getByRole('button', { name: 'Toggle zoom' })).toHaveAttribute('aria-pressed', 'false');
   const bounds = await page.evaluate(() => {
     const canvasRect = document.querySelector('#photo-redact-canvas').getBoundingClientRect();
     const viewportRect = document.querySelector('#photo-canvas-viewport').getBoundingClientRect();
@@ -43,7 +69,5 @@ test('opens the photo editor from the main photo-object flow with the full image
   expect(bounds.bottom).toBeLessThanOrEqual(bounds.viewportBottom);
   expect(bounds.left).toBeGreaterThanOrEqual(bounds.viewportLeft);
   expect(bounds.right).toBeLessThanOrEqual(bounds.viewportRight);
-  await expect(page.getByRole('button', { name: 'Move photo' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Review and redact photo' })).toBeVisible();
-  await viewport.evaluate((element) => { element.scrollTop = 0; element.scrollLeft = 0; });
 });
