@@ -9,20 +9,30 @@ order: 9
 languages: de, en
 ---
 
-## Quick guide {#ablauf}
+## Set up at home {#einrichten}
 
-Open an existing map object and choose **Photo for the brigade**. You can also use the photo action after an OSM upload succeeds. Take the photo, redact people, number plates and addresses, then complete the checklist. Save the cleaned photo to your collection or submit it directly as a pull request.
+You need internet access and a GitHub account with write access to your brigade’s registered source repository. You can set this up without signing in to OpenStreetMap or taking a photo.
 
-The brigade reviews the pull request. The photo appears in its directory and in OpenFireMap only after approval and publication. Mapping a hydrant in OpenStreetMap and submitting a photo are separate steps.
+1. Open [Hydranten Jäger](https://hydrantenjaeger.de/) on your phone. If you normally use the home screen app, open it there.
+2. Tap **OSM Login** or your **username** at the bottom to open Settings.
+3. Under **Photos for my brigade**, enable **Send photos to my brigade**.
+4. Enter your **Brigade source repository** as `owner/repo`. Rollhofen uses `ff-rollhofen/fotos-quelle`.
+5. Tap **Create a GitHub token** and sign in to GitHub if prompted.
+6. Check **Resource owner** (for Rollhofen, **ff-rollhofen**). Under **Repository access**, choose **Only select repositories** and select just your brigade’s repository. Give **Contents** and **Pull requests** **Read and write** access.
+7. Tap **Generate token**, copy the token, return to **Paste token** in the app and tap **Save photo settings**. Keep the token secret. It stays in this browser profile.
 
-## Set up once {#einrichten}
+**Access configured for** followed by your repository means the app could reach it. The first submission will test write access. If the owner or repository is missing, check your account and ask your brigade about access or token approval. [GitHub token guide](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)
 
-1. Open **Settings** and enable **Photos for my brigade**.
-2. Enter the source repository as `owner/repo`.
-3. Create a GitHub fine-grained token. Select only the source repository and grant **Contents** and **Pull requests** **Read and write** access. An organization may need to approve the token.
-4. Paste the token into the app and save the settings. It stays in this browser profile and is never placed in a link.
+Choose **Submit now** under **Preferred action** to highlight that button. You still confirm each submission. Open **Collection and submissions** to check the target. **You can stop here without uploading a photo.**
 
-Use one source repository per device. If you change repositories, queued photos stay attached to their original repository.
+## First photo in the field {#ablauf}
+
+1. Tap an existing hydrant on the map and choose **Photo for the brigade**. Allow camera and location access and take the photo.
+2. Redact sensitive details, complete the checklist and confirm your photo rights.
+3. Tap **Submit now**. If offline, submit the saved photo later from your collection.
+4. Open **Collection and submissions** to find the pull request number. This is the submission your brigade reviews.
+
+For a new hydrant, choose **Photo for the brigade** after a successful OSM upload to reuse the photo you took. The photo appears in the directory and OpenFireMap after approval and publication.
 
 ## Prepare a photo {#schwaerzen}
 
