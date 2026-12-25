@@ -42,7 +42,7 @@ test('decodes the generated PNG locally and supports cancellation', async ({ pag
 test('rejects unknown destinations and extra link parameters', async ({ page }) => {
   for (const id of ['other/photos', repo + '&token=fake']) {
     await page.goto('/#setup=' + id);
-    await expect(page.getByRole('dialog')).toContainText('Kein gültiger');
+    await expect(page.getByRole('dialog')).toContainText(id === 'other/photos' ? 'nicht eindeutig registriert' : 'Kein gültiger');
     await expect(page.locator('#setup-confirm')).toBeHidden();
     await page.locator('#setup-cancel').click();
   }
@@ -78,4 +78,34 @@ test('only keeps the existing token for the same target', async ({ page }) => {
     await expect(page.locator('#setup-dialog')).not.toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem('ofm-photos-token'))).toBe(previous === repo ? 'previous' : null);
   }
+});
+
+test('both pickers read the Rollhofen QR when bitmap decoding fails', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#intro-settings-btn').click();
+  await page.evaluate(() => {
+    window.createImageBitmap = async () => { throw new Error('Unsupported file'); };
+    window.BarcodeDetector = undefined;
+  });
+  for (const id of ['setup-camera', 'setup-file']) {
+    await page.locator('#' + id).setInputFiles('tests/e2e/fixtures/rollhofen.png');
+    await expect(page.locator('#setup-message')).toContainText(repo);
+    await page.locator('#setup-cancel').click();
+  }
+});
+
+test('unreadable image and missing QR have separate errors before registry lookup', async ({ page }) => {
+  const calls = [];
+  page.on('request', request => { if (request.url() === registry) calls.push(request.url()); });
+  await page.goto('/');
+  await page.locator('#intro-settings-btn').click();
+  const file = page.locator('#setup-file');
+  await file.setInputFiles({ name: 'broken.png', mimeType: 'image/png', buffer: Buffer.from('broken') });
+  await expect(page.locator('#setup-message')).toContainText('nicht öffnen');
+  await page.locator('#setup-cancel').click();
+  const blank = await page.evaluate(() => document.createElement('canvas').toDataURL().split(',')[1]);
+  await file.setInputFiles({ name: 'blank.png', mimeType: 'image/png', buffer: Buffer.from(blank, 'base64') });
+  await expect(page.locator('#setup-message')).toContainText('Kein QR-Code erkannt');
+  await expect(page.locator('#setup-confirm')).toBeHidden();
+  expect(calls).toEqual([]);
 });

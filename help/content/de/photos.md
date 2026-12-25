@@ -57,6 +57,8 @@ Die App speichert für diesen Fotoablauf nur die neu erzeugte, geschwärzte JPEG
 
 Die App liest das Bild lokal und braucht für die Liste registrierter Ziele Internet. Bei einem Wechsel sperren wartende Fotos die Umstellung. Nach einem bestätigten Wechsel entfernt die App den alten Token auf diesem Gerät. Die manuelle Einrichtung bleibt verfügbar.
 
+Kann die App das Bild nicht öffnen, wähle eine PNG- oder JPEG-Datei. Erkennt sie keinen Code, fotografiere ihn vollständig mit weißem Rand. Bei einem unbekannten Ziel prüfe den Einrichtungslink mit deiner Feuerwehr.
+
 ## Sammlung und Einreichen {#sammlung}
 
 **In Sammlung legen** speichert das bereinigte Foto lokal. So kannst du bei schlechtem Empfang später mehrere Fotos gemeinsam senden. **Jetzt einreichen** sendet nur das aktuelle Foto. Der Sammelversand zeigt das Ziel-Repo und fragt vor dem Senden erneut nach der Rechtebestätigung. Bei fehlender Verbindung bleiben Fotos in der Sammlung.
