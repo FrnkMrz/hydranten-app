@@ -77,6 +77,11 @@ function newRequestId() {
   return [...crypto.getRandomValues(new Uint8Array(20))].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
+export function clearPhotoSettings() {
+  clearLogin();
+  for (const key of [TOKEN_KEY, REPO_KEY, MODE_KEY, 'ofm-photos-enabled']) localStorage.removeItem(key);
+}
+
 export function renderPhotoSettings() {
   if (!CONSTANTS.PHOTO_SUBMIT_ENABLED) return '';
   return `<section class="hj-card w-full max-w-sm p-5 mt-5 text-left" aria-labelledby="photo-settings-title">
@@ -256,9 +261,8 @@ export function initPhotoSettings(element, onOpenQueue) {
         resetError.textContent = t('photos.repoHasPending').replace('{count}', queued.length).replace('{repo}', repo);
         return;
       }
-      clearLogin();
+      clearPhotoSettings();
       element.querySelector('#photo-login-message').hidden = true;
-      for (const key of [TOKEN_KEY, REPO_KEY, MODE_KEY, 'ofm-photos-enabled']) localStorage.removeItem(key);
       repoInput.value = tokenInput.value = status.textContent = '';
       modeInput.value = 'queue';
       enabledInput.checked = false;

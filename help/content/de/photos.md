@@ -15,7 +15,7 @@ Du kannst den Zugang ohne Foto und ohne Änderung an der Karte einrichten. Du br
 
 **FF Rollhofen auf dem iPhone**
 
-1. Öffne in den Einstellungen **Fotos für meine Feuerwehr**. Ist Rollhofen bereits eingerichtet, gehe zu Schritt 2. Sonst tippe auf **Feuerwehr auswählen**, wähle Rollhofen und bestätige mit **Konfiguration übernehmen**.
+1. Öffne in den Einstellungen **Fotos für meine Feuerwehr**. Tippe auf **QR-Code scannen** oder öffne den [Einrichtungslink für Rollhofen](https://hydrantenjaeger.de/#setup=ff-rollhofen/fotos-quelle). Prüfe das Ziel und tippe auf **Konfiguration übernehmen**.
 2. Tippe auf **Mit GitHub anmelden** und bestätige bei GitHub.
 3. Die App öffnet die Einstellungen wieder. **✓ Fotozugang eingerichtet** bedeutet, dass du fertig bist.
 
@@ -59,8 +59,6 @@ Die App speichert für diesen Fotoablauf nur die neu erzeugte, geschwärzte JPEG
 
 ## Mit QR-Code oder Link einrichten {#qr}
 
-**Ohne QR-Code** kannst du direkt unter **Fotos für meine Feuerwehr** auf **Feuerwehr auswählen** tippen. Wähle deine Wehr, prüfe das angezeigte Ziel und tippe auf **Konfiguration übernehmen**. Für Rollhofen tippe auf **Mit GitHub anmelden**. Die Auswahl erscheint auch, wenn die App im Bild keinen Code erkennt.
-
 Öffne den Einrichtungslink deiner Feuerwehr auf dem Handy oder scanne den Code mit der Handykamera. Für die FF Rollhofen gibt es den [Einrichtungslink für Rollhofen](https://hydrantenjaeger.de/#setup=ff-rollhofen/fotos-quelle).
 
 1. Nutzt du die installierte App? Öffne sie direkt. Tippe auf **OSM Login** oder deinen Namen und scrolle zu **Fotos für meine Feuerwehr**. Mit **QR-Code scannen** fotografierst du den Code. Mit **QR-Bild auswählen** öffnest du das gespeicherte Bild auf demselben Handy.
@@ -73,6 +71,8 @@ Die App liest das Bild lokal und braucht für die Liste registrierter Ziele Inte
 Kann die App das Bild nicht öffnen, wähle eine PNG- oder JPEG-Datei. Erkennt sie keinen Code, fotografiere ihn vollständig mit weißem Rand. Bei einem unbekannten Ziel prüfe den Einrichtungslink mit deiner Feuerwehr.
 
 ## Fotozugang prüfen oder neu beginnen {#reset}
+
+**Abmelden** entfernt auch die Feuerwehr, den lokalen Fotozugang und deine Fotoeinstellungen. Wartende Fotos bleiben auf diesem Gerät. Richte dieselbe Feuerwehr erneut ein, um sie wieder in der Sammlung zu sehen. Wenn nur die OSM-Sitzung abläuft, bleibt die Fotoeinrichtung erhalten.
 
 Nur bei manueller Einrichtung kopierst du den Token bei GitHub und wechselst in denselben Tab oder dieselbe installierte App zurück, in der du die Einrichtung begonnen hast. GitHub fügt den Token nicht automatisch ein.
 

@@ -6,7 +6,7 @@ import { initGamificationWidget } from '../controllers/gamification-controller.j
 import { icon } from './icons.js';
 import { renderLegalLinks } from './legal-links.js';
 import { renderHelpLink } from './help-link.js';
-import { renderPhotoSettings, initPhotoSettings } from './photo-submission.js';
+import { renderPhotoSettings, initPhotoSettings, clearPhotoSettings } from './photo-submission.js';
 
 export function renderSettingsView() {
   // Check Login Status for Dynamic UI
@@ -183,6 +183,13 @@ export function initSettingsView(element, onBack, onHistory, onShowRankList, onO
   if (logoutBtn) {
     logoutBtn.onclick = () => {
       auth.logout();
+      clearPhotoSettings();
+      // Detach old inputs so in-flight setup checks cannot restore credentials.
+      const card = element.querySelector('#photo-settings-title')?.closest('section');
+      if (card) {
+        card.outerHTML = renderPhotoSettings();
+        initPhotoSettings(element, onOpenPhotoQueue);
+      }
       updateUI(null);
       import('../components/overlay.js').then(({ showMessageOverlay }) => {
         showMessageOverlay(element, t('general.success'), t('settings.disconnect_btn') + "!", 'success');
@@ -315,7 +322,7 @@ export function initSettingsView(element, onBack, onHistory, onShowRankList, onO
     // 2. Network
     checkLogin().then(name => {
       // Always update to ensure avatar is refresh/loaded (even if name is same)
-      if (name) renderUserLogic(name);
+      if (name && auth.authenticated()) renderUserLogic(name);
     });
 
   } else {

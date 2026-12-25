@@ -72,6 +72,8 @@ The history: your last ten changesets with date, description and program.
 
 ## Sign out {#abmelden}
 
+**Disconnect** also clears your brigade, local photo credentials and photo settings. Queued photos stay on this device. Set up the same brigade again to see them. Automatic OSM session expiry keeps your photo setup.
+
 **Disconnect** separates the app from your OSM account. The access token is deleted from your phone. Your entries in OpenStreetMap stay, of course.
 
 To also revoke the app’s access on OpenStreetMap’s side, open your account settings on openstreetmap.org, section *OAuth 2 applications*, and revoke Hydranten Jäger there.

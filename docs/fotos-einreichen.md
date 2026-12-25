@@ -67,4 +67,8 @@ Die Anzeige „Fotozugang eingerichtet“ beruht auf lokal gespeichertem Repo un
 
 ## Bildschirmfotos und Feuerwehrauswahl
 
-Der Scanner prüft eine lokale Darstellung mit maximal 800 Pixeln an der längsten Seite. Bei größeren Bildern ohne Treffer versucht er bis zu 1600 Pixel, um kleine Codes zu erhalten. Die manuelle Auswahl registrierter Feuerwehren nutzt denselben Bestätigungsdialog und dieselbe Prüfung auf wartende Bilder wie der Import. Erst ein Tipp auf „Feuerwehr auswählen“ lädt die Liste nach einem fehlgeschlagenen Bildscan. Testeinträge und nicht eindeutige oder ungültige Repo-Zuordnungen werden ausgeblendet.
+Der Scanner prüft eine lokale Darstellung mit maximal 800 Pixeln an der längsten Seite. Bei größeren Bildern ohne Treffer versucht er bis zu 1600 Pixel, um kleine Codes zu erhalten.
+
+Die Fotoeinrichtung zeigt keine Liste der registrierten Feuerwehren. QR-Bild, Kamera und Einrichtungslink prüfen das angegebene Ziel auf einen eindeutigen aktiven Registry-Eintrag.
+
+Der explizite Abmeldeknopf in `settings-view.js` ruft `clearPhotoSettings()` auf und ersetzt die Fotokarte, damit auch Eingaben und laufende Anmeldungen verworfen werden. Die automatische OSM-Abmeldung bei abgelaufener Sitzung lässt die Fotoeinstellungen bestehen. Beim bewussten Abmelden bleiben Fotos und Einreichungen in IndexedDB nach Repo getrennt. Sie werden nach erneuter Einrichtung desselben Ziels wieder sichtbar. Die Sperre beim separaten Foto-Reset mit wartenden Fotos bleibt bestehen.

@@ -260,7 +260,6 @@ export default {
         volume_placeholder: "e.g. 100"
     },
     photos: {
-        chooseBrigade: "Choose brigade",
         githubLogin: "Sign in with GitHub", loginFailed: "Sign-in incomplete. Please try again.", returnToApp: "Return to Hydranten Jäger to continue automatically.",
         configured: "Photo access configured",
         reset: "Reset photo setup",
@@ -280,7 +279,7 @@ export default {
         targetSaved: "Destination saved. Your token for {repo} is unchanged.",
         title: "Photos for my brigade", enabled: "Send photos to my brigade", repo: "Brigade source repository", managePhotos: "Manage my photos", help: "Brigade photo guide",
         tokenHelp: "Choose only this repository under Repository access on GitHub. Grant Contents and Pull requests read and write access.",
-        repoExample: "Example: ff-rollhofen/photos-source or a GitHub repository URL.",
+        repoExample: "Example: team/photos or a GitHub repository URL.",
         createToken: "Create a GitHub token", pasteToken: "Paste token", saveSettings: "Save photo settings",
         deleteToken: "Discard token", tokenDeleted: "The token was removed from this browser.", accessReady: "Access configured for {repo}.",
         preferredAction: "Preferred action", queue: "Save to collection", direct: "Submit now", openQueue: "Collection and submissions", openQueueCount: "Collection and submissions ({count})",

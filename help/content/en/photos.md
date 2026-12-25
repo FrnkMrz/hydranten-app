@@ -15,7 +15,7 @@ You need internet access and a GitHub account with write access to your brigade�
 
 **Rollhofen on iPhone**
 
-1. In Settings open **Photos for my brigade**. If needed, tap **Choose brigade**, select Rollhofen and confirm the configuration.
+1. Open **Photos for my brigade** in Settings. Scan the QR code or open the [Rollhofen setup link](https://hydrantenjaeger.de/#setup=ff-rollhofen/fotos-quelle). Check the destination and tap **Apply settings**.
 2. Tap **Sign in with GitHub** and approve access.
 3. Settings reopen. **✓ Photo access configured** confirms success.
 
@@ -54,8 +54,6 @@ The app stores only the newly encoded, redacted JPEG for this workflow. The unre
 
 ## Set up by QR code or link {#qr}
 
-**Without a QR code**, tap **Choose brigade** under **Photos for my brigade**. Select your brigade, check the destination and tap **Apply settings**. For Rollhofen tap **Sign in with GitHub**. This option is also available if the app cannot read the code.
-
 Open your brigade’s setup link on your phone or scan its code with your phone camera.
 
 1. Using the installed app? Open it directly, tap **OSM Login** or your name, then scroll to **Photos for my brigade**. Use **Scan QR code** to photograph the code or **Choose QR image** for a saved image.
@@ -68,6 +66,8 @@ The image is read locally. Checking registered destinations requires internet ac
 If the image cannot be opened, choose a PNG or JPEG file. If no code is detected, include its white border in the picture. If the destination is missing from the registry, check the setup link with your brigade.
 
 ## Check access or start again {#reset}
+
+**Disconnect** also clears your brigade, local photo credentials and photo settings. Queued photos stay on this device. Set up the same brigade again to see them. Automatic OSM session expiry keeps your photo setup.
 
 For manual setup only, copy the token on GitHub and switch back to the same browser tab or installed app where you started setup. GitHub does not paste it automatically.
 

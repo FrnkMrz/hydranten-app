@@ -298,7 +298,6 @@ export default {
         delete_success: "¡Eliminado!"
     },
     photos: {
-        chooseBrigade: "Elegir cuerpo de bomberos",
         githubLogin: "Iniciar sesión con GitHub", loginFailed: "Inicio de sesión incompleto. Inténtalo de nuevo.", returnToApp: "Vuelve a Hydranten Jäger para continuar automáticamente.",
         configured: "Acceso a fotos configurado",
         reset: "Restablecer configuración de fotos",
@@ -322,7 +321,7 @@ export default {
       "managePhotos": "Manage my photos",
       "help": "Brigade photo guide",
       "tokenHelp": "Choose only this repository under Repository access on GitHub. Grant Contents and Pull requests read and write access.",
-      "repoExample": "Example: ff-rollhofen/photos-source or a GitHub repository URL.",
+      "repoExample": "Example: team/photos or a GitHub repository URL.",
       "createToken": "Create a GitHub token",
       "pasteToken": "Paste token",
       "saveSettings": "Save photo settings",

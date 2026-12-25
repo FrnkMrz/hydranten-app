@@ -72,6 +72,8 @@ Unter **Verlauf** listet die App deine letzten zehn abgeschlossenen Änderungss�
 
 ## Abmelden {#abmelden}
 
+**Abmelden** entfernt auch die Feuerwehr, den lokalen Fotozugang und deine Fotoeinstellungen. Wartende Fotos bleiben auf diesem Gerät. Richte dieselbe Feuerwehr erneut ein, um sie wieder in der Sammlung zu sehen. Wenn nur die OSM-Sitzung abläuft, bleibt die Fotoeinrichtung erhalten.
+
 **Abmelden** trennt die App von deinem OSM-Konto. Das Zugriffs-Token wird von deinem Handy gelöscht. Deine Einträge in OpenStreetMap bleiben natürlich erhalten.
 
 Willst du der App den Zugriff auch auf Seiten von OpenStreetMap entziehen, öffne auf openstreetmap.org deine Kontoeinstellungen, Bereich *OAuth 2-Anwendungen*, und widerrufe dort Hydranten Jäger.
