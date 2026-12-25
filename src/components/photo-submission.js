@@ -1,3 +1,4 @@
+import { initSetup, renderSetup, PHOTO_REGISTRY } from './photo-setup.js';
 import { saveQueuedPhoto, saveQueuedPhotos, listQueuedPhotos, deleteQueuedPhotos, saveSubmission, listSubmissions } from '../services/photo-queue.js';
 import { batchRequestKey, excludePublishedSubmissionPhotos, loadActiveSubmissionPhotos, loadPublishedPhotosNear, resolveBatchRequestId, selectSubmissionBatch } from '../services/photo-limits.js';
 import { PhotoReader } from '../vendor/open-object-photos/reader/index.js';
@@ -76,6 +77,7 @@ export function renderPhotoSettings() {
   return `<section class="hj-card w-full max-w-sm p-5 mt-5 text-left" aria-labelledby="photo-settings-title">
     <h2 id="photo-settings-title" class="hj-wordmark text-xl mb-3">${t('photos.title')}</h2>
     <a class="text-xs underline text-ivory/70 inline-block mb-4" href="${lang === 'de' ? '/help/photos/' : '/help/en/photos/'}">${t('photos.help')}</a>
+    ${renderSetup()}
     <label class="flex items-start gap-3 text-sm mb-4"><input id="photo-enabled" type="checkbox" class="mt-1"><span>${t('photos.enabled')}</span></label>
     <div id="photo-settings-fields" hidden>
     <label class="block text-sm mb-1" for="photo-repo">${t('photos.repo')}</label>
@@ -134,6 +136,7 @@ export function initPhotoSettings(element, onOpenQueue) {
         }
       }
       const response = await fetch(`https://api.github.com/repos/${normalizedRepo}`, { headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json' } });
+      if (!repoInput.isConnected || previousRepo !== localStorage.getItem(REPO_KEY) || repoInput.value.trim() !== repo || tokenInput.value.trim() !== token) return;
       if (!response.ok) throw new Error(response.status === 401 ? t('photos.tokenExpired') : t('photos.noAccess'));
       localStorage.setItem(REPO_KEY, normalizedRepo);
       localStorage.setItem(TOKEN_KEY, token);
@@ -158,6 +161,20 @@ export function initPhotoSettings(element, onOpenQueue) {
     tokenLink.href = url.href;
   };
   repoInput.oninput = () => { void updateTokenLink(); };
+  initSetup(element, (repo, switching) => {
+    if (switching || !localStorage.getItem(REPO_KEY)) localStorage.removeItem(TOKEN_KEY);
+    localStorage.setItem(REPO_KEY, repo);
+    localStorage.setItem(MODE_KEY, 'direct');
+    modeInput.value = 'direct';
+    repoInput.value = repo;
+    tokenInput.value = '';
+    enabledInput.checked = true;
+    enabledInput.onchange();
+    const connected = localStorage.getItem(TOKEN_KEY);
+    status.textContent = t(connected ? 'photos.targetSaved' : 'photos.needToken').replace('{repo}', repo);
+    if (switching) queueButton.textContent = t('photos.openQueue');
+    requestAnimationFrame(() => (connected ? status : tokenLink).scrollIntoView({ block: 'center' }));
+  });
   const queueButton = element.querySelector('#photo-queue-open');
   void listQueuedPhotos(localStorage.getItem(REPO_KEY)).then((queued) => {
     queueButton.textContent = t('photos.openQueueCount').replace('{count}', queued.length);
@@ -313,7 +330,7 @@ async function verifyObjectLimits(photos) {
   if (!photos.length || !navigator.onLine) throw new Error(t('photos.limitNeedsNetwork'));
   const repo = photos[0].repo;
   const { countAtObject, objectLimitMessage } = await import('../vendor/open-object-photos/redact/core.js');
-  const reader = new PhotoReader({ registryUrl: 'https://frnkmrz.github.io/open-object-photos/registry/publishers.json', sourceRepo: repo });
+  const reader = new PhotoReader({ registryUrl: PHOTO_REGISTRY, sourceRepo: repo });
   const [pending, submissions] = await Promise.all([listQueuedPhotos(repo), listSubmissions(repo)]);
   let activeSubmissions;
   try {

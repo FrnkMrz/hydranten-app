@@ -39,3 +39,7 @@ an Hosts, Datenfeldern, Speicherfristen oder sichtbaren Abläufen gemeinsam aktu
 soll GitHub-Aufrufe mocken und Abbruchfälle vor/nach Branch- und PR-Erstellung abdecken. Für die endgültige Freigabe am
 iPhone sind Safari und die installierte PWA zu prüfen: Kamera, GPS/Kompass, Schwärzen per Finger, Zoom, Offline-Sammlung
 und Wiederaufnahme bei unterbrochener Verbindung.
+
+## QR-Import
+
+Open Object Photos erzeugt beim Seitenbau unter „Meine Fotos“ für registrierte Ziele PNGs mit dem Inhalt `https://hydrantenjaeger.de/#setup=owner/repo`. QR-Bilder werden mit jsQR auf dem Gerät gelesen. Der URL-Teil hinter # wird nach dem Öffnen entfernt. Die App akzeptiert genau eine passende Nicht-Test-Zuordnung aus der festen Registry. Weder Zugangsdaten noch alternative Hosts werden aus dem QR-Code übernommen. Der Dialog prüft die Zuordnung, keine GitHub-Rechte. Tests in `tests/e2e/photo-setup.spec.js` verwenden das generierte Rollhofener PNG und eine simulierte Registry.

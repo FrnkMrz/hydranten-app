@@ -260,6 +260,16 @@ export default {
         volume_placeholder: "e.g. 100"
     },
     photos: {
+        scan: "Scan QR code",
+        image: "Choose QR image",
+        checkSetup: "Checking destination …",
+        invalidSetup: "Invalid setup code or unregistered destination.",
+        setupFailed: "Setup failed. Check your connection and try again.",
+        setupInfo: "Enable photos and highlight “Submit now”. You confirm each submission.",
+        switchRepo: "Replaces {repo} and removes the old token on this device.",
+        apply: "Apply settings",
+        needToken: "Destination saved. Create your personal GitHub token for {repo}.",
+        targetSaved: "Destination saved. Your token for {repo} is unchanged.",
         title: "Photos for my brigade", enabled: "Send photos to my brigade", repo: "Brigade source repository", managePhotos: "Manage my photos", help: "Brigade photo guide",
         tokenHelp: "Choose only this repository under Repository access on GitHub. Grant Contents and Pull requests read and write access.",
         repoExample: "Example: ff-rollhofen/photos-source or a GitHub repository URL.",

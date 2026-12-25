@@ -32,6 +32,16 @@ Prüfe anschließend alle Punkte der Liste. Fotografiere nur von öffentlichen W
 
 Die App speichert für diesen Fotoablauf nur die neu erzeugte, geschwärzte JPEG-Datei. Das ungeschwärzte Kamerabild bleibt nur während der Bearbeitung im Arbeitsspeicher.
 
+## Mit QR-Code oder Link einrichten {#qr}
+
+Öffne den Einrichtungslink deiner Feuerwehr auf dem Handy oder scanne den Code mit der Handykamera. Für die FF Rollhofen gibt es den [Einrichtungslink für Rollhofen](https://hydrantenjaeger.de/#setup=ff-rollhofen/fotos-quelle).
+
+1. Nutzt du die installierte App? Öffne sie direkt. Tippe auf **OSM Login** oder deinen Namen und scrolle zu **Fotos für meine Feuerwehr**. Mit **QR-Code scannen** fotografierst du den Code. Mit **QR-Bild auswählen** öffnest du das gespeicherte Bild auf demselben Handy.
+2. Prüfe den Namen der Feuerwehr, das Quell-Repo und das Fotoverzeichnis. Tippe nur bei deinem Ziel auf **Konfiguration übernehmen**. Die App aktiviert Fotos und hebt **Jetzt einreichen** hervor. Jedes Senden bestätigst du selbst.
+3. Fehlt dein persönlicher Zugang, tippe auf **GitHub-Token anlegen** und folge den GitHub-Schritten unter [Einrichtung](#einrichten). Der QR-Code enthält keinen Token.
+
+Die App liest das Bild lokal und braucht für die Liste registrierter Ziele Internet. Bei einem Wechsel sperren wartende Fotos die Umstellung. Nach einem bestätigten Wechsel entfernt die App den alten Token auf diesem Gerät. Die manuelle Einrichtung bleibt verfügbar.
+
 ## Sammlung und Einreichen {#sammlung}
 
 **In Sammlung legen** speichert das bereinigte Foto lokal. So kannst du bei schlechtem Empfang später mehrere Fotos gemeinsam senden. **Jetzt einreichen** sendet nur das aktuelle Foto. Der Sammelversand zeigt das Ziel-Repo und fragt vor dem Senden erneut nach der Rechtebestätigung. Bei fehlender Verbindung bleiben Fotos in der Sammlung.

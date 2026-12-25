@@ -298,6 +298,16 @@ export default {
         delete_success: "Silindi!"
     },
     photos: {
+        scan: "QR kodunu tara",
+        image: "QR görseli seç",
+        checkSetup: "Hedef denetleniyor…",
+        invalidSetup: "Geçersiz kod veya kayıtlı olmayan hedef.",
+        setupFailed: "Bağlantıyı kontrol edip tekrar deneyin.",
+        setupInfo: "Fotoğrafları etkinleştir ve hemen göndermeyi vurgula. Her gönderimi onaylarsınız.",
+        switchRepo: "{repo} değiştirilir ve eski belirteç cihazdan kaldırılır.",
+        apply: "Ayarları uygula",
+        needToken: "Hedef kaydedildi. {repo} için GitHub belirteci oluşturun.",
+        targetSaved: "{repo} belirteci korundu.",
       "title": "Photos for my brigade",
       "enabled": "Send photos to my brigade",
       "repo": "Brigade source repository",
