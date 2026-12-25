@@ -298,6 +298,16 @@ export default {
         delete_success: "已删除！"
     },
     photos: {
+        scan: "扫描二维码",
+        image: "选择二维码图片",
+        checkSetup: "正在检查目标…",
+        invalidSetup: "无效的二维码或未注册的目标。",
+        setupFailed: "请检查网络连接后重试。",
+        setupInfo: "启用照片并突出显示立即提交。每次提交均需确认。",
+        switchRepo: "将替换 {repo} 并从本设备删除旧令牌。",
+        apply: "应用配置",
+        needToken: "目标已保存。请为 {repo} 创建 GitHub 令牌。",
+        targetSaved: "已保留 {repo} 的令牌。",
       "title": "Photos for my brigade",
       "enabled": "Send photos to my brigade",
       "repo": "Brigade source repository",

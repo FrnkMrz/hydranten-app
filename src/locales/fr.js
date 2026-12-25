@@ -298,6 +298,16 @@ export default {
         delete_success: "Supprimé !"
     },
     photos: {
+        scan: "Scanner le QR code",
+        image: "Choisir une image QR",
+        checkSetup: "Vérification…",
+        invalidSetup: "Code invalide ou destination inconnue.",
+        setupFailed: "Échec. Vérifiez la connexion et réessayez.",
+        setupInfo: "Activer les photos et privilégier l’envoi immédiat. Vous confirmez chaque envoi.",
+        switchRepo: "Remplace {repo} et supprime l’ancien jeton de cet appareil.",
+        apply: "Appliquer",
+        needToken: "Destination enregistrée. Créez votre jeton GitHub pour {repo}.",
+        targetSaved: "Jeton conservé pour {repo}.",
       "title": "Photos for my brigade",
       "enabled": "Send photos to my brigade",
       "repo": "Brigade source repository",

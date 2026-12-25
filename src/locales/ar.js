@@ -297,6 +297,16 @@ export default {
         delete_success: "تم الحذف!"
     },
     photos: {
+        scan: "مسح رمز QR",
+        image: "اختيار صورة QR",
+        checkSetup: "جارٍ التحقق…",
+        invalidSetup: "رمز غير صالح أو وجهة غير مسجلة.",
+        setupFailed: "تحقق من الاتصال وحاول مجددًا.",
+        setupInfo: "تفعيل الصور وإبراز الإرسال الفوري. تؤكد كل إرسال بنفسك.",
+        switchRepo: "يستبدل {repo} ويحذف رمز الوصول القديم من الجهاز.",
+        apply: "تطبيق الإعدادات",
+        needToken: "تم حفظ الوجهة. أنشئ رمز GitHub للمستودع {repo}.",
+        targetSaved: "تم الاحتفاظ برمز {repo}.",
       "title": "Photos for my brigade",
       "enabled": "Send photos to my brigade",
       "repo": "Brigade source repository",

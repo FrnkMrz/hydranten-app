@@ -453,9 +453,20 @@ function showConfirm() {
   }
 }
 
-// Init App / Auth Check (Custom PKCE)
-// Init App / Auth Check (Custom PKCE)
+function openSetupLink() {
+  if (!CONSTANTS.PHOTO_SUBMIT_ENABLED || location.search || !location.hash.startsWith('#setup=')) return false;
+  showSettings();
+  app.querySelector('#setup-dialog').dispatchEvent(new Event('setup-link'));
+  history.replaceState(history.state, '', location.pathname);
+  return true;
+}
+
+window.addEventListener('hashchange', () => {
+  if (state.view === 'intro' || (state.view === 'settings' && app.querySelector('#setup-dialog'))) openSetupLink();
+});
+
 import('./controllers/auth-controller.js').then(({ handleAuthCallback }) => {
+  if (openSetupLink()) return;
   handleAuthCallback(location.search, location.hash, app, {
     showSettings: () => showSettings(),
     showIntro: () => showIntro()

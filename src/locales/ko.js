@@ -298,6 +298,16 @@ export default {
         delete_success: "삭제됨!"
     },
     photos: {
+        scan: "QR 코드 스캔",
+        image: "QR 이미지 선택",
+        checkSetup: "확인 중…",
+        invalidSetup: "잘못된 코드 또는 등록되지 않은 대상입니다.",
+        setupFailed: "연결을 확인하고 다시 시도하세요.",
+        setupInfo: "사진을 활성화하고 즉시 제출을 강조합니다. 제출할 때마다 확인합니다.",
+        switchRepo: "{repo}을(를) 교체하고 기기에서 이전 토큰을 삭제합니다.",
+        apply: "설정 적용",
+        needToken: "저장했습니다. {repo}용 GitHub 토큰을 만드세요.",
+        targetSaved: "{repo} 토큰을 유지했습니다.",
       "title": "Photos for my brigade",
       "enabled": "Send photos to my brigade",
       "repo": "Brigade source repository",

@@ -32,6 +32,16 @@ Complete every checklist item. Take photos from public paths and do not photogra
 
 The app stores only the newly encoded, redacted JPEG for this workflow. The unredacted camera image remains in memory only while you edit it.
 
+## Set up by QR code or link {#qr}
+
+Open your brigade’s setup link on your phone or scan its code with your phone camera.
+
+1. Using the installed app? Open it directly, tap **OSM Login** or your name, then scroll to **Photos for my brigade**. Use **Scan QR code** to photograph the code or **Choose QR image** for a saved image.
+2. Check the brigade, source repository and directory. Tap **Apply settings** only for your own destination. This enables photos and highlights **Submit now**. You still confirm each submission.
+3. If you need access, tap **Create a GitHub token** and follow the [GitHub steps](#einrichten). The code contains no token.
+
+The image is read locally. Checking registered destinations requires internet access. Pending photos block switching. Confirming a switch removes the old token on this device. Manual setup remains available.
+
 ## Collection and submission {#sammlung}
 
 **Save to collection** stores the cleaned photo locally so you can submit several photos together when reception improves. **Submit now** sends only the current photo. Before a batch submission, the app shows the target repository and asks you to confirm the rights again. Offline photos stay in the collection.

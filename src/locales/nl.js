@@ -298,6 +298,16 @@ export default {
         delete_success: "Verwijderd!"
     },
     photos: {
+        scan: "QR-code scannen",
+        image: "QR-afbeelding kiezen",
+        checkSetup: "Doel controleren…",
+        invalidSetup: "Ongeldige code of onbekend doel.",
+        setupFailed: "Controleer je verbinding en probeer opnieuw.",
+        setupInfo: "Foto’s inschakelen en direct indienen markeren. Je bevestigt elke inzending.",
+        switchRepo: "Vervangt {repo} en verwijdert het oude token van dit apparaat.",
+        apply: "Instellingen toepassen",
+        needToken: "Doel opgeslagen. Maak je GitHub-token voor {repo}.",
+        targetSaved: "Token voor {repo} behouden.",
       "title": "Photos for my brigade",
       "enabled": "Send photos to my brigade",
       "repo": "Brigade source repository",

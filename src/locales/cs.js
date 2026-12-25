@@ -299,6 +299,16 @@ export default {
         delete_success: "Smazáno!"
     },
     photos: {
+        scan: "Skenovat QR kód",
+        image: "Vybrat obrázek QR",
+        checkSetup: "Ověřování…",
+        invalidSetup: "Neplatný kód nebo neregistrovaný cíl.",
+        setupFailed: "Zkontrolujte připojení a zkuste to znovu.",
+        setupInfo: "Zapnout fotky a zvýraznit okamžité odeslání. Každé odeslání potvrdíte.",
+        switchRepo: "Nahradí {repo} a odstraní starý token ze zařízení.",
+        apply: "Použít nastavení",
+        needToken: "Cíl uložen. Vytvořte token GitHub pro {repo}.",
+        targetSaved: "Token pro {repo} zůstává.",
       "title": "Photos for my brigade",
       "enabled": "Send photos to my brigade",
       "repo": "Brigade source repository",

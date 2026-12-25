@@ -50,7 +50,7 @@
         <h2>Kurz gesagt</h2>
         <ul>
           <li>Kein eigener Server, keine Cookies, kein Tracking, keine Werbung, keine Analyse-Werkzeuge. Die App läuft vollständig in Ihrem Browser.</li>
-          <li>Fotos bleiben auf Ihrem Gerät. Sie werden nie hochgeladen und nie ausgewertet.</li>
+          <li>OpenStreetMap erhält keine Fotos. Für freiwillige Feuerwehrfotos gilt Abschnitt 8.</li>
           <li>Ihr Standort wird auf dem Gerät verwendet. Nach außen gehen nur der angezeigte Kartenausschnitt und beim Speichern die Position des Hydranten.</li>
           <li>Was Sie in OpenStreetMap speichern, ist dort öffentlich und dauerhaft unter Ihrem OSM-Benutzernamen sichtbar.</li>
         </ul>
@@ -82,7 +82,7 @@
         <h2>3. Kamera und Fotos</h2>
         <p>
           Für das Foto fragt Ihr Browser nach der Kamera-Erlaubnis. Das Bild entsteht im Browser und liegt nur im
-          Arbeitsspeicher, solange Sie den Hydranten erfassen. Es wird nie hochgeladen, nie ausgewertet und nie in
+          Arbeitsspeicher, solange Sie den Hydranten erfassen. Das Original wird nicht hochgeladen oder in
           OpenStreetMap gespeichert. Nur wenn Sie es ausdrücklich speichern oder teilen, schreibt die App die Position und
           das Datum in das Foto (EXIF/GPS) und übergibt es an den Teilen-Dialog Ihres Geräts oder als Download. Für den
           Dateinamen fragt sie dabei Ort und Straße zur Position bei Nominatim ab (Abschnitt 5). Wohin das Foto danach
@@ -142,6 +142,9 @@
         </p>
 
         <h2>8. Feuerwehrfotos</h2>
+        <p>Die App liest QR-Bilder nur lokal und speichert sie nicht. Für gültig formatierte Einrichtungslinks
+          lädt sie die öffentliche Liste von frnkmrz.github.io und prüft das Ziel lokal. Erst nach Bestätigung
+          speichert sie das Quell-Repo und die Fotoeinstellungen im Browser.</p>
         <p>
           Wenn Sie die Foto-Funktion in den Einstellungen aktivieren und ein Foto ausdrücklich speichern oder einreichen,
           speichert die App die geschwärzte JPEG-Datei und die dazugehörigen Angaben (Objektart, Aufnahmeort, optional
@@ -192,7 +195,7 @@
         <h2>In short</h2>
         <ul>
           <li>No server of our own, no cookies, no tracking, no ads, no analytics tools. The app runs entirely in your browser.</li>
-          <li>Photos stay on your device. They are never uploaded and never analysed.</li>
+          <li>OpenStreetMap receives no photos. See section 8 for optional brigade photos.</li>
           <li>Your location is used on your device. Only the visible map area and, when saving, the position of the hydrant leave it.</li>
           <li>Whatever you save to OpenStreetMap is public there and permanently visible under your OSM username.</li>
         </ul>
@@ -223,7 +226,7 @@
         <h2>3. Camera and photos</h2>
         <p>
           For the photo, your browser asks for camera permission. The picture is created in the browser and is kept only in
-          memory while you record the hydrant. It is never uploaded, never analysed and never saved to OpenStreetMap. Only
+          memory while you record the hydrant. The original is never uploaded or saved to OpenStreetMap. Only
           if you explicitly save or share it does the app write the position and date into the photo (EXIF/GPS) and hand
           it to your device's share dialog or offer it as a download. For the file name it looks up the place and street
           for that position from Nominatim (section 5). Where the photo goes after that is up to you.
@@ -280,6 +283,9 @@
         </p>
 
         <h2>8. Brigade photos</h2>
+        <p>The app reads QR images locally without storing them. For well-formed setup links it loads the public
+          registry from frnkmrz.github.io and checks the destination locally. It stores the source repository and
+          photo preferences in the browser only after confirmation.</p>
         <p>
           If you enable the photo feature in Settings and explicitly save or submit a photo, the app stores the redacted
           JPEG and related details (object type, capture location, optional bearing, date and filename) locally in

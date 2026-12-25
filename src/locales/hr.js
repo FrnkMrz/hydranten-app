@@ -298,6 +298,16 @@ export default {
         delete_success: "Obrisano!"
     },
     photos: {
+        scan: "Skeniraj QR kod",
+        image: "Odaberi QR sliku",
+        checkSetup: "Provjera…",
+        invalidSetup: "Nevažeći kod ili nepoznato odredište.",
+        setupFailed: "Provjeri vezu i pokušaj ponovno.",
+        setupInfo: "Uključi fotografije i istakni trenutačno slanje. Potvrđuješ svako slanje.",
+        switchRepo: "Zamjenjuje {repo} i uklanja stari token s uređaja.",
+        apply: "Primijeni postavke",
+        needToken: "Odredište spremljeno. Izradi GitHub token za {repo}.",
+        targetSaved: "Token za {repo} je zadržan.",
       "title": "Photos for my brigade",
       "enabled": "Send photos to my brigade",
       "repo": "Brigade source repository",

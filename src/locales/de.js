@@ -262,6 +262,16 @@ export default {
         volume_placeholder: "z.B. 100"
     },
     photos: {
+        scan: "QR-Code scannen",
+        image: "QR-Bild auswählen",
+        checkSetup: "Ziel prüfen …",
+        invalidSetup: "Kein gültiger Einrichtungscode für ein registriertes Ziel.",
+        setupFailed: "Einrichtung fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+        setupInfo: "Fotos aktivieren und „Jetzt einreichen“ hervorheben. Du bestätigst jeden Versand selbst.",
+        switchRepo: "Ersetzt {repo} und entfernt den bisherigen Token auf diesem Gerät.",
+        apply: "Konfiguration übernehmen",
+        needToken: "Ziel gespeichert. Erstelle für {repo} noch deinen persönlichen GitHub-Token.",
+        targetSaved: "Ziel gespeichert. Dein Token für {repo} bleibt erhalten.",
         title: "Fotos für meine Feuerwehr", enabled: "Fotos an meine Feuerwehr senden", repo: "Quell-Repo der Feuerwehr", managePhotos: "Meine Fotos verwalten", help: "Anleitung für Feuerwehrfotos",
         tokenHelp: "Wähle bei GitHub unter Repository access nur dieses Repo. Erlaube Contents und Pull requests mit Read and write.",
         repoExample: "Beispiel: ff-rollhofen/fotos-quelle oder eine GitHub-Repo-URL.",
