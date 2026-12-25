@@ -62,6 +62,10 @@ test('protects a queued photo and the previous access token', async ({ page }) =
   await expect(page.locator('#setup-confirm')).toBeDisabled();
   await expect(page.locator('#setup-message')).toContainText('Im Repo old/photos liegen noch 1');
   expect(await page.evaluate(() => localStorage.getItem('ofm-photos-repo'))).toBe('old/photos');
+  await page.locator('#setup-cancel').click();
+  page.once('dialog', d => d.accept());
+  await page.locator('#photo-reset').click();
+  await expect(page.locator('#photo-reset-error')).toContainText('old/photos');
   expect(await page.evaluate(() => localStorage.getItem('ofm-photos-token'))).toBe('old-token');
 });
 
@@ -108,4 +112,32 @@ test('unreadable image and missing QR have separate errors before registry looku
   await expect(page.locator('#setup-message')).toContainText('Kein QR-Code erkannt');
   await expect(page.locator('#setup-confirm')).toBeHidden();
   expect(calls).toEqual([]);
+});
+
+test('QR setup needs only a token and shows a persistent status with a scoped reset', async ({ page }) => {
+  await page.route('https://api.github.com/**', route => route.fulfill({ json: { full_name: repo } }));
+  await page.goto('/#setup=' + repo);
+  await page.locator('#setup-confirm').click();
+  await expect(page.locator('#photo-repo')).toBeHidden();
+  await expect(page.locator('#photo-current')).toHaveText(repo);
+  await expect(page.locator('#photo-token')).toBeInViewport();
+  await page.locator('#photo-token').fill('github_pat_' + 'x'.repeat(30));
+  await page.locator('#photo-save-settings').click();
+  const badge = page.getByText('✓ Fotozugang eingerichtet');
+  await expect(badge).toBeVisible();
+  await page.evaluate(() => localStorage.setItem('test-other', 'keep'));
+  await page.reload();
+  await page.locator('#intro-settings-btn').click();
+  await expect(badge).toBeVisible();
+  await expect(page.locator('#photo-token')).toBeHidden();
+  const reset = page.getByRole('button', { name: 'Fotoeinrichtung zurücksetzen' });
+  page.once('dialog', d => d.dismiss());
+  await reset.click();
+  await expect(badge).toBeVisible();
+  page.once('dialog', d => d.accept());
+  await reset.click();
+  await expect(page.locator('#setup-scan')).toBeVisible();
+  await expect(page.locator('#photo-enabled')).not.toBeChecked();
+  expect(await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('ofm-photos-')))).toEqual([]);
+  expect(await page.evaluate(() => localStorage.getItem('test-other'))).toBe('keep');
 });

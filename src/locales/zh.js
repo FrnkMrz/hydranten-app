@@ -298,6 +298,9 @@ export default {
         delete_success: "已删除！"
     },
     photos: {
+        configured: "照片访问已设置",
+        reset: "重置照片设置",
+        resetConfirm: "从此设备移除目标和令牌并重新开始？令牌在 GitHub 上仍然有效。",
         scan: "扫描二维码",
         image: "选择二维码图片",
         checkSetup: "正在检查目标…",

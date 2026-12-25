@@ -14,10 +14,12 @@ export function setupRepo(link) {
 }
 
 export function renderSetup() {
-  return `<button id="setup-scan" type="button" class="hj-btn hj-btn-light w-full">${t('photos.scan')}</button>
+  return `<div id="photo-import">
+    <button id="setup-scan" type="button" class="hj-btn hj-btn-light w-full">${t('photos.scan')}</button>
     <input id="setup-camera" type="file" accept="image/*" capture="environment" hidden>
     <button id="setup-image" type="button" class="hj-btn hj-btn-ghost w-full mt-2 mb-4">${t('photos.image')}</button>
     <input id="setup-file" type="file" accept="image/*" hidden>
+    </div>
     <dialog id="setup-dialog" aria-labelledby="setup-heading" class="hj-dialog m-auto p-5 w-[90%] max-w-sm">
       <h3 id="setup-heading" class="hj-wordmark text-xl">${t('photos.title')}</h3>
       <p id="setup-message" role="status" class="my-4 whitespace-pre-line break-words"></p>

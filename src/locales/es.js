@@ -298,6 +298,9 @@ export default {
         delete_success: "¡Eliminado!"
     },
     photos: {
+        configured: "Acceso a fotos configurado",
+        reset: "Restablecer configuración de fotos",
+        resetConfirm: "¿Quitar destino y token de este dispositivo? El token sigue siendo válido en GitHub.",
         scan: "Escanear código QR",
         image: "Elegir imagen QR",
         checkSetup: "Verificando destino…",

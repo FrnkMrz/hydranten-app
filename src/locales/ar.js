@@ -297,6 +297,9 @@ export default {
         delete_success: "تم الحذف!"
     },
     photos: {
+        configured: "تم إعداد الوصول إلى الصور",
+        reset: "إعادة ضبط إعدادات الصور",
+        resetConfirm: "إزالة الوجهة والرمز من الجهاز؟ يظل الرمز صالحًا على GitHub.",
         scan: "مسح رمز QR",
         image: "اختيار صورة QR",
         checkSetup: "جارٍ التحقق…",

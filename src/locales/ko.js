@@ -298,6 +298,9 @@ export default {
         delete_success: "삭제됨!"
     },
     photos: {
+        configured: "사진 접근 설정 완료",
+        reset: "사진 설정 초기화",
+        resetConfirm: "이 기기에서 대상과 토큰을 삭제할까요? GitHub 토큰은 계속 유효합니다.",
         scan: "QR 코드 스캔",
         image: "QR 이미지 선택",
         checkSetup: "확인 중…",
