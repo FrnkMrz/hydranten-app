@@ -153,6 +153,7 @@
           GitHub verarbeitet die Daten nach seinen Datenschutzbedingungen. Die Feuerwehr prüft den Pull Request und ist
           für eine anschließende Veröffentlichung verantwortlich. Ein Foto wird nicht automatisch im Hintergrund gesendet.
           Den GitHub-Token speichert die App lokal in diesem Browserprofil. Er erscheint nicht in Links.
+          Bei aktiviertem Fotoversand für Rollhofen prüft die App den vorhandenen Schreibzugriff bei GitHub, wenn die Fotoeinstellungen geöffnet werden oder wieder sichtbar sind. Dabei werden keine Fotos gesendet.
           Bei der optionalen GitHub-Anmeldung für Rollhofen verarbeitet ein Cloudflare Worker
           (oop-photo-login.aedjaeger.workers.dev) Ihre IP-Adresse und die Anmeldedaten zur Übergabe.
           Ein Sicherheitscookie und ein lokaler Prüfschlüssel gelten zehn Minuten. Der Worker hält den
@@ -297,6 +298,7 @@
           the status of those pull requests. GitHub processes this data under its privacy terms. The brigade reviews the
           pull request and is responsible for any later publication. Photos are not sent in the background. The GitHub
           token is stored locally in this browser profile. It is never included in links.
+          With Rollhofen photo submissions enabled, the app checks existing write access with GitHub when photo settings open or become visible again. This check sends no photos.
           Optional GitHub sign-in for Rollhofen uses a Cloudflare Worker (oop-photo-login.aedjaeger.workers.dev)
           that processes your IP address and authorization data. A security cookie and a local verifier are valid
           for ten minutes. The worker holds a one-time code for up to three minutes until collected and exchanges

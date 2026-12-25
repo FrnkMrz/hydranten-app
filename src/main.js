@@ -476,21 +476,43 @@ function resumePhotoLogin(startup = false) {
   }
   checkingLogin = true;
   show('progress.connecting');
-  finishPhotoLogin(pending).then(result => {
+  async function complete() {
+    let result = await finishPhotoLogin(pending);
+    // iOS can foreground the PWA just before the callback reaches the Worker.
+    for (const delay of [500, 1000, 2000]) {
+      if (result !== 'waiting' || !message.isConnected) break;
+      await new Promise(resolve => setTimeout(resolve, delay));
+      if (!message.isConnected) return;
+      result = await finishPhotoLogin(pending);
+    }
     if (!message.isConnected) return;
-    if (result === 'configured') {
-      showSettings();
+    if (!result) {
+      message.hidden = true;
+      return;
+    }
+    const success = result === 'configured';
+    if (success) {
+      message.dispatchEvent(new Event('photo-verified'));
       app.querySelector('#photo-overview')?.scrollIntoView({ block: 'center' });
-    } else if (result) show(result === 'waiting' ? 'loginFailed' : result);
-    else message.hidden = true;
-  }).finally(() => { checkingLogin = false; });
+    } else {
+      if (result === 'waiting') result = 'loginFailed';
+      show(result);
+    }
+    const { showMessageOverlay } = await import('./components/overlay.js');
+    if (!message.isConnected || app.querySelector('dialog[open]')) return;
+    showMessageOverlay(app, success ? t('photos.githubConnected') : 'GitHub',
+      success ? t('photos.githubReady') : t('photos.' + result), success ? 'success' : 'error');
+  }
+  void complete().finally(() => { checkingLogin = false; });
   return true;
 }
 
 window.addEventListener('pageshow', event => { if (event.persisted) resumePhotoLogin(); });
 window.addEventListener('focus', () => resumePhotoLogin());
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) resumePhotoLogin();
+  if (!document.hidden && !resumePhotoLogin() && !checkingLogin) {
+    app.querySelector('#photo-login-message')?.dispatchEvent(new Event('photo-refresh'));
+  }
 });
 
 function openSetupLink() {

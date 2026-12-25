@@ -25,7 +25,8 @@ test('direct link only applies the registered target after confirmation', async 
   await expect(page.locator('#photo-enabled')).toBeChecked();
   await expect(page.locator('#photo-repo')).toHaveValue(repo);
   await expect(page.locator('#photo-mode')).toHaveValue('direct');
-  await expect(page.locator('#photo-token-link')).toHaveAttribute('href', /target_name=ff-rollhofen/);
+  await expect(page.locator('#photo-access')).toBeHidden();
+  await expect(page.locator('#photo-progress')).toHaveText('Nicht mit GitHub verbunden');
   expect(calls).toEqual([]);
 });
 
@@ -70,6 +71,7 @@ test('protects a queued photo and the previous access token', async ({ page }) =
 });
 
 test('only keeps the existing token for the same target', async ({ page }) => {
+  await page.route('https://api.github.com/**', route => route.abort());
   await page.goto('/');
   await page.locator('#intro-settings-btn').waitFor();
   for (const previous of [repo, 'old/photos']) {
@@ -114,14 +116,16 @@ test('unreadable image and missing QR have separate errors before registry looku
   expect(calls).toEqual([]);
 });
 
-test('QR setup needs only a token and shows a persistent status with a scoped reset', async ({ page }) => {
-  await page.route('https://api.github.com/**', route => route.fulfill({ json: { full_name: repo } }));
-  await page.goto('/#setup=' + repo);
+test('manual access still works for brigades without GitHub sign-in', async ({ page }) => {
+  const other = 'other/photos';
+  await page.route(registry, route => route.fulfill({ json: {
+    format: 'open-object-photos-registry/1', publishers: [{ ...publisher, sourceRepo: other }]
+  } }));
+  await page.route('https://api.github.com/**', route => route.fulfill({ json: { full_name: other } }));
+  await page.goto('/#setup=' + other);
   await page.locator('#setup-confirm').click();
-  await expect(page.locator('#photo-repo')).toBeHidden();
-  await expect(page.locator('#photo-current')).toHaveText(repo);
-  await expect(page.locator('#photo-login')).toBeInViewport();
-  await page.locator('#photo-access summary').click();
+  await expect(page.locator('#photo-login')).toBeHidden();
+  await expect(page.locator('#photo-token-link')).toHaveAttribute('href', /target_name=other/);
   await page.locator('#photo-token').fill('github_pat_' + 'x'.repeat(30));
   await page.locator('#photo-save-settings').click();
   const badge = page.getByText('✓ Fotozugang eingerichtet');
@@ -156,6 +160,7 @@ test('blank setup and failed scan never list registered brigades', async ({ page
 });
 
 test('explicit logout restores blank QR setup and retains queued photos', async ({ page }) => {
+  await page.route('https://api.github.com/**', route => route.abort());
   await page.route('https://*.openstreetmap.org/**', route => route.abort());
   await page.goto('/');
   await page.locator('#intro-settings-btn').waitFor();
@@ -212,7 +217,13 @@ test('GitHub returns to settings and checks write access without copying a token
   await page.locator('#setup-confirm').click();
   await page.getByRole('button', { name: 'Mit GitHub anmelden' }).click();
   await page.getByText('GitHub OK').click();
-  await expect(page.locator('#photo-progress')).toHaveText('✓ Fotozugang eingerichtet');
+  await expect(page.getByRole('dialog')).toContainText('Du kannst jetzt Fotos an die FF Rollhofen senden.');
+  await page.locator('#msg-overlay-close-btn').click();
+  await expect(page.locator('#photo-progress')).toHaveText('✓ Mit GitHub verbunden');
+  await page.reload();
+  await page.locator('#intro-settings-btn').click();
+  await expect(page.locator('#photo-progress')).toHaveText('✓ Mit GitHub verbunden');
+  await expect(page.locator('#photo-access')).toBeHidden();
   await expect(page).toHaveURL(/5173\/$/);
   await expect(page.locator('#photo-token')).toBeHidden();
   expect(await page.evaluate(() => localStorage.getItem('ofm-photos-login'))).toBeNull();
@@ -224,7 +235,9 @@ test('GitHub returns to settings and checks write access without copying a token
 
 test('installed app picks up authorization on focus even when Safari has separate storage', async ({ page }) => {
   const token = 'ghu_' + 's'.repeat(36);
+  let attempts = 0;
   await page.route('https://oop-photo-login.aedjaeger.workers.dev/finish', route => route.fulfill({
+    status: ++attempts === 1 ? 202 : 200,
     json: { access_token: token, expires_in: 28800 }, headers: { 'Access-Control-Allow-Origin': '*' }
   }));
   await page.route('https://api.github.com/repos/' + repo, route => route.fulfill({
@@ -237,12 +250,79 @@ test('installed app picks up authorization on focus even when Safari has separat
     localStorage.setItem('ofm-photos-login', JSON.stringify({ repo, verifier: 'v'.repeat(43), until: Date.now() + 600000 }));
     window.dispatchEvent(new Event('focus'));
   }, repo);
-  await expect(page.locator('#photo-progress')).toHaveText('✓ Fotozugang eingerichtet');
+  await expect(page.getByRole('dialog')).toContainText('Du kannst jetzt Fotos an die FF Rollhofen senden.');
+  await page.locator('#msg-overlay-close-btn').click();
+  await expect(page.locator('#photo-progress')).toHaveText('✓ Mit GitHub verbunden');
   await expect(page.locator('#photo-login')).toBeHidden();
+  await page.getByRole('button', { name: 'GitHub-Verbindung trennen' }).click();
+  await expect(page.locator('#photo-progress')).toHaveText('Nicht mit GitHub verbunden');
+  await expect(page.locator('#photo-login')).toBeVisible();
+  await expect(page.locator('#photo-token')).toBeHidden();
+  await expect(page.locator('#photo-current')).toHaveText(repo);
 });
 
 test('return in a separate tab with no verifier cannot grant access', async ({ page }) => {
   await page.goto('/#photo-return');
   await expect(page.locator('#photo-login-message')).toContainText('Wechsle zurück');
   expect(await page.evaluate(() => localStorage.getItem('ofm-photos-session'))).toBeNull();
+});
+
+test('cancelled login gives feedback and a retry instead of a token field', async ({ page }) => {
+  await page.route('https://oop-photo-login.aedjaeger.workers.dev/finish', route => route.fulfill({
+    status: 403, headers: { 'Access-Control-Allow-Origin': '*' }
+  }));
+  await page.goto('/#setup=' + repo);
+  await page.locator('#setup-confirm').click();
+  await page.evaluate(repo => {
+    localStorage.setItem('ofm-photos-login', JSON.stringify({ repo, verifier: 'v'.repeat(43), until: Date.now() + 600000 }));
+    location.hash = 'photo-return';
+  }, repo);
+  await expect(page.getByRole('dialog')).toContainText('Anmeldung nicht abgeschlossen');
+  await page.locator('#msg-overlay-close-btn').click();
+  await expect(page.locator('#photo-login')).toBeVisible();
+  await expect(page.locator('#photo-access')).toBeHidden();
+  await expect(page.locator('#photo-progress')).toHaveText('Nicht mit GitHub verbunden');
+});
+
+test('loss of network or permissions never displays a false success', async ({ page }) => {
+  let response = 503;
+  await page.route('https://api.github.com/repos/' + repo, route => route.fulfill({
+    status: response, json: { full_name: repo, permissions: { push: false } }
+  }));
+  await page.goto('/');
+  await page.locator('#intro-settings-btn').waitFor();
+  await page.evaluate(repo => {
+    localStorage.setItem('ofm-photos-repo', repo);
+    localStorage.setItem('ofm-photos-enabled', 'true');
+    localStorage.setItem('ofm-photos-session', JSON.stringify({ repo, token: 'ghu_' + 'x'.repeat(36), until: Date.now() + 600000 }));
+  }, repo);
+  await page.locator('#intro-settings-btn').click();
+  await expect(page.locator('#photo-progress')).toContainText('gerade nicht prüfbar');
+  for (const [status, message] of [[200, 'Kein Schreibzugriff'], [401, 'Nicht mit GitHub verbunden']]) {
+    response = status;
+    await page.reload();
+    await page.locator('#intro-settings-btn').click();
+    await expect(page.locator('#photo-progress')).toContainText(message);
+    await expect(page.locator('#photo-access')).toBeHidden();
+  }
+});
+
+test('open settings stop showing connected when the session expires', async ({ page }) => {
+  await page.route('https://api.github.com/repos/' + repo, route => route.fulfill({
+    json: { full_name: repo, permissions: { push: true } }
+  }));
+  await page.clock.install();
+  await page.goto('/');
+  await page.locator('#intro-settings-btn').waitFor();
+  await page.evaluate(repo => {
+    localStorage.setItem('ofm-photos-repo', repo);
+    localStorage.setItem('ofm-photos-enabled', 'true');
+    localStorage.setItem('ofm-photos-session', JSON.stringify({ repo, token: 'ghu_' + 't'.repeat(36), until: Date.now() + 60000 }));
+  }, repo);
+  await page.locator('#intro-settings-btn').click();
+  await expect(page.locator('#photo-progress')).toHaveText('✓ Mit GitHub verbunden');
+  await page.clock.fastForward(61000);
+  await expect(page.locator('#photo-progress')).toHaveText('Nicht mit GitHub verbunden');
+  await expect(page.locator('#photo-login')).toBeVisible();
+  await expect(page.locator('#photo-token')).toBeHidden();
 });

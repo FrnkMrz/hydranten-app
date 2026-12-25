@@ -260,6 +260,12 @@ export default {
         volume_placeholder: "e.g. 100"
     },
     photos: {
+        githubConnected: "Connected to GitHub",
+        githubReady: "You can now send photos to FF Rollhofen.",
+        disconnected: "Not connected to GitHub",
+        unverified: "Unable to verify GitHub access. Check your connection.",
+        noWrite: "No write access for FF Rollhofen. Check your GitHub account.",
+        disconnectGithub: "Disconnect GitHub",
         githubLogin: "Sign in with GitHub", loginFailed: "Sign-in incomplete. Please try again.", returnToApp: "Return to Hydranten Jäger to continue automatically.",
         configured: "Photo access configured",
         reset: "Reset photo setup",

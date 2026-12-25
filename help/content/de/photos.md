@@ -17,22 +17,24 @@ Du kannst den Zugang ohne Foto und ohne Änderung an der Karte einrichten. Du br
 
 1. Öffne in den Einstellungen **Fotos für meine Feuerwehr**. Tippe auf **QR-Code scannen** oder öffne den [Einrichtungslink für Rollhofen](https://hydrantenjaeger.de/#setup=ff-rollhofen/fotos-quelle). Prüfe das Ziel und tippe auf **Konfiguration übernehmen**.
 2. Tippe auf **Mit GitHub anmelden** und bestätige bei GitHub.
-3. Die App öffnet die Einstellungen wieder. **✓ Fotozugang eingerichtet** bedeutet, dass du fertig bist.
+3. Bei Erfolg erscheint **Mit GitHub verbunden**. Tippe auf **Schließen**. Du kannst jetzt Fotos an die FF Rollhofen senden.
+
+Unter **Fotos für meine Feuerwehr** zeigt **✓ Mit GitHub verbunden** den geprüften Zugang. Für Rollhofen gibt es kein Tokenfeld. Bei **Nicht mit GitHub verbunden** tippe auf **Mit GitHub anmelden**. Falls die Prüfung gerade nicht möglich ist, prüfe die Internetverbindung und öffne die Einstellungen erneut. Bei fehlendem Schreibzugriff prüfe das GitHub-Konto mit deiner Feuerwehr. **GitHub-Verbindung trennen** entfernt den Zugang auf diesem Gerät und behält die Feuerwehr.
 
 Falls Safari offen bleibt, wechsle zur ursprünglichen App zurück. Sie übernimmt den Zugang automatisch. Nach spätestens acht Stunden meldest du dich erneut an. Du musst nichts kopieren. Beim ersten erfolgreichen Wechsel ersetzt der neue Zugang den bisherigen Token auf diesem Gerät. Bei GitHub bleibt der alte Token gültig, bis du ihn widerrufst oder er abläuft.
 
-## Manuell mit Token einrichten {#manuell}
+## Andere Feuerwehren mit Token einrichten {#manuell}
 
 1. Öffne [Hydranten Jäger](https://hydrantenjaeger.de/) auf dem Handy so, wie du die App später nutzen willst. Falls du sie auf dem Home-Bildschirm installiert hast, öffne sie dort.
 2. Tippe unten auf **OSM Login** oder auf deinen **Benutzernamen**. Damit öffnest du die Einstellungen.
 3. Scrolle zu **Fotos für meine Feuerwehr** und aktiviere **Fotos an meine Feuerwehr senden**.
-4. Trage unter **Quell-Repo der Feuerwehr** das Ziel deiner Wehr ein. Für die FF Rollhofen ist das `ff-rollhofen/fotos-quelle`.
+4. Trage unter **Quell-Repo der Feuerwehr** das Ziel deiner Wehr ein.
 5. Tippe auf **GitHub-Token anlegen**. Ein Token ist ein persönlicher Zugangsschlüssel. Melde dich bei GitHub an, falls nötig.
-6. Prüfe bei GitHub **Resource owner** (für Rollhofen **ff-rollhofen**). Wähle unter **Repository access** **Only select repositories** und dort **fotos-quelle** bzw. das Repo deiner Wehr. Erlaube **Contents** und **Pull requests** jeweils **Read and write**.
+6. Prüfe bei GitHub **Resource owner**. Wähle unter **Repository access** **Only select repositories** und dort das Repo deiner Wehr. Erlaube **Contents** und **Pull requests** jeweils **Read and write**.
 7. Tippe auf **Generate token** und kopiere den Schlüssel. Wechsle zurück zur App, füge ihn unter **Token einfügen** ein und tippe auf **Foto-Einstellungen übernehmen**. Halte den Schlüssel geheim. Die App speichert ihn in diesem Browserprofil.
 
 **Daran erkennst du den Erfolg**
-Für Rollhofen erscheint **Zugang eingerichtet für ff-rollhofen/fotos-quelle.** Damit hat die App das Repo erreicht. Ob der Versand klappt, zeigt die erste Einreichung.
+Bei manueller Einrichtung erscheint **Zugang eingerichtet für** mit dem gewählten Ziel. Damit hat die App das Repo erreicht. Ob der Versand klappt, zeigt die erste Einreichung.
 
 Wähle unter **Bevorzugte Aktion** die Option **Jetzt einreichen**. Damit hebt die App den Knopf hervor. Du entscheidest bei jedem Foto selbst, ob du es sendest.
 
@@ -63,8 +65,8 @@ Die App speichert für diesen Fotoablauf nur die neu erzeugte, geschwärzte JPEG
 
 1. Nutzt du die installierte App? Öffne sie direkt. Tippe auf **OSM Login** oder deinen Namen und scrolle zu **Fotos für meine Feuerwehr**. Mit **QR-Code scannen** fotografierst du den Code. Mit **QR-Bild auswählen** öffnest du das gespeicherte Bild auf demselben Handy.
 2. Prüfe den Namen der Feuerwehr, das Quell-Repo und das Fotoverzeichnis. Tippe nur bei deinem Ziel auf **Konfiguration übernehmen**. Die App aktiviert Fotos und hebt **Jetzt einreichen** hervor. Jedes Senden bestätigst du selbst.
-3. Für Rollhofen tippe auf **Mit GitHub anmelden**. Alternativ kannst du einen Token verwenden. Füge ihn unter **Token einfügen** ein und tippe auf **Foto-Einstellungen übernehmen**. Das Repo ist bereits eingetragen.
-4. Fehlt dein persönlicher Zugang, tippe auf **GitHub-Token anlegen** und folge den GitHub-Schritten unter [Einrichtung](#manuell). Der QR-Code enthält keinen Token.
+3. Für Rollhofen tippe auf **Mit GitHub anmelden**. Bei anderen Wehren füge deinen Token unter **Token einfügen** ein und tippe auf **Foto-Einstellungen übernehmen**. Das Repo ist bereits eingetragen.
+4. Nur bei manueller Einrichtung ohne Zugang tippe auf **GitHub-Token anlegen** und folge den GitHub-Schritten unter [Einrichtung](#manuell). Der QR-Code enthält keinen Token.
 
 Die App liest das Bild lokal und braucht für die Liste registrierter Ziele Internet. Bei einem Wechsel sperren wartende Fotos die Umstellung. Nach einem bestätigten Wechsel entfernt die App den alten Token auf diesem Gerät. Die manuelle Einrichtung bleibt verfügbar.
 
@@ -76,7 +78,7 @@ Kann die App das Bild nicht öffnen, wähle eine PNG- oder JPEG-Datei. Erkennt s
 
 Nur bei manueller Einrichtung kopierst du den Token bei GitHub und wechselst in denselben Tab oder dieselbe installierte App zurück, in der du die Einrichtung begonnen hast. GitHub fügt den Token nicht automatisch ein.
 
-**✓ Fotozugang eingerichtet** bleibt beim erneuten Öffnen sichtbar. Das bedeutet, dass der Zugang gespeichert ist. Ob der Token weiterhin gültig ist und schreiben darf, zeigt erst die nächste Einreichung.
+Bei manueller Einrichtung bleibt **✓ Fotozugang eingerichtet** beim erneuten Öffnen sichtbar. Das bedeutet, dass der Zugang gespeichert ist. Ob der Token weiterhin gültig ist und schreiben darf, zeigt erst die nächste Einreichung.
 
 **Fotoeinrichtung zurücksetzen** bringt dich nach Bestätigung zurück zum QR-Scan. Nur Fotoziel, Token im Browser, Aktivierung und bevorzugte Aktion werden entfernt. Bei wartenden Fotos bleibt die Einrichtung erhalten. Deine OSM-Anmeldung und die Liste der Einreichungen bleiben bestehen. Um einen Token bei GitHub zu sperren, widerrufe ihn dort.
 

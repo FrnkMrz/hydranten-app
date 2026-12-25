@@ -1,4 +1,4 @@
-import { beginPhotoLogin, cancelPhotoLogin, clearLogin, photoToken, supportsPhotoLogin } from '../services/photo-login.js';
+import { beginPhotoLogin, cancelPhotoLogin, checkPhotoAccess, clearLogin, photoSessionExpiry, photoToken, supportsPhotoLogin } from '../services/photo-login.js';
 import { initSetup, renderSetup, PHOTO_REGISTRY } from './photo-setup.js';
 import { saveQueuedPhoto, saveQueuedPhotos, listQueuedPhotos, deleteQueuedPhotos, saveSubmission, listSubmissions } from '../services/photo-queue.js';
 import { batchRequestKey, excludePublishedSubmissionPhotos, loadActiveSubmissionPhotos, loadPublishedPhotosNear, resolveBatchRequestId, selectSubmissionBatch } from '../services/photo-limits.js';
@@ -10,6 +10,7 @@ import { icon } from './icons.js';
 const REPO_KEY = 'ofm-photos-repo';
 const TOKEN_KEY = 'ofm-photos-token';
 const MODE_KEY = 'ofm-photos-mode';
+let expiryTimer;
 
 export function calculatePhotoFitScale(imageWidth, imageHeight, viewportWidth, viewportHeight, padding = 16) {
   if (![imageWidth, imageHeight, viewportWidth, viewportHeight].every(Number.isFinite) || imageWidth <= 0 || imageHeight <= 0) return 0;
@@ -78,6 +79,7 @@ function newRequestId() {
 }
 
 export function clearPhotoSettings() {
+  clearTimeout(expiryTimer);
   clearLogin();
   for (const key of [TOKEN_KEY, REPO_KEY, MODE_KEY, 'ofm-photos-enabled']) localStorage.removeItem(key);
 }
@@ -91,7 +93,7 @@ export function renderPhotoSettings() {
       <strong id="photo-progress" role="status"></strong>
       <p id="photo-current" class="text-sm mt-1"></p>
     </div>
-    <p id="photo-login-message" role="status" class="mb-3 text-sm" hidden></p>
+    <p id="photo-login-message" role="status" class="mb-3 rounded-xl p-3 bg-white/5 text-sm" hidden></p>
     ${renderSetup()}
     <label class="flex items-start gap-3 text-sm mb-4"><input id="photo-enabled" type="checkbox" class="mt-1"><span>${t('photos.enabled')}</span></label>
     <div id="photo-settings-fields" hidden>
@@ -101,8 +103,7 @@ export function renderPhotoSettings() {
     <p class="text-xs text-ivory/45 mb-3">${t('photos.repoExample')}</p>
     </div>
     <button id="photo-login" type="button" class="hj-btn hj-btn-light w-full mb-3" hidden>${t('photos.githubLogin')}</button>
-    <details id="photo-access">
-    <summary class="mb-3 cursor-pointer">${t('photos.pasteToken')}</summary>
+    <div id="photo-access">
     <label class="block text-sm mb-1" for="photo-token">${t('photos.pasteToken')}</label>
     <input id="photo-token" class="hj-input w-full mb-3" type="password" autocomplete="off">
     <button id="photo-save-settings" class="hj-btn hj-btn-light w-full">${t('photos.saveSettings')}</button>
@@ -110,7 +111,7 @@ export function renderPhotoSettings() {
     <p class="text-xs text-ivory/55 mb-3">${t('photos.tokenHelp')}</p>
     <a id="photo-token-link" class="hj-btn hj-btn-ghost w-full mb-3" target="_blank" rel="noopener noreferrer" href="https://github.com/settings/personal-access-tokens/new?name=Hydrantenj%C3%A4ger%20Fotos&expires_in=366&contents=write&pull_requests=write">${t('photos.createToken')}</a>
     </div>
-    </details>
+    </div>
     <p id="photo-settings-status" class="mt-3 text-sm" role="status" aria-live="polite"></p>
     <div id="photo-connected" hidden>
     <button id="photo-token-delete" class="text-xs text-ivory/55 underline mt-2">${t('photos.deleteToken')}</button>
@@ -136,34 +137,74 @@ export function initPhotoSettings(element, onOpenQueue) {
   const fields = element.querySelector('#photo-settings-fields');
   const resetError = element.querySelector('#photo-reset-error');
   const login = element.querySelector('#photo-login');
+  const message = element.querySelector('#photo-login-message');
+  const progress = element.querySelector('#photo-progress');
+  const disconnect = element.querySelector('#photo-token-delete');
+  let revision = 0;
   login.onclick = async () => {
+    message.hidden = true;
     try { await beginPhotoLogin(); }
-    catch { status.textContent = t('photos.loginFailed'); }
+    catch {
+      message.hidden = false;
+      message.textContent = t('photos.loginFailed');
+      message.scrollIntoView({ block: 'center' });
+    }
   };
-  function refreshSetup() {
+  function renderConnection(result) {
+    const verified = result === 'configured';
+    progress.textContent = (verified ? '✓ ' : '') + t('photos.' + (verified ? 'githubConnected' : result));
+    progress.className = verified ? 'text-green-400' : 'text-amber-300';
+    login.hidden = (verified && !localStorage.getItem(TOKEN_KEY)) || result === 'progress.connecting';
+  }
+  function refreshSetup(verified = false) {
+    const current = ++revision;
+    clearTimeout(expiryTimer);
     const repo = localStorage.getItem(REPO_KEY);
-    const connected = Boolean(repo && photoToken());
+    const token = repo && photoToken();
+    const connected = Boolean(token);
     const pilot = supportsPhotoLogin();
-    login.hidden = !pilot || (connected && !localStorage.getItem(TOKEN_KEY));
-    const manual = element.querySelector('#photo-access');
-    manual.open = !pilot;
-    manual.querySelector('summary').hidden = !pilot;
-    const progress = element.querySelector('#photo-progress');
-    progress.textContent = connected ? '✓ ' + t('photos.configured') : pilot ? 'FF Rollhofen' : t('photos.pasteToken');
-    progress.className = connected ? 'text-green-400' : 'text-amber-300';
+    disconnect.textContent = pilot ? t('photos.disconnectGithub') : t('photos.deleteToken');
+    login.hidden = true;
+    if (pilot) {
+      renderConnection(!connected ? 'disconnected' : verified ? 'configured' : 'progress.connecting');
+      if (connected && enabledInput.checked && !verified) {
+        void checkPhotoAccess(token).then(result => {
+          if (current !== revision || !progress.isConnected || !supportsPhotoLogin()) return;
+          if (photoToken() !== token) return refreshSetup();
+          renderConnection(result);
+        });
+      }
+      const until = photoSessionExpiry();
+      if (until) expiryTimer = setTimeout(() => {
+        if (progress.isConnected) refreshSetup();
+      }, Math.max(0, until - Date.now()));
+    } else {
+      progress.textContent = connected ? '✓ ' + t('photos.configured') : t('photos.pasteToken');
+      progress.className = connected ? 'text-green-400' : 'text-amber-300';
+    }
     element.querySelector('#photo-current').textContent = repo || '';
     element.querySelector('#photo-overview').hidden = !repo || !enabledInput.checked;
     element.querySelector('#photo-import').hidden = Boolean(repo);
     element.querySelector('#photo-manual').hidden = Boolean(repo);
-    element.querySelector('#photo-access').hidden = connected;
+    element.querySelector('#photo-access').hidden = pilot || connected;
     element.querySelector('#photo-connected').hidden = !connected;
     element.querySelector('#photo-reset-row').hidden = !repo && !enabledInput.checked;
     resetError.textContent = '';
   }
+  message.addEventListener('photo-verified', () => {
+    message.hidden = true;
+    status.textContent = '';
+    tokenInput.value = '';
+    refreshSetup(true);
+  });
+  message.addEventListener('photo-refresh', () => {
+    if (supportsPhotoLogin()) refreshSetup();
+  });
   enabledInput.checked = localStorage.getItem('ofm-photos-enabled') === 'true';
   fields.hidden = !enabledInput.checked;
   enabledInput.onchange = () => {
     localStorage.setItem('ofm-photos-enabled', String(enabledInput.checked));
+    message.hidden = true;
     if (!enabledInput.checked) cancelPhotoLogin();
     fields.hidden = !enabledInput.checked;
     refreshSetup();
@@ -209,6 +250,7 @@ export function initPhotoSettings(element, onOpenQueue) {
   };
   const tokenLink = element.querySelector('#photo-token-link');
   const updateTokenLink = async () => {
+    if (supportsPhotoLogin()) return;
     const { parseRepo } = await import('../vendor/open-object-photos/redact/core.js');
     const normalized = parseRepo(repoInput.value.trim());
     const targetName = normalized?.split('/')[0] || '';
@@ -249,7 +291,8 @@ export function initPhotoSettings(element, onOpenQueue) {
     localStorage.removeItem(TOKEN_KEY);
     tokenInput.value = '';
     refreshSetup();
-    status.textContent = t('photos.tokenDeleted');
+    message.hidden = true;
+    status.textContent = supportsPhotoLogin() ? '' : t('photos.tokenDeleted');
   };
   element.querySelector('#photo-reset').onclick = async () => {
     const repo = localStorage.getItem(REPO_KEY);

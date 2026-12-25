@@ -298,6 +298,12 @@ export default {
         delete_success: "Silindi!"
     },
     photos: {
+        githubConnected: "GitHub bağlı",
+        githubReady: "Artık FF Rollhofen için fotoğraf gönderebilirsiniz.",
+        disconnected: "GitHub bağlı değil",
+        unverified: "GitHub doğrulanamadı. Bağlantınızı kontrol edin.",
+        noWrite: "FF Rollhofen için yazma izni yok. GitHub hesabınızı kontrol edin.",
+        disconnectGithub: "GitHub bağlantısını kes",
         githubLogin: "GitHub ile giriş yap", loginFailed: "Giriş tamamlanamadı. Tekrar deneyin.", returnToApp: "Otomatik olarak devam etmek için Hydranten Jäger uygulamasına dönün.",
         configured: "Fotoğraf erişimi ayarlandı",
         reset: "Fotoğraf ayarlarını sıfırla",
