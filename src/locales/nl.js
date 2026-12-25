@@ -298,6 +298,9 @@ export default {
         delete_success: "Verwijderd!"
     },
     photos: {
+        configured: "Fototoegang ingesteld",
+        reset: "Foto-instellingen resetten",
+        resetConfirm: "Doel en token van dit apparaat verwijderen? Het token blijft geldig op GitHub.",
         scan: "QR-code scannen",
         image: "QR-afbeelding kiezen",
         checkSetup: "Doel controleren…",

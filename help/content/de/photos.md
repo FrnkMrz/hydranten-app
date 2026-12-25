@@ -53,11 +53,20 @@ Die App speichert für diesen Fotoablauf nur die neu erzeugte, geschwärzte JPEG
 
 1. Nutzt du die installierte App? Öffne sie direkt. Tippe auf **OSM Login** oder deinen Namen und scrolle zu **Fotos für meine Feuerwehr**. Mit **QR-Code scannen** fotografierst du den Code. Mit **QR-Bild auswählen** öffnest du das gespeicherte Bild auf demselben Handy.
 2. Prüfe den Namen der Feuerwehr, das Quell-Repo und das Fotoverzeichnis. Tippe nur bei deinem Ziel auf **Konfiguration übernehmen**. Die App aktiviert Fotos und hebt **Jetzt einreichen** hervor. Jedes Senden bestätigst du selbst.
-3. Fehlt dein persönlicher Zugang, tippe auf **GitHub-Token anlegen** und folge den GitHub-Schritten unter [Einrichtung](#einrichten). Der QR-Code enthält keinen Token.
+3. Du hast schon einen Token? Füge ihn unter **Token einfügen** ein und tippe auf **Foto-Einstellungen übernehmen**. Das Repo ist bereits eingetragen.
+4. Fehlt dein persönlicher Zugang, tippe auf **GitHub-Token anlegen** und folge den GitHub-Schritten unter [Einrichtung](#einrichten). Der QR-Code enthält keinen Token.
 
 Die App liest das Bild lokal und braucht für die Liste registrierter Ziele Internet. Bei einem Wechsel sperren wartende Fotos die Umstellung. Nach einem bestätigten Wechsel entfernt die App den alten Token auf diesem Gerät. Die manuelle Einrichtung bleibt verfügbar.
 
 Kann die App das Bild nicht öffnen, wähle eine PNG- oder JPEG-Datei. Erkennt sie keinen Code, fotografiere ihn vollständig mit weißem Rand. Bei einem unbekannten Ziel prüfe den Einrichtungslink mit deiner Feuerwehr.
+
+## Fotozugang prüfen oder neu beginnen {#reset}
+
+Kopiere den Token bei GitHub und wechsle in denselben Tab oder dieselbe installierte App zurück, in der du die Einrichtung begonnen hast. GitHub fügt den Token nicht automatisch ein.
+
+**✓ Fotozugang eingerichtet** bleibt beim erneuten Öffnen sichtbar. Das bedeutet, dass der Zugang gespeichert ist. Ob der Token weiterhin gültig ist und schreiben darf, zeigt erst die nächste Einreichung.
+
+**Fotoeinrichtung zurücksetzen** bringt dich nach Bestätigung zurück zum QR-Scan. Nur Fotoziel, Token im Browser, Aktivierung und bevorzugte Aktion werden entfernt. Bei wartenden Fotos bleibt die Einrichtung erhalten. Deine OSM-Anmeldung und die Liste der Einreichungen bleiben bestehen. Um einen Token bei GitHub zu sperren, widerrufe ihn dort.
 
 ## Sammlung und Einreichen {#sammlung}
 
@@ -72,7 +81,7 @@ Der Link **Meine Fotos** öffnet die OOP-Verwaltungsseite. Dort kannst du eine E
 ## Wenn etwas nicht klappt {#probleme}
 
 - **Kein Zugriff:** Prüfe Repo-Auswahl, Token-Rechte und eine mögliche Freigabe durch die Organisation.
-- **Token abgelaufen:** Erstelle bei GitHub einen neuen Token und übernimm ihn in den Einstellungen.
+- **Token abgelaufen:** Tippe auf **Token verwerfen**. Erstelle bei GitHub einen neuen Token und übernimm ihn in den Einstellungen.
 - **Offline:** Lege das Foto in die Sammlung und reiche es später ein.
 - **Unklar, ob gesendet:** Öffne den gespeicherten Pull-Request-Link, bevor du erneut sendest.
 - **Foto löschen:** Öffne die Sammlung und lösche den Eintrag. Ein bereits eingereichter Pull Request muss in GitHub geschlossen werden.

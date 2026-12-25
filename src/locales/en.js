@@ -260,6 +260,9 @@ export default {
         volume_placeholder: "e.g. 100"
     },
     photos: {
+        configured: "Photo access configured",
+        reset: "Reset photo setup",
+        resetConfirm: "Remove the photo destination and token from this device and start again? The token remains valid on GitHub.",
         scan: "Scan QR code",
         image: "Choose QR image",
         checkSetup: "Checking destination …",

@@ -48,11 +48,20 @@ Open your brigade’s setup link on your phone or scan its code with your phone 
 
 1. Using the installed app? Open it directly, tap **OSM Login** or your name, then scroll to **Photos for my brigade**. Use **Scan QR code** to photograph the code or **Choose QR image** for a saved image.
 2. Check the brigade, source repository and directory. Tap **Apply settings** only for your own destination. This enables photos and highlights **Submit now**. You still confirm each submission.
-3. If you need access, tap **Create a GitHub token** and follow the [GitHub steps](#einrichten). The code contains no token.
+3. Already have a token? Use **Paste token** and tap **Save photo settings**. The repository is already filled in.
+4. If you need access, tap **Create a GitHub token** and follow the [GitHub steps](#einrichten). The code contains no token.
 
 The image is read locally. Checking registered destinations requires internet access. Pending photos block switching. Confirming a switch removes the old token on this device. Manual setup remains available.
 
 If the image cannot be opened, choose a PNG or JPEG file. If no code is detected, include its white border in the picture. If the destination is missing from the registry, check the setup link with your brigade.
+
+## Check access or start again {#reset}
+
+Copy the token on GitHub and switch back to the same browser tab or installed app where you started setup. GitHub does not paste it automatically.
+
+**✓ Photo access configured** remains visible when you return. It confirms the saved settings. Your next submission checks whether the token is still valid and has write access.
+
+Confirm **Reset photo setup** to return to the QR scanner. This clears just the destination, local token, photo toggle and preferred action. Pending photos block a reset. Your OSM login and submission history remain intact. To revoke the token on GitHub, do so there.
 
 ## Collection and submission {#sammlung}
 
@@ -67,7 +76,7 @@ The **My photos** link opens the OOP management page. You can withdraw or delete
 ## Troubleshooting {#probleme}
 
 - **No access:** Check the repository, token permissions and any organization approval.
-- **Expired token:** Create a replacement token at GitHub and save it in Settings.
+- **Expired token:** Tap **Discard token**. Create a replacement token at GitHub and save it in Settings.
 - **Offline:** Save the photo to the collection and submit it later.
 - **Unclear whether it was sent:** Open the saved pull request link before submitting again.
 - **Delete a photo:** Remove it from the collection. Close an already submitted pull request in GitHub.

@@ -298,6 +298,9 @@ export default {
         delete_success: "Supprimé !"
     },
     photos: {
+        configured: "Accès photo configuré",
+        reset: "Réinitialiser les photos",
+        resetConfirm: "Retirer la destination et le jeton de cet appareil ? Le jeton reste valide sur GitHub.",
         scan: "Scanner le QR code",
         image: "Choisir une image QR",
         checkSetup: "Vérification…",

@@ -298,6 +298,9 @@ export default {
         delete_success: "Obrisano!"
     },
     photos: {
+        configured: "Pristup fotografijama postavljen",
+        reset: "Poništi postavke fotografija",
+        resetConfirm: "Ukloniti odredište i token s uređaja? Token ostaje valjan na GitHubu.",
         scan: "Skeniraj QR kod",
         image: "Odaberi QR sliku",
         checkSetup: "Provjera…",

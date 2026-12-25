@@ -77,22 +77,38 @@ export function renderPhotoSettings() {
   return `<section class="hj-card w-full max-w-sm p-5 mt-5 text-left" aria-labelledby="photo-settings-title">
     <h2 id="photo-settings-title" class="hj-wordmark text-xl mb-3">${t('photos.title')}</h2>
     <a class="text-xs underline text-ivory/70 inline-block mb-4" href="${lang === 'de' ? '/help/photos/' : '/help/en/photos/'}">${t('photos.help')}</a>
+    <div id="photo-overview" class="mb-4 rounded-xl p-3 bg-white/5 break-words" hidden>
+      <strong id="photo-progress" role="status"></strong>
+      <p id="photo-current" class="text-sm mt-1"></p>
+    </div>
     ${renderSetup()}
     <label class="flex items-start gap-3 text-sm mb-4"><input id="photo-enabled" type="checkbox" class="mt-1"><span>${t('photos.enabled')}</span></label>
     <div id="photo-settings-fields" hidden>
+    <div id="photo-manual">
     <label class="block text-sm mb-1" for="photo-repo">${t('photos.repo')}</label>
     <input id="photo-repo" class="hj-input w-full mb-1" autocomplete="url">
     <p class="text-xs text-ivory/45 mb-3">${t('photos.repoExample')}</p>
-    <p class="text-xs text-ivory/55 mb-3">${t('photos.tokenHelp')}</p>
-    <a id="photo-token-link" class="hj-btn hj-btn-ghost w-full mb-3" target="_blank" rel="noopener noreferrer" href="https://github.com/settings/personal-access-tokens/new?name=Hydrantenj%C3%A4ger%20Fotos&expires_in=366&contents=write&pull_requests=write">${t('photos.createToken')}</a>
+    </div>
+    <div id="photo-access">
     <label class="block text-sm mb-1" for="photo-token">${t('photos.pasteToken')}</label>
     <input id="photo-token" class="hj-input w-full mb-3" type="password" autocomplete="off">
     <button id="photo-save-settings" class="hj-btn hj-btn-light w-full">${t('photos.saveSettings')}</button>
-    <button id="photo-token-delete" class="text-xs text-ivory/55 underline mt-2">${t('photos.deleteToken')}</button>
+    <div class="mt-4">
+    <p class="text-xs text-ivory/55 mb-3">${t('photos.tokenHelp')}</p>
+    <a id="photo-token-link" class="hj-btn hj-btn-ghost w-full mb-3" target="_blank" rel="noopener noreferrer" href="https://github.com/settings/personal-access-tokens/new?name=Hydrantenj%C3%A4ger%20Fotos&expires_in=366&contents=write&pull_requests=write">${t('photos.createToken')}</a>
+    </div>
+    </div>
     <p id="photo-settings-status" class="mt-3 text-sm" role="status" aria-live="polite"></p>
+    <div id="photo-connected" hidden>
+    <button id="photo-token-delete" class="text-xs text-ivory/55 underline mt-2">${t('photos.deleteToken')}</button>
+    </div>
     <label class="block text-sm mt-4" for="photo-mode">${t('photos.preferredAction')}</label>
     <select id="photo-mode" class="hj-input w-full"><option value="queue">${t('photos.save')}</option><option value="direct">${t('photos.submit')}</option></select>
     <button id="photo-queue-open" class="hj-btn hj-btn-ghost w-full mt-4">${t('photos.openQueue')}</button>
+    </div>
+    <div id="photo-reset-row" class="mt-5" hidden>
+      <button id="photo-reset" type="button" class="hj-btn hj-btn-ghost w-full">${t('photos.reset')}</button>
+      <p id="photo-reset-error" role="alert" class="text-sm"></p>
     </div>
   </section>`;
 }
@@ -105,11 +121,28 @@ export function initPhotoSettings(element, onOpenQueue) {
   const status = element.querySelector('#photo-settings-status');
   const enabledInput = element.querySelector('#photo-enabled');
   const fields = element.querySelector('#photo-settings-fields');
+  const resetError = element.querySelector('#photo-reset-error');
+  function refreshSetup() {
+    const repo = localStorage.getItem(REPO_KEY);
+    const connected = Boolean(repo && localStorage.getItem(TOKEN_KEY));
+    const progress = element.querySelector('#photo-progress');
+    progress.textContent = connected ? '✓ ' + t('photos.configured') : t('photos.pasteToken');
+    progress.className = connected ? 'text-green-400' : 'text-amber-300';
+    element.querySelector('#photo-current').textContent = repo || '';
+    element.querySelector('#photo-overview').hidden = !repo || !enabledInput.checked;
+    element.querySelector('#photo-import').hidden = Boolean(repo);
+    element.querySelector('#photo-manual').hidden = Boolean(repo);
+    element.querySelector('#photo-access').hidden = connected;
+    element.querySelector('#photo-connected').hidden = !connected;
+    element.querySelector('#photo-reset-row').hidden = !repo && !enabledInput.checked;
+    resetError.textContent = '';
+  }
   enabledInput.checked = localStorage.getItem('ofm-photos-enabled') === 'true';
   fields.hidden = !enabledInput.checked;
   enabledInput.onchange = () => {
     localStorage.setItem('ofm-photos-enabled', String(enabledInput.checked));
     fields.hidden = !enabledInput.checked;
+    refreshSetup();
     if (enabledInput.checked) void updateTokenLink();
   };
   repoInput.value = localStorage.getItem(REPO_KEY) || '';
@@ -142,7 +175,9 @@ export function initPhotoSettings(element, onOpenQueue) {
       localStorage.setItem(TOKEN_KEY, token);
       localStorage.setItem(MODE_KEY, modeInput.value);
       tokenInput.value = '';
+      refreshSetup();
       status.textContent = t('photos.accessReady').replace('{repo}', normalizedRepo);
+      element.querySelector('#photo-overview').scrollIntoView({ block: 'center' });
     } catch (error) {
       status.textContent = error.message || t('photos.noConnection');
     }
@@ -161,6 +196,8 @@ export function initPhotoSettings(element, onOpenQueue) {
     tokenLink.href = url.href;
   };
   repoInput.oninput = () => { void updateTokenLink(); };
+  refreshSetup();
+  if (repoInput.value) void updateTokenLink();
   initSetup(element, (repo, switching) => {
     if (switching || !localStorage.getItem(REPO_KEY)) localStorage.removeItem(TOKEN_KEY);
     localStorage.setItem(REPO_KEY, repo);
@@ -171,9 +208,9 @@ export function initPhotoSettings(element, onOpenQueue) {
     enabledInput.checked = true;
     enabledInput.onchange();
     const connected = localStorage.getItem(TOKEN_KEY);
-    status.textContent = t(connected ? 'photos.targetSaved' : 'photos.needToken').replace('{repo}', repo);
+    status.textContent = '';
     if (switching) queueButton.textContent = t('photos.openQueue');
-    requestAnimationFrame(() => (connected ? status : tokenLink).scrollIntoView({ block: 'center' }));
+    requestAnimationFrame(() => (connected ? element.querySelector('#photo-overview') : tokenInput).scrollIntoView({ block: 'center' }));
   });
   const queueButton = element.querySelector('#photo-queue-open');
   void listQueuedPhotos(localStorage.getItem(REPO_KEY)).then((queued) => {
@@ -182,7 +219,29 @@ export function initPhotoSettings(element, onOpenQueue) {
   element.querySelector('#photo-token-delete').onclick = () => {
     localStorage.removeItem(TOKEN_KEY);
     tokenInput.value = '';
+    refreshSetup();
     status.textContent = t('photos.tokenDeleted');
+  };
+  element.querySelector('#photo-reset').onclick = async () => {
+    const repo = localStorage.getItem(REPO_KEY);
+    if (!window.confirm(t('photos.resetConfirm'))) return;
+    try {
+      const queued = await listQueuedPhotos(repo);
+      if (!element.isConnected || repo !== localStorage.getItem(REPO_KEY)) return;
+      if (queued.length) {
+        resetError.textContent = t('photos.repoHasPending').replace('{count}', queued.length).replace('{repo}', repo);
+        return;
+      }
+      for (const key of [TOKEN_KEY, REPO_KEY, MODE_KEY, 'ofm-photos-enabled']) localStorage.removeItem(key);
+      repoInput.value = tokenInput.value = status.textContent = '';
+      modeInput.value = 'queue';
+      enabledInput.checked = false;
+      fields.hidden = true;
+      queueButton.textContent = t('photos.openQueue');
+      refreshSetup();
+      void updateTokenLink();
+      element.querySelector('#setup-scan').focus();
+    } catch { resetError.textContent = t('photos.setupFailed'); }
   };
   modeInput.onchange = () => localStorage.setItem(MODE_KEY, modeInput.value);
   element.querySelector('#photo-queue-open').onclick = onOpenQueue;

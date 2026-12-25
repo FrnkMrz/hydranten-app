@@ -298,6 +298,9 @@ export default {
         delete_success: "削除しました！"
     },
     photos: {
+        configured: "写真のアクセス設定済み",
+        reset: "写真設定をリセット",
+        resetConfirm: "この端末から送信先とトークンを削除しますか？GitHub のトークンは有効なままです。",
         scan: "QRコードをスキャン",
         image: "QR画像を選択",
         checkSetup: "確認中…",

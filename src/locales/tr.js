@@ -298,6 +298,9 @@ export default {
         delete_success: "Silindi!"
     },
     photos: {
+        configured: "Fotoğraf erişimi ayarlandı",
+        reset: "Fotoğraf ayarlarını sıfırla",
+        resetConfirm: "Hedef ve belirteç cihazdan kaldırılsın mı? Belirteç GitHub’da geçerli kalır.",
         scan: "QR kodunu tara",
         image: "QR görseli seç",
         checkSetup: "Hedef denetleniyor…",
