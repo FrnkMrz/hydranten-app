@@ -4,10 +4,12 @@ Die Foto-Funktion verwendet das Format und die Bearbeitungs-/Einreichungsmodule 
 [open-object-photos](https://github.com/FrnkMrz/open-object-photos). Die vendorte Quelle ist im Ordner
 `src/vendor/open-object-photos/README.md` samt vollständiger Commit-SHA vermerkt.
 
+[Schnellstart für das Handy](../help/content/de/photos.md) · [Offene Aufgaben und Praxistest](../planung/foto-naechste-schritte.md)
+
 ## Abhängigkeiten
 
 - OOP `via` ist in [PR #39](https://github.com/FrnkMrz/open-object-photos/pull/39) gemergt.
-- Der OOP-Wiederaufnahmevertrag (`requestId`) ist in [Draft-PR #40](https://github.com/FrnkMrz/open-object-photos/pull/40) vorgeschlagen. Die App verwendet den Stand aus dessen Branch, bis der PR gemergt ist.
+- Der OOP-Wiederaufnahmevertrag (`requestId`) ist in [PR #40](https://github.com/FrnkMrz/open-object-photos/pull/40) gemergt. Der in der App verwendete Quellstand ist in der Modul-README festgehalten.
 - OpenFireMap ordnet Zisternenfotos seit [PR #322](https://github.com/FrnkMrz/OpenFireMapV2/pull/322) zu.
 
 Ein lokaler Checkout von `open-object-photos` muss neben dem App-Repo liegen. `node scripts/sync-oop.mjs <commit>`

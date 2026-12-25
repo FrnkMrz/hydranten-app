@@ -9,20 +9,35 @@ order: 9
 languages: de, en
 ---
 
-## Kurzablauf {#ablauf}
+## Zu Hause einrichten {#einrichten}
 
-Öffne ein vorhandenes Objekt auf der Karte und wähle **Foto für die Feuerwehr**. Oder nutze die Fotoaktion nach einem erfolgreichen OSM-Upload. Fotografiere das Objekt, schwärze Personen, Kennzeichen und Adressen und bestätige die Prüfliste. Du kannst das bereinigte Foto zunächst in der Sammlung ablegen oder es direkt als Pull Request einreichen.
+Du kannst den Zugang ohne Foto und ohne Änderung an der Karte einrichten. Du brauchst Internet und ein GitHub-Konto mit Schreibzugriff auf das registrierte Eingangsrepo deiner Feuerwehr. Dafür musst du dich bei OpenStreetMap nicht anmelden.
 
-Die Feuerwehr prüft den Pull Request. Erst nach Freigabe und Veröffentlichung erscheint das Foto im Fotoverzeichnis und in OpenFireMap. Das Hochladen eines Hydranten nach OpenStreetMap und das Einreichen eines Fotos sind getrennte Schritte.
+1. Öffne [Hydranten Jäger](https://hydrantenjaeger.de/) auf dem Handy so, wie du die App später nutzen willst. Falls du sie auf dem Home-Bildschirm installiert hast, öffne sie dort.
+2. Tippe unten auf **OSM Login** oder auf deinen **Benutzernamen**. Damit öffnest du die Einstellungen.
+3. Scrolle zu **Fotos für meine Feuerwehr** und aktiviere **Fotos an meine Feuerwehr senden**.
+4. Trage unter **Quell-Repo der Feuerwehr** das Ziel deiner Wehr ein. Für die FF Rollhofen ist das `ff-rollhofen/fotos-quelle`.
+5. Tippe auf **GitHub-Token anlegen**. Ein Token ist ein persönlicher Zugangsschlüssel. Melde dich bei GitHub an, falls nötig.
+6. Prüfe bei GitHub **Resource owner** (für Rollhofen **ff-rollhofen**). Wähle unter **Repository access** **Only select repositories** und dort **fotos-quelle** bzw. das Repo deiner Wehr. Erlaube **Contents** und **Pull requests** jeweils **Read and write**.
+7. Tippe auf **Generate token** und kopiere den Schlüssel. Wechsle zurück zur App, füge ihn unter **Token einfügen** ein und tippe auf **Foto-Einstellungen übernehmen**. Halte den Schlüssel geheim. Die App speichert ihn in diesem Browserprofil.
 
-## Einmal einrichten {#einrichten}
+**Daran erkennst du den Erfolg**
+Für Rollhofen erscheint **Zugang eingerichtet für ff-rollhofen/fotos-quelle.** Damit hat die App das Repo erreicht. Ob der Versand klappt, zeigt die erste Einreichung.
 
-1. Öffne **Einstellungen** und aktiviere **Fotos für meine Feuerwehr**.
-2. Trage das Quell-Repo im Format `konto/repo` ein.
-3. Lege bei GitHub einen Fine-grained-Token an. Wähle nur das Quell-Repo und gib **Contents** und **Pull requests** die Rechte **Read and write**. Bei einem Organisations-Repo muss die Organisation den Token erlauben.
-4. Füge den Token in der App ein und übernimm die Einstellungen. Der Token bleibt lokal in diesem Browserprofil. Er wird nie in einen Link geschrieben.
+Wähle unter **Bevorzugte Aktion** die Option **Jetzt einreichen**. Damit hebt die App den Knopf hervor. Du entscheidest bei jedem Foto selbst, ob du es sendest.
 
-Verwende nur ein Quell-Repo pro Gerät. Wenn du das Repo änderst, werden wartende Fotos weiterhin dem bisherigen Repo zugeordnet.
+Öffne **Sammlung und Einreichungen** und prüfe das angezeigte Ziel. **Hier kannst du für heute aufhören.** Bis hierhin hast du kein Foto hochgeladen.
+
+Fehlt die Organisation oder das Repo bei GitHub? Prüfe dein GitHub-Konto und lass die Feuerwehr den Zugriff oder den Token freigeben. [Hilfe von GitHub](https://docs.github.com/de/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)
+
+## Erstes Foto vor Ort {#ablauf}
+
+1. Tippe auf der Karte auf den vorhandenen Hydranten und dann auf **Foto für die Feuerwehr**. Erlaube Kamera und Standort und fotografiere den Hydranten.
+2. Schwärze sensible Stellen, prüfe die Liste und bestätige die Bildrechte.
+3. Tippe auf **Jetzt einreichen**. Ohne Netz bleibt das Foto in der Sammlung. Sende es später von dort.
+4. Unter **Sammlung und Einreichungen** findest du nach erfolgreichem Versand die Nummer des Pull Requests. Das ist die Einreichung zur Prüfung durch die Feuerwehr.
+
+Bei einem neuen Hydranten kannst du nach dem erfolgreichen OSM-Upload über **Foto für die Feuerwehr** das bereits aufgenommene Bild verwenden. Erst nach Freigabe und Veröffentlichung erscheint ein eingereichtes Foto im Verzeichnis und in OpenFireMap.
 
 ## Foto vorbereiten {#schwaerzen}
 

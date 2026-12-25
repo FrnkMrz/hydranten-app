@@ -1,11 +1,17 @@
-# 🚒 Hydranten Jäger - Anleitun
+# 🚒 Hydranten Jäger - Anleitung
 
 **🌐 Live App:** [https://hydrantenjaeger.de](https://hydrantenjaeger.de)
 
 Willkommen beim **Hydranten Jäger**!
 Diese App hilft dir dabei, schnell und einfach Hydranten für **OpenStreetMap (OSM)** zu erfassen.
 
-## 1. Voraussetzungen
+## Feuerwehrfotos auf dem Handy
+
+[Fotozugang zu Hause einrichten](help/content/de/photos.md) · [Anleitung auf dem Handy öffnen](https://hydrantenjaeger.de/help/photos/)
+
+Tippe unten auf **OSM Login** oder deinen Namen. Unter **Fotos für meine Feuerwehr** kannst du den Zugang zum Eingangsrepo einrichten. Dafür brauchst du kein Testfoto.
+
+## 1. Voraussetzungen für OpenStreetMap
 
 Du benötigst ein kostenloses Konto bei **OpenStreetMap**.
 Falls du noch keines hast, kannst du dich hier registrieren: [www.openstreetmap.org/user/new](https://www.openstreetmap.org/user/new)

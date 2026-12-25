@@ -71,3 +71,32 @@ test('opens the photo editor from the main photo-object flow with the full image
   expect(bounds.right).toBeLessThanOrEqual(bounds.viewportRight);
   await expect(page.getByRole('heading', { name: 'Review and redact photo' })).toBeVisible();
 });
+
+test('sets up brigade photos from the German start screen without uploading', async ({ page }) => {
+  const repo = 'test-wehr/fotos-quelle';
+  const calls = [];
+  await page.addInitScript(() => {
+    localStorage.setItem('language', 'de');
+    localStorage.setItem('intro_seen', 'true');
+  });
+  await page.route('https://api.github.com/**', route => {
+    calls.push([route.request().method(), route.request().url()]);
+    return route.fulfill({ json: { full_name: repo } });
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'OSM Login' }).click();
+  await expect(page.locator('#photo-repo')).toBeHidden();
+  await page.getByLabel('Fotos an meine Feuerwehr senden').check();
+  await page.getByLabel('Quell-Repo der Feuerwehr').fill(repo);
+  await expect(page.getByRole('link', { name: 'GitHub-Token anlegen' })).toHaveAttribute('href', /target_name=test-wehr/);
+  await page.getByLabel('Token einfügen').fill('github_pat_' + 'x'.repeat(30));
+  await page.getByRole('button', { name: 'Foto-Einstellungen übernehmen' }).click();
+  await expect(page.getByText('Zugang eingerichtet für ' + repo + '.')).toBeVisible();
+  await page.getByLabel('Bevorzugte Aktion').selectOption({ label: 'Jetzt einreichen' });
+  await page.reload();
+  await page.getByRole('button', { name: 'OSM Login' }).click();
+  await expect(page.getByLabel('Bevorzugte Aktion')).toHaveValue('direct');
+  await page.getByRole('button', { name: /Sammlung und Einreichungen/ }).click();
+  await expect(page.getByText('Ziel: ' + repo)).toBeVisible();
+  expect(calls).toEqual([['GET', 'https://api.github.com/repos/' + repo]]);
+});
