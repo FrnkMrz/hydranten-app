@@ -299,6 +299,7 @@ export default {
         delete_success: "Smazáno!"
     },
     photos: {
+        chooseBrigade: "Vybrat hasičský sbor",
         configured: "Přístup k fotkám nastaven",
         reset: "Obnovit nastavení fotek",
         resetConfirm: "Odstranit cíl a token ze zařízení? Token na GitHubu zůstane platný.",

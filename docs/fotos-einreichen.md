@@ -51,3 +51,7 @@ Beide QR-Eingaben verwenden `src/services/qr-image.js`. Die Datei bleibt bis zum
 ## Status und Neustart
 
 Die Anzeige „Fotozugang eingerichtet“ beruht auf lokal gespeichertem Repo und Token bei aktivierter Funktion. Sie löst keine zusätzliche GitHub-Abfrage aus. Nach dem Import bleibt nur das Tokenfeld zur Eingabe. „Token verwerfen“ behält das Ziel. Der bestätigte Reset entfernt ausschließlich die vier Fotoeinstellungen aus localStorage und blockiert bei wartenden Bildern im aktuellen Repo. IndexedDB, OSM-Zugang und GitHub selbst bleiben unverändert.
+
+## Bildschirmfotos und Feuerwehrauswahl
+
+Der Scanner prüft eine lokale Darstellung mit maximal 800 Pixeln an der längsten Seite. Bei größeren Bildern ohne Treffer versucht er bis zu 1600 Pixel, um kleine Codes zu erhalten. Die manuelle Auswahl registrierter Feuerwehren nutzt denselben Bestätigungsdialog und dieselbe Prüfung auf wartende Bilder wie der Import. Erst ein Tipp auf „Feuerwehr auswählen“ lädt die Liste nach einem fehlgeschlagenen Bildscan. Testeinträge und nicht eindeutige oder ungültige Repo-Zuordnungen werden ausgeblendet.

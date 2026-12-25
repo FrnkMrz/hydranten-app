@@ -298,6 +298,7 @@ export default {
         delete_success: "Silindi!"
     },
     photos: {
+        chooseBrigade: "İtfaiye birimini seç",
         configured: "Fotoğraf erişimi ayarlandı",
         reset: "Fotoğraf ayarlarını sıfırla",
         resetConfirm: "Hedef ve belirteç cihazdan kaldırılsın mı? Belirteç GitHub’da geçerli kalır.",

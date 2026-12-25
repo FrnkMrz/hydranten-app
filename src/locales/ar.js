@@ -297,6 +297,7 @@ export default {
         delete_success: "تم الحذف!"
     },
     photos: {
+        chooseBrigade: "اختيار فرقة الإطفاء",
         configured: "تم إعداد الوصول إلى الصور",
         reset: "إعادة ضبط إعدادات الصور",
         resetConfirm: "إزالة الوجهة والرمز من الجهاز؟ يظل الرمز صالحًا على GitHub.",

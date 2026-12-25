@@ -298,6 +298,7 @@ export default {
         delete_success: "已删除！"
     },
     photos: {
+        chooseBrigade: "选择消防队",
         configured: "照片访问已设置",
         reset: "重置照片设置",
         resetConfirm: "从此设备移除目标和令牌并重新开始？令牌在 GitHub 上仍然有效。",

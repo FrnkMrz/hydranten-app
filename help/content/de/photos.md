@@ -49,6 +49,8 @@ Die App speichert für diesen Fotoablauf nur die neu erzeugte, geschwärzte JPEG
 
 ## Mit QR-Code oder Link einrichten {#qr}
 
+**Ohne QR-Code** kannst du direkt unter **Fotos für meine Feuerwehr** auf **Feuerwehr auswählen** tippen. Wähle deine Wehr, prüfe das angezeigte Ziel und tippe auf **Konfiguration übernehmen**. Jetzt brauchst du nur noch deinen persönlichen Token. Die Auswahl erscheint auch, wenn die App im Bild keinen Code erkennt.
+
 Öffne den Einrichtungslink deiner Feuerwehr auf dem Handy oder scanne den Code mit der Handykamera. Für die FF Rollhofen gibt es den [Einrichtungslink für Rollhofen](https://hydrantenjaeger.de/#setup=ff-rollhofen/fotos-quelle).
 
 1. Nutzt du die installierte App? Öffne sie direkt. Tippe auf **OSM Login** oder deinen Namen und scrolle zu **Fotos für meine Feuerwehr**. Mit **QR-Code scannen** fotografierst du den Code. Mit **QR-Bild auswählen** öffnest du das gespeicherte Bild auf demselben Handy.

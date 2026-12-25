@@ -298,6 +298,7 @@ export default {
         delete_success: "Obrisano!"
     },
     photos: {
+        chooseBrigade: "Odaberi vatrogasnu postrojbu",
         configured: "Pristup fotografijama postavljen",
         reset: "Poništi postavke fotografija",
         resetConfirm: "Ukloniti odredište i token s uređaja? Token ostaje valjan na GitHubu.",

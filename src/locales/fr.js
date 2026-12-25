@@ -298,6 +298,7 @@ export default {
         delete_success: "Supprimé !"
     },
     photos: {
+        chooseBrigade: "Choisir le corps de pompiers",
         configured: "Accès photo configuré",
         reset: "Réinitialiser les photos",
         resetConfirm: "Retirer la destination et le jeton de cet appareil ? Le jeton reste valide sur GitHub.",

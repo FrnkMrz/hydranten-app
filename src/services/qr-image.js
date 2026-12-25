@@ -1,6 +1,14 @@
 // Keep the original file selected until both decoding paths have finished.
 async function scan(source, width, height, jsQR) {
-  const scale = Math.min(1, 1600 / Math.max(width, height));
+  // Screen photos can have a fine pixel grid that interferes with detection.
+  // Try a smaller rendering first, then retain detail for distant codes.
+  const longest = Math.max(width, height);
+  const first = await scanAtScale(source, width, height, Math.min(1, 800 / longest), jsQR);
+  if (first || longest <= 800) return first;
+  return scanAtScale(source, width, height, Math.min(1, 1600 / longest), jsQR);
+}
+
+async function scanAtScale(source, width, height, scale, jsQR) {
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(width * scale);
   canvas.height = Math.round(height * scale);
