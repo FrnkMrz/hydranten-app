@@ -223,14 +223,14 @@ export async function submitPhotos({
     const response = await get(`/pulls?${query}`, 'vorhandene Einreichung suchen');
     return Array.isArray(response.data) ? response.data.find((pull) => pull.head?.ref === branch) ?? null : null;
   };
-  const priorPull = await findPullRequest();
-  if (priorPull) {
+  // A branch or a PR number alone does not confirm which files arrived.
+  async function reconcile(priorPull) {
     progress(`Einreichung #${priorPull.number} wiedergefunden …`);
     const pullFiles = new Set();
     for (let page = 1; page <= 30; page++) {
       const result = await get(`/pulls/${priorPull.number}/files?per_page=100&page=${page}`, 'Dateiliste der Einreichung lesen');
       if (!Array.isArray(result.data)) throw new SubmitError('GitHub hat keine gültige Dateiliste für die vorhandene Einreichung geliefert.');
-      for (const file of result.data) if (typeof file?.filename === 'string') pullFiles.add(file.filename);
+      for (const file of result.data) if (typeof file?.filename === 'string' && file.status !== 'removed') pullFiles.add(file.filename);
       if (result.data.length < 100) break;
       if (page === 30) throw new SubmitError('Die Dateiliste der vorhandenen Einreichung ist zu groß zum sicheren Wiederaufnehmen.');
     }
@@ -247,6 +247,9 @@ export async function submitPhotos({
       resumed: true
     };
   }
+
+  const priorPull = await findPullRequest();
+  if (priorPull) return reconcile(priorPull);
 
   // Schon vorhandene Dateien (gleicher Name = gleicher Inhalt, der Name enthält eine Prüfsumme) auslassen.
   const tree = await get(`/git/trees/${baseTree}?recursive=1`, 'Dateiliste lesen');
@@ -321,10 +324,9 @@ export async function submitPhotos({
   if (!pr.ok) {
     // The PR may exist even when the response was lost or GitHub returned a duplicate-head error.
     const recovered = await findPullRequest().catch(() => null);
-    if (recovered) {
-      return { url: recovered.html_url, number: recovered.number, branch, added: sent.map((f) => f.name), existing, state: recovered.state, merged: Boolean(recovered.merged_at), resumed: true };
-    }
+    if (recovered) return reconcile(recovered);
     throw pr.fail();
   }
+  if (branchExists) return reconcile(pr.data);
   return { url: pr.data.html_url, number: pr.data.number, branch, added: sent.map((f) => f.name), existing, state: pr.data.state, merged: Boolean(pr.data.merged_at), resumed: false };
 }

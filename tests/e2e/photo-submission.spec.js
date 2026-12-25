@@ -1,7 +1,9 @@
+import { mockDelivery, repo as exerciseRepo } from './photo-delivery.js';
 import { test, expect } from '@playwright/test';
 
 test('opens the photo editor from the main photo-object flow with the full image in view', async ({ page, context, browserName }) => {
   test.skip(browserName !== 'chromium', 'The canvas-backed camera stream is supported in Chromium.');
+  const calls = await mockDelivery(page);
   await context.grantPermissions(['geolocation', 'camera']);
   await page.addInitScript(() => {
     localStorage.setItem('language', 'en');
@@ -26,6 +28,11 @@ test('opens the photo editor from the main photo-object flow with the full image
 
   await page.goto('/');
   await page.waitForFunction(() => typeof window.dispatchEvent === 'function' && document.querySelector('#app'));
+  await page.evaluate(repo => {
+    localStorage.setItem('ofm-photos-repo', repo);
+    localStorage.setItem('ofm-photos-enabled', 'true');
+    localStorage.setItem('ofm-photos-token', 'github_pat_' + 't'.repeat(40));
+  }, exerciseRepo);
   await page.evaluate(() => window.dispatchEvent(new CustomEvent('hj-photo-object', { detail: { kind: 'fire_hydrant' } })));
   await expect(page.locator('#capture-btn')).toBeVisible();
   await page.waitForFunction(() => document.querySelector('#camera-feed')?.videoWidth > 0);
@@ -70,6 +77,16 @@ test('opens the photo editor from the main photo-object flow with the full image
   expect(bounds.left).toBeGreaterThanOrEqual(bounds.viewportLeft);
   expect(bounds.right).toBeLessThanOrEqual(bounds.viewportRight);
   await expect(page.getByRole('heading', { name: 'Review and redact photo' })).toBeVisible();
+  await expect(page.locator('#photo-edit-target')).toContainText(exerciseRepo);
+  await page.locator('#photo-direct-save').click();
+  expect(calls.blobs).toBe(0);
+  for (const box of await page.locator('.photo-check, #photo-rights').all()) await box.check();
+  await page.locator('#photo-direct-save').click();
+  await expect(page.locator('#photo-edit-status')).toContainText('#72');
+  await expect(page.locator('#photo-done')).toBeVisible();
+  expect(calls).toMatchObject({ pulls: 1, refs: 1, blobs: 1 });
+  await page.locator('#photo-done').click();
+  await expect(page.locator('#intro-settings-btn')).toBeVisible();
 });
 
 test('sets up brigade photos from the German start screen without uploading', async ({ page }) => {

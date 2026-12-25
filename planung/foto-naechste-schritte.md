@@ -1,37 +1,83 @@
-# Feuerwehrfotos nach dem ersten Prototyp
+# Feuerwehrfotos – Arbeitsstand und nächste Schritte
 
-Der [ursprüngliche Plan](hydrantenjaeger-fotos-einreichen.md) beschreibt den Fotoablauf. Diese Liste trennt Arbeiten, die wir zu Hause prüfen können, von der Abnahme im Feld. Der [Schnellstart](../help/content/de/photos.md) führt bis zur Zielkontrolle ohne Upload.
+Der [Schnellstart](../help/content/de/photos.md) beschreibt die Bedienung. Der
+[technische Überblick](../docs/fotos-einreichen.md) erläutert den Datenfluss.
+„Im Prüfzweig“ bedeutet, dass die Änderung erst nach Freigabe und Veröffentlichung in der App verfügbar ist.
 
-## 1. Einrichtung und Bedienung vereinfachen
+## 1. Einrichtung ohne Tokenfeld
 
-- [x] Einstieg über OSM Login oder Benutzername, GitHub-Einrichtung und Zielkontrolle dokumentieren. Mit simuliertem GitHub-Zugang in beiden mobilen Browserprojekten testen.
-- [ ] Registrierte Feuerwehr per Name auswählbar machen. Zugehöriges Quell-Repo anzeigen und manuelle Eingabe erhalten. Kein allgemeines Standardziel für andere Nutzer setzen.
-- [ ] Repo-Zugriff, Zuordnung zum Fotoverzeichnis und Erreichbarkeit des Verzeichnisses einzeln prüfen. Unbestätigte Schreibrechte kenntlich machen. Eine Verbindungsprüfung darf keinen Branch oder Pull Request anlegen.
-- [ ] Beim erneuten Öffnen Ziel und nächsten Schritt anzeigen. Für abgelaufenen Zugang, fehlende Freigabe und Netzfehler jeweils eine konkrete Abhilfe anbieten. Token nie anzeigen oder protokollieren.
-- [ ] Vom Foto bis zur Einreichung unnötige Eingaben entfernen. Prüfliste, Rechte, Ziel und bewusste Sendeentscheidung erhalten. Mit einer neuen Testperson prüfen, ob sie ohne Hilfe einrichten und zwischen lokal gespeichert, eingereicht und veröffentlicht unterscheiden kann.
+**Live ab [#128](https://github.com/FrnkMrz/hydranten-app/pull/128)**
 
-## 2. Versand ohne Außeneinsatz absichern
+- QR-Code, QR-Bild oder Einrichtungslink bestätigen. Keine Feuerwehrliste und keine Vorauswahl nach bewusstem Abmelden.
+- Für Rollhofen übernimmt die GitHub App die Anmeldung. Die App prüft den Schreibzugriff und unterscheidet Verbindungsfehler von fehlenden Rechten. Ein abgelaufener Zugang verliert den grünen Haken.
+- Bei getrennten iPhone-Fenstern die ursprüngliche App wieder öffnen. Dort liegt der lokale Schlüssel zur Übergabe.
 
-- [ ] Mit künstlichem Kamerabild, simulierten Standortdaten und nachgebildeten GitHub- und Verzeichnisantworten vom Kartenobjekt bis zur PR-Nummer testen. Auch die Wiederverwendung des Fotos nach OSM-Erfolg prüfen.
-- [ ] Offline sammeln, neu starten, mehrere Fotos senden und Verbindungsabbruch vor und nach Branch- und PR-Erstellung simulieren. Pro Auftrag darf höchstens ein offener PR entstehen. Kein wartendes Bild darf verloren gehen.
-- [ ] Ablehnung, erneutes Einreichen und Wechsel zwischen zwei Feuerwehren testen. Ein Bild bleibt seinem ursprünglichen Ziel zugeordnet.
+**Im Prüfzweig**
 
-## 3. Eigene Teilaufgabe für Open Object Photos
+- „Verbindung prüfen“ fragt GitHub und das registrierte Fotoverzeichnis getrennt ab. Keine Standortfreigabe, Aufnahme oder Probeeinreichung nötig.
+- Das Ziel ist bereits beim Bearbeiten sichtbar. Nach dem Speichern bleibt der Beleg bis „Fertig“ stehen.
+- Bei abgelaufenem Rollhofener Zugang bleibt das Bild lokal. Über den Beleg erneut anmelden und anschließend in der Sammlung bewusst senden.
 
-Ziel ist eine zweite Anwendung, die ohne Hydranten Jäger oder Rollhofener Konfiguration ein Objektfoto bearbeiten und einreichen kann.
+**Nächste Entscheidung zur Anmeldedauer**
 
-- [ ] Im [OOP-Projekt](https://github.com/FrnkMrz/open-object-photos) die vorhandenen Schnittstellen für Lesen, Bereinigen, Einreichen und Wiederaufnahme dokumentieren. Objektarten, Prüflisten, Lizenz, Ziel und Herkunft der Einreichung als konfigurierbare Werte prüfen.
-- [ ] Eine eigenständig lauffähige Beispielanwendung mit einer anderen Objektart und einem lokalen Testziel ergänzen. Keine Abhängigkeit von App-Ansichten, OSM-Anmeldung oder Rollhofener URLs.
-- [ ] Gemeinsame Tests für Ausgabeformat, Metadaten, Schwärzungen und Wiederaufnahme in Beispiel und App ausführen. Versionierung und Aktualisierung der heute kopierten Module dokumentieren. Vor einem Wechsel bestehende Rollhofener Daten und wartende Aufträge auf Kompatibilität prüfen.
+Der Pilot bleibt bei höchstens acht Stunden. Der Worker verwirft den Refresh-Token.
+Für längere Sitzungen einen getrennten Versuch mit Testkonto planen. Vorab festlegen, wie die
+ursprüngliche Installation erkannt wird, wie die Sitzung abläuft und wie „Abmelden“ auch serverseitig widerruft.
+Keine langlebigen GitHub-Schlüssel in QR-Codes, URLs oder dem Browser ablegen. Rotation, zwei parallele Tabs,
+Geräteverlust und getrennte Safari-/Home-Bildschirm-Sitzungen prüfen. Erst nach dieser Prüfung über die Aktivierung entscheiden.
 
-## 4. Spätere Abnahme vor Ort
+## 2. Versand und Wiederaufnahme
 
-- [ ] Auf dem iPhone in Safari und als installierte App Kamera, GPS, Kompass, Zoom und Schwärzen prüfen. Ein geeignetes Foto bewusst an Rollhofen senden. Keine Testobjekte in OSM anlegen.
-- [ ] PR, Bild, Standort und automatische Prüfung im privaten Eingang kontrollieren. Die Feuerwehr entscheidet über die Freigabe. Danach Veröffentlichung und Zuordnung auf OpenFireMap prüfen.
-- [ ] Eine Runde mit mehreren Objekten und schlechtem Empfang durchführen. Festhalten, welche Schritte aufhalten und ob die Sammlung nach Neustart vollständig ist.
+**Im Prüfzweig mit künstlichen Bildern und simulierten Diensten geprüft**
 
-## 5. Weitere Ziele und Freigabe
+- Aufnahme eines bestehenden Objekts, Rechteprüfung, Ziel, Einreichung und Beleg mit PR-Nummer.
+- Nach erfolgreichem simuliertem OSM-Upload dasselbe Bild ohne zweite Aufnahme bis zur Foto-PR-Nummer verfolgen. Der zweite Versand erfordert eine separate Bestätigung.
+- Offline speichern, ohne Versand. Nach einer unterbrochenen Übertragung denselben Auftrag aus der Sammlung wieder aufnehmen.
+- Wenn die Antwort nach dem Erstellen verloren geht, gibt es im Test nach dem Neustart weiterhin nur einen PR.
+- Bei teilweise bestätigten Dateien bleibt der Rest in der Sammlung. Bei einem geschlossenen, nicht gemergten PR bleibt das Bild bis zur bewussten Neueinreichung erhalten.
+- Ein verspäteter Beleg darf eine inzwischen geänderte Datei nicht löschen. Beleg und Warteschlange werden zusammen übernommen oder gemeinsam zurückgerollt.
 
-- [ ] Zweite Feuerwehr mit eigener Repo-Vorlage, Registrierung und Admin-Anleitung einrichten. Trennung von Zugängen und Sammlungen nachweisen.
-- [ ] Private Ablage ohne öffentliche Registry vom Veröffentlichungsablauf trennen. Mit lokalem Export und privatem GitHub-Repo beginnen, anschließend Nextcloud/WebDAV prüfen. Weitere Anbieter nach Bedarf anbinden.
-- [ ] Zugangskonzept und lokale Speicherung überprüfen. Datenschutz, Übersetzungen und Hilfen aktualisieren. Vor dem Release Regressionstests ausführen und Versionsangaben gemäß AGENTS.md synchronisieren.
+**Noch zu prüfen**
+
+- Zwei gleichzeitig sendende Tabs mit überlappenden Fotoauswahlen, knappem Gerätespeicher und Browserabbruch während der JPEG-Erstellung testen.
+- Mit einer bisher unbeteiligten Person beobachten, ob Ziel, lokale Speicherung und Eingang zur Prüfung ohne Erklärung verständlich sind.
+
+## 3. Eigenständiges Open Object Photos
+
+[Eigener Prüfzweig](https://github.com/FrnkMrz/open-object-photos/pull/76) mit Browser-Schnittstelle,
+[Integrationsanleitung](https://github.com/FrnkMrz/open-object-photos/blob/26c53357a779162449f4c7efafff0566cf97d6b2/docs/integration.md)
+und lokaler AED-Übung. Die Übung verarbeitet ein Bild ohne Konto oder Veröffentlichung. Die lokale Bestätigung
+gibt keine Rechte für öffentliche Einreichungen. Im GitHub-Modul werden die tatsächlich enthaltenen Dateien
+nach einer Wiederaufnahme abgeglichen.
+
+Als Nächstes die Browser-Schnittstelle in einer separaten App-Änderung übernehmen. Dabei die lokalisierten
+Prüfhinweise, unterstützten Objektarten, die Metadatenprüfung und die bestehenden Kameraabläufe erhalten.
+Vor einer Paketveröffentlichung die öffentlichen Exporte und die Versionskompatibilität festlegen.
+
+## 4. Praxistest – aufgeschoben
+
+Erst bei Gelegenheit durchführen. Keine künstlichen Kartenobjekte anlegen.
+
+1. In Safari und der installierten App Anmeldung, Rückkehr und Ziel prüfen.
+2. Vor Ort ein geeignetes Foto eines vorhandenen Objekts aufnehmen. GPS, Blickrichtung, Zoom und Schwärzung prüfen.
+3. Einmal bewusst senden. Nummer und bereinigtes Bild im privaten Eingang vergleichen. Freigabe durch eine zweite Person abwarten.
+4. Nach tatsächlicher Veröffentlichung die Zuordnung auf OpenFireMap prüfen. Später mehrere Bilder bei schlechtem Empfang sammeln und nach einem Neustart kontrollieren.
+
+## 5. Weitere Ziele – ausschließlich Planung
+
+| Etappe | Vorab klären | Abnahmekriterium für eine spätere Umsetzung |
+| --- | --- | --- |
+| Zweite Feuerwehr | Wer verwaltet das Ziel und genehmigt Zugänge? Welche Lizenz gilt? | Eigenes Ziel per QR-Code ohne globale Liste. Einrichtungslink enthält keine Zugangsdaten. |
+| Trennung | Wie werden Konto, Rechte, Warteschlange und Ziel gebunden? | Bilder der Feuerwehr A lassen sich weder versehentlich an B senden noch mit deren Zugang bearbeiten. |
+| Private Ablage | Welche Daten dürfen privat bleiben? Wer kann löschen? | Privates Ziel ohne öffentlichen Registry-Eintrag, keine Veröffentlichung ohne gesonderte Entscheidung. |
+| Weitere Anbieter | Zuerst privaten GitHub-Eingang und lokalen Export vergleichen, danach Nextcloud/WebDAV nach Freigabe, Konflikten, Offline-Verhalten und Widerruf beurteilen. | Ein Anbieterwechsel erhält wartende Bilder und erfordert die Bestätigung des neuen Ziels. |
+
+Kein weiteres Konto, kein neues Feuerwehr-Repo und kein zusätzlicher Speicheranbieter werden dafür eingerichtet.
+
+## 6. Release – ausschließlich Planung
+
+- Nach der Abnahme der beiden Prüfzweige die eingebundene OOP-Version und den ausgelieferten Service Worker vergleichen.
+- Geräteprotokoll für Safari und Home-Bildschirm auswerten. Kein offener Fehler mit Fotoverlust, doppelter Übermittlung oder falschem Ziel darf verbleiben.
+- Datenschutz, Hilfen, Übersetzungen und Bedienbarkeit prüfen. Für den Rückweg zur vorherigen Version den Erhalt wartender Fotos nachweisen.
+- Erst nach Freigabe Versionssprung gemäß SemVer wählen. In einem eigenen Release-PR die Versionsdateien und den README-Status gemeinsam aktualisieren.
+- Erst nach Merge und erfolgreicher CI den annotierten Release-Tag anlegen. Keinen bestehenden Tag verschieben.

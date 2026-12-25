@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { clearLogin, finishPhotoLogin, pendingLogin, photoToken } from './photo-login.js';
+import { checkPhotoDirectory, clearLogin, finishPhotoLogin, pendingLogin, photoToken } from './photo-login.js';
 
 const repo = 'ff-rollhofen/fotos-quelle';
 const token = 'ghu_' + 't'.repeat(36);
@@ -44,4 +44,13 @@ it('allows a later resume and expires the session', async () => {
   expect(photoToken()).toBe(token);
   vi.advanceTimersByTime(28800000);
   expect(photoToken()).toBeNull();
+});
+
+it('never contacts an ambiguous or test-only directory', async () => {
+  const entry = { sourceRepo: repo, url: 'https://example.org/' };
+  for (const entries of [[], [entry, entry], [{ ...entry, test: true }]]) {
+    const reader = { loadRegistry: async () => entries };
+    expect(await checkPhotoDirectory(reader, repo)).toBe('directoryMissing');
+  }
+  expect(fetch).not.toHaveBeenCalled();
 });

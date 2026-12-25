@@ -1,5 +1,6 @@
 
 import { test, expect } from '@playwright/test';
+import { mockDelivery, repo } from './photo-delivery.js';
 
 async function mockGeolocation(page, accuracy) {
     await page.addInitScript(({ accuracyMeters }) => {
@@ -33,7 +34,33 @@ test.describe('Create Hydrant Flow', () => {
         await context.grantPermissions(permissions);
     });
 
-    test('Create a new hydrant (Happy Path)', async ({ page }) => {
+    test('Create a new hydrant (Happy Path)', async ({ page }) => createHydrant(page));
+
+    test('reuses the photo only after OSM success and separate consent', async ({ page, browserName }) => {
+        test.skip(browserName !== 'chromium', 'Needs a canvas-backed camera stream.');
+        await createHydrant(page, true);
+    });
+
+    async function createHydrant(page, withPhoto = false) {
+        const delivery = withPhoto && await mockDelivery(page);
+        if (withPhoto) {
+            await page.addInitScript(target => {
+                localStorage.setItem('ofm-photos-repo', target);
+                localStorage.setItem('ofm-photos-enabled', 'true');
+                localStorage.setItem('ofm-photos-token', 'github_pat_' + 't'.repeat(40));
+                window.cameraStarts = 0;
+                navigator.mediaDevices.getUserMedia = async () => {
+                    window.cameraStarts++;
+                    const source = document.createElement('canvas');
+                    source.width = 960;
+                    source.height = 1280;
+                    source.getContext('2d').fillRect(0, 0, 960, 1280);
+                    const stream = source.captureStream(1);
+                    source.getContext('2d').fillRect(0, 0, 1, 1);
+                    return stream;
+                };
+            }, repo);
+        }
         // --- MOCKS ---
 
         // 1. Geolocation
@@ -118,6 +145,7 @@ test.describe('Create Hydrant Flow', () => {
         // Short delay to ensure event listeners are attached
         await page.waitForTimeout(1000);
 
+        if (withPhoto) await page.waitForFunction(() => document.querySelector('#camera-feed')?.videoWidth > 0);
         // 4. Capture Photo (Click Shutter)
         await captureBtn.click();
 
@@ -167,6 +195,21 @@ test.describe('Create Hydrant Flow', () => {
         const successMsg = page.locator('text=Node Created: 987654321');
         await expect(successMsg).toBeVisible({ timeout: 20000 });
 
+        if (withPhoto) {
+            expect(delivery.blobs).toBe(0);
+            await page.locator('#overlay-success-action').click();
+            await expect(page.locator('#photo-redact-canvas')).toBeVisible();
+            expect(await page.evaluate(() => window.cameraStarts)).toBe(1);
+            expect(delivery.pulls).toBe(0);
+            for (const box of await page.locator('.photo-check, #photo-rights').all()) await box.check();
+            await page.locator('#photo-direct-save').click();
+            await expect(page.locator('#photo-edit-status')).toContainText('#72');
+            expect(delivery).toMatchObject({ pulls: 1, blobs: 1, refs: 1 });
+            await page.locator('#photo-done').click();
+            await expect(startBtn).toBeVisible();
+            return;
+        }
+
         // Then it should close and return to intro
         // "Done" button might appear if we mocked it that way, but let's see main.js logic:
         // onClose: (result) => { if (result) showIntro(); }
@@ -197,7 +240,7 @@ test.describe('Create Hydrant Flow', () => {
 
         // eventual return to Intro
         await expect(startBtn).toBeVisible({ timeout: 10000 });
-    });
+    }
 
     test('blocks capture confirmation when GPS accuracy is worse than 40m', async ({ page }) => {
         await mockGeolocation(page, 41);

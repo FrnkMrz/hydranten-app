@@ -21,6 +21,8 @@ You need internet access and a GitHub account with write access to your brigadeâ
 
 Under **Photos for my brigade**, **âœ“ Connected to GitHub** confirms verified access. Rollhofen needs no token field. If disconnected, tap **Sign in with GitHub**. If verification fails, check your connection and reopen Settings. For missing write permissions check your GitHub account with your brigade. **Disconnect GitHub** clears local credentials and keeps your destination.
 
+**Check connection** also tells you whether the photo directory is reachable. Try it at home without taking a picture. The check sends no photos and needs no location.
+
 If Safari stays open, switch back to the original app. It picks up access automatically. Sign in again after at most eight hours. A successful sign-in replaces any previous local token. The old token remains valid on GitHub until revoked or expired.
 
 ## Manual token setup for other brigades {#manuell}
@@ -43,6 +45,14 @@ Choose **Submit now** under **Preferred action** to highlight that button. You s
 2. Redact sensitive details, complete the checklist and confirm your photo rights.
 3. Tap **Submit now**. If offline, submit the saved photo later from your collection.
 4. Open **Collection and submissions** to find the pull request number. This is the submission your brigade reviews.
+
+**What happened to my photo?**
+
+- A review status with a number means the brigade can review the picture. Publication still needs approval.
+- **Saved on this device only** means you can submit later from **Collection and submissions**. If access expired, tap **Sign in with GitHub** and then open the collection.
+- **Submission not confirmed** means the app has no receipt. Retry the same photos from your collection. The app checks for an existing submission first.
+
+The result stays visible until you tap **Done**. A batch keeps any unconfirmed photos in your collection.
 
 For a new hydrant, choose **Photo for the brigade** after a successful OSM upload to reuse the photo you took. The photo appears in the directory and OpenFireMap after approval and publication.
 

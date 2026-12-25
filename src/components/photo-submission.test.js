@@ -5,7 +5,7 @@ const mocks = vi.hoisted(() => ({
   saveQueuedPhotos: vi.fn(),
   listQueuedPhotos: vi.fn(),
   deleteQueuedPhotos: vi.fn(),
-  saveSubmission: vi.fn(),
+  commitSubmission: vi.fn(),
   listSubmissions: vi.fn(),
   loadActiveSubmissionPhotos: vi.fn(),
   loadPublishedPhotosNear: vi.fn(),
@@ -22,7 +22,7 @@ vi.mock('../services/photo-queue.js', () => ({
   saveQueuedPhotos: mocks.saveQueuedPhotos,
   listQueuedPhotos: mocks.listQueuedPhotos,
   deleteQueuedPhotos: mocks.deleteQueuedPhotos,
-  saveSubmission: mocks.saveSubmission,
+  commitSubmission: mocks.commitSubmission,
   listSubmissions: mocks.listSubmissions
 }));
 
@@ -110,7 +110,7 @@ describe('photo submission UI', () => {
     mocks.saveQueuedPhotos.mockResolvedValue(undefined);
     mocks.listQueuedPhotos.mockResolvedValue([]);
     mocks.deleteQueuedPhotos.mockResolvedValue(undefined);
-    mocks.saveSubmission.mockResolvedValue(undefined);
+    mocks.commitSubmission.mockImplementation(async (_, result) => ({ closed: result.state === 'closed' && !result.merged }));
     mocks.listSubmissions.mockResolvedValue([]);
     mocks.loadActiveSubmissionPhotos.mockResolvedValue([]);
     mocks.loadPublishedPhotosNear.mockResolvedValue([]);
@@ -209,8 +209,9 @@ describe('photo submission UI', () => {
     await element.querySelector('#photo-direct-save').onclick();
 
     expect(mocks.githubSubmit).toHaveBeenCalledOnce();
-    expect(mocks.saveSubmission).toHaveBeenCalledWith(expect.objectContaining({ number: 42, names: ['hydrant.jpg'] }));
-    expect(mocks.deleteQueuedPhotos).toHaveBeenCalledWith(['photo-id']);
+    expect(mocks.commitSubmission).toHaveBeenCalledWith([expect.objectContaining({ id: 'photo-id' })],
+      expect.objectContaining({ number: 42, added: ['hydrant.jpg'] }), expect.any(String));
+    expect(element.querySelector('#photo-done')).not.toBeNull();
     expect(element.querySelector('#photo-edit-status').textContent).toBe('Submitted as pull request #42.');
   });
 
@@ -223,8 +224,8 @@ describe('photo submission UI', () => {
     await element.querySelector('#photo-direct-save').onclick();
 
     expect(mocks.deleteQueuedPhotos).not.toHaveBeenCalled();
-    expect(mocks.saveQueuedPhoto).toHaveBeenLastCalledWith(expect.objectContaining({ closedPrNumber: 43 }));
-    expect(mocks.saveQueuedPhoto.mock.calls.at(-1)[0]).not.toHaveProperty('retryRequestId');
+    expect(mocks.commitSubmission).toHaveBeenCalledWith(expect.any(Array),
+      expect.objectContaining({ state: 'closed', merged: false }), expect.any(String));
     expect(element.querySelector('#photo-edit-status').textContent).toContain('#43');
   });
 
@@ -237,9 +238,53 @@ describe('photo submission UI', () => {
     await element.querySelector('#photo-direct-save').onclick();
 
     expect(element.querySelector('#photo-edit-status').textContent).toContain('The GitHub token is invalid or expired.');
-    expect(mocks.saveQueuedPhoto).toHaveBeenCalledTimes(2);
+    expect(mocks.saveQueuedPhoto).toHaveBeenCalledTimes(1);
+    expect(mocks.saveQueuedPhoto).toHaveBeenCalledWith(expect.objectContaining({ retryRequestId: expect.any(String) }));
+    expect(mocks.commitSubmission).not.toHaveBeenCalled();
+    expect(element.querySelector('#photo-direct-save')).toBeNull();
     expect(mocks.deleteQueuedPhotos).not.toHaveBeenCalled();
     expect(localizeSubmissionError(new Error('GitHub meldet Fehler 403'))).toHaveProperty('message', expect.stringContaining('No access'));
+  });
+
+  it('keeps the offline receipt until the user finishes and never uploads', async () => {
+    const element = prepareEditor();
+    const onDone = vi.fn();
+    await openEditor(element, { onDone });
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    completeChecklist(element);
+    await element.querySelector('#photo-direct-save').onclick();
+    expect(mocks.githubSubmit).not.toHaveBeenCalled();
+    expect(mocks.saveQueuedPhoto.mock.calls[0][0]).not.toHaveProperty('retryRequestId');
+    expect(element.textContent).toContain('Saved on this device only');
+    expect(element.textContent).toContain('owner/photos');
+    expect(onDone).not.toHaveBeenCalled();
+    element.querySelector('#photo-done').click();
+    expect(onDone).toHaveBeenCalledOnce();
+  });
+
+  it('does not silently change the target after a photo was opened', async () => {
+    const element = prepareEditor();
+    await openEditor(element);
+    completeChecklist(element);
+    localStorage.setItem('ofm-photos-repo', 'other/photos');
+    await element.querySelector('#photo-direct-save').onclick();
+    expect(mocks.saveQueuedPhoto).not.toHaveBeenCalled();
+    expect(mocks.githubSubmit).not.toHaveBeenCalled();
+  });
+
+  it('saves before offering a fresh sign-in and never submits automatically', async () => {
+    localStorage.setItem('ofm-photos-repo', 'ff-rollhofen/fotos-quelle');
+    localStorage.removeItem('ofm-photos-token');
+    const element = prepareEditor();
+    const onConnect = vi.fn();
+    await openEditor(element, { onConnect });
+    completeChecklist(element);
+    await element.querySelector('#photo-direct-save').onclick();
+    expect(mocks.saveQueuedPhoto).toHaveBeenCalledOnce();
+    expect(element.textContent).toContain('Not connected to GitHub');
+    element.querySelector('#photo-reconnect').click();
+    expect(onConnect).toHaveBeenCalledOnce();
+    expect(mocks.githubSubmit).not.toHaveBeenCalled();
   });
 
   it('uses localized submission progress labels for non-German users', () => {
