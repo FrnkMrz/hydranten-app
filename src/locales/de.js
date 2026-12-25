@@ -262,7 +262,6 @@ export default {
         volume_placeholder: "z.B. 100"
     },
     photos: {
-        chooseBrigade: "Feuerwehr auswählen",
         githubLogin: "Mit GitHub anmelden", loginFailed: "Anmeldung nicht abgeschlossen. Bitte erneut versuchen.", returnToApp: "Wechsle zurück zu Hydranten Jäger. Dort geht es automatisch weiter.",
         configured: "Fotozugang eingerichtet",
         reset: "Fotoeinrichtung zurücksetzen",
@@ -282,7 +281,7 @@ export default {
         targetSaved: "Ziel gespeichert. Dein Token für {repo} bleibt erhalten.",
         title: "Fotos für meine Feuerwehr", enabled: "Fotos an meine Feuerwehr senden", repo: "Quell-Repo der Feuerwehr", managePhotos: "Meine Fotos verwalten", help: "Anleitung für Feuerwehrfotos",
         tokenHelp: "Wähle bei GitHub unter Repository access nur dieses Repo. Erlaube Contents und Pull requests mit Read and write.",
-        repoExample: "Beispiel: ff-rollhofen/fotos-quelle oder eine GitHub-Repo-URL.",
+        repoExample: "Beispiel: team/photos oder eine GitHub-Repo-URL.",
         createToken: "GitHub-Token anlegen", pasteToken: "Token einfügen", saveSettings: "Foto-Einstellungen übernehmen",
         deleteToken: "Token verwerfen", tokenDeleted: "Token wurde aus diesem Browser gelöscht.", accessReady: "Zugang eingerichtet für {repo}.",
         preferredAction: "Bevorzugte Aktion", queue: "In Sammlung legen", direct: "Jetzt einreichen", openQueue: "Sammlung und Einreichungen", openQueueCount: "Sammlung und Einreichungen ({count})",

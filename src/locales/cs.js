@@ -299,7 +299,6 @@ export default {
         delete_success: "Smazáno!"
     },
     photos: {
-        chooseBrigade: "Vybrat hasičský sbor",
         githubLogin: "Přihlásit přes GitHub", loginFailed: "Přihlášení nebylo dokončeno. Zkuste to znovu.", returnToApp: "Vraťte se do Hydranten Jäger. Přihlášení bude automaticky pokračovat.",
         configured: "Přístup k fotkám nastaven",
         reset: "Obnovit nastavení fotek",
@@ -323,7 +322,7 @@ export default {
       "managePhotos": "Manage my photos",
       "help": "Brigade photo guide",
       "tokenHelp": "Choose only this repository under Repository access on GitHub. Grant Contents and Pull requests read and write access.",
-      "repoExample": "Example: ff-rollhofen/photos-source or a GitHub repository URL.",
+      "repoExample": "Example: team/photos or a GitHub repository URL.",
       "createToken": "Create a GitHub token",
       "pasteToken": "Paste token",
       "saveSettings": "Save photo settings",

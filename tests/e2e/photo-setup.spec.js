@@ -143,34 +143,52 @@ test('QR setup needs only a token and shows a persistent status with a scoped re
   expect(await page.evaluate(() => localStorage.getItem('test-other'))).toBe('keep');
 });
 
-test('offers registered brigades after a scan fails, without saving before confirmation', async ({ page }) => {
-  await page.route(registry, route => route.fulfill({ json: {
-    format: 'open-object-photos-registry/1',
-    publishers: [publisher, { ...publisher, sourceRepo: 'demo/test', test: true },
-      { ...publisher, sourceRepo: 'other/dup' }, { ...publisher, sourceRepo: 'OTHER/DUP' }]
-  } }));
+test('blank setup and failed scan never list registered brigades', async ({ page }) => {
   await page.goto('/');
   await page.locator('#intro-settings-btn').click();
+  await expect(page.locator('#setup-scan')).toBeVisible();
+  await expect(page.locator('#setup-browse')).toHaveCount(0);
   const blank = await page.evaluate(() => document.createElement('canvas').toDataURL().split(',')[1]);
   await page.locator('#setup-camera').setInputFiles({ name: 'blank.png', mimeType: 'image/png', buffer: Buffer.from(blank, 'base64') });
-  await page.locator('#setup-recover').click();
-  await expect(page.locator('#setup-choices button')).toHaveCount(1);
-  await page.getByRole('button', { name: publisher.name }).click();
-  await expect(page.locator('#setup-message')).toContainText(repo);
-  expect(await page.evaluate(() => localStorage.getItem('ofm-photos-repo'))).toBeNull();
-  await page.locator('#setup-confirm').click();
-  await expect(page.locator('#photo-current')).toHaveText(repo);
-  await expect(page.locator('#photo-login')).toBeInViewport();
+  await expect(page.locator('#setup-message')).toContainText('Kein QR-Code erkannt');
+  await expect(page.locator('#setup-recover, #setup-choices')).toHaveCount(0);
+  await expect(page.locator('#setup-confirm')).toBeHidden();
 });
 
-test('brigade selection works without a camera or a QR code', async ({ page }) => {
+test('explicit logout restores blank QR setup and retains queued photos', async ({ page }) => {
+  await page.route('https://*.openstreetmap.org/**', route => route.abort());
   await page.goto('/');
+  await page.locator('#intro-settings-btn').waitFor();
+  await page.evaluate(async repo => {
+    localStorage.setItem('osm-auth', JSON.stringify({ access_token: 'mock', expires_at: Date.now() + 3600000 }));
+    localStorage.setItem('osm_user_name', 'Test');
+    localStorage.setItem('ofm-photos-enabled', 'true');
+    localStorage.setItem('ofm-photos-repo', repo);
+    localStorage.setItem('ofm-photos-token', 'previous');
+    localStorage.setItem('ofm-photos-mode', 'direct');
+    const { saveQueuedPhoto } = await import('/src/services/photo-queue.js');
+    await saveQueuedPhoto({ id: 'one', kind: 'fire_hydrant', name: 'demo.jpg', repo, bytes: new Uint8Array([1]) });
+  }, repo);
   await page.locator('#intro-settings-btn').click();
-  await page.getByRole('button', { name: 'Feuerwehr auswählen' }).click();
-  await page.getByRole('button', { name: publisher.name }).click();
-  await page.locator('#setup-cancel').click();
+  await expect(page.locator('#photo-current')).toHaveText(repo);
+  await page.evaluate(() => {
+    localStorage.setItem('ofm-photos-login', 'pending');
+    localStorage.setItem('ofm-photos-session', 'session');
+  });
+  await page.locator('#real-logout-btn').click();
+  await expect(page.locator('#setup-scan')).toBeVisible();
   await expect(page.locator('#photo-enabled')).not.toBeChecked();
   await expect(page.locator('#photo-repo')).toHaveValue('');
+  await expect(page.locator('#photo-overview')).toBeHidden();
+  expect(await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('ofm-photos-')))).toEqual([]);
+  expect(await page.evaluate(async repo => {
+    const { listQueuedPhotos } = await import('/src/services/photo-queue.js');
+    return (await listQueuedPhotos(repo)).length;
+  }, repo)).toBe(1);
+  await page.reload();
+  await page.locator('#intro-settings-btn').click();
+  await expect(page.locator('#setup-scan')).toBeVisible();
+  await expect(page.locator('#photo-current')).toBeEmpty();
 });
 
 test('GitHub returns to settings and checks write access without copying a token', async ({ page }) => {

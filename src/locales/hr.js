@@ -298,7 +298,6 @@ export default {
         delete_success: "Obrisano!"
     },
     photos: {
-        chooseBrigade: "Odaberi vatrogasnu postrojbu",
         githubLogin: "Prijava putem GitHuba", loginFailed: "Prijava nije dovršena. Pokušajte ponovno.", returnToApp: "Vratite se u Hydranten Jäger za automatski nastavak.",
         configured: "Pristup fotografijama postavljen",
         reset: "Poništi postavke fotografija",
@@ -322,7 +321,7 @@ export default {
       "managePhotos": "Manage my photos",
       "help": "Brigade photo guide",
       "tokenHelp": "Choose only this repository under Repository access on GitHub. Grant Contents and Pull requests read and write access.",
-      "repoExample": "Example: ff-rollhofen/photos-source or a GitHub repository URL.",
+      "repoExample": "Example: team/photos or a GitHub repository URL.",
       "createToken": "Create a GitHub token",
       "pasteToken": "Paste token",
       "saveSettings": "Save photo settings",
