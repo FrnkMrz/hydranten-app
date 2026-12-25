@@ -52,6 +52,8 @@ Open your brigade’s setup link on your phone or scan its code with your phone 
 
 The image is read locally. Checking registered destinations requires internet access. Pending photos block switching. Confirming a switch removes the old token on this device. Manual setup remains available.
 
+If the image cannot be opened, choose a PNG or JPEG file. If no code is detected, include its white border in the picture. If the destination is missing from the registry, check the setup link with your brigade.
+
 ## Collection and submission {#sammlung}
 
 **Save to collection** stores the cleaned photo locally so you can submit several photos together when reception improves. **Submit now** sends only the current photo. Before a batch submission, the app shows the target repository and asks you to confirm the rights again. Offline photos stay in the collection.

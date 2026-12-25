@@ -45,3 +45,5 @@ und Wiederaufnahme bei unterbrochener Verbindung.
 ## QR-Import
 
 Open Object Photos erzeugt beim Seitenbau unter „Meine Fotos“ für registrierte Ziele PNGs mit dem Inhalt `https://hydrantenjaeger.de/#setup=owner/repo`. QR-Bilder werden mit jsQR auf dem Gerät gelesen. Der URL-Teil hinter # wird nach dem Öffnen entfernt. Die App akzeptiert genau eine passende Nicht-Test-Zuordnung aus der festen Registry. Weder Zugangsdaten noch alternative Hosts werden aus dem QR-Code übernommen. Der Dialog prüft die Zuordnung, keine GitHub-Rechte. Tests in `tests/e2e/photo-setup.spec.js` verwenden das generierte Rollhofener PNG und eine simulierte Registry.
+
+Beide QR-Eingaben verwenden `src/services/qr-image.js`. Die Datei bleibt bis zum Abschluss der Auswertung ausgewählt. Falls die Bitmap nicht gelesen oder kein Code erkannt wird, folgt ein zweiter Versuch über ein lokales Bild mit temporärer Blob-URL. Die App versucht die QR-Erkennung des Browsers, sofern verfügbar, und nutzt sonst jsQR. Bilder werden lokal verarbeitet. Die mobilen Tests simulieren einen fehlgeschlagenen Bitmap-Aufruf für Kamera und Dateiauswahl. Ein Test auf einem echten iPhone bleibt erforderlich.

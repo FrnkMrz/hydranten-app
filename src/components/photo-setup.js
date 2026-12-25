@@ -1,3 +1,4 @@
+import { decodeQrImage } from '../services/qr-image.js';
 import { t } from '../services/i18n.js';
 import { PhotoReader } from '../vendor/open-object-photos/reader/index.js';
 import { listQueuedPhotos } from '../services/photo-queue.js';
@@ -10,22 +11,6 @@ export function setupRepo(link) {
   const repo = link.slice((APP + '#setup=').length);
   return /^[a-z0-9][a-z0-9-]{0,38}\/[a-z0-9_.-]{1,100}$/i.test(repo)
     && !/^\.{1,2}$/.test(repo.split('/')[1]) ? repo.toLowerCase() : null;
-}
-
-async function decode(file) {
-  const { default: jsQR } = await import('jsqr');
-  const bitmap = await createImageBitmap(file);
-  try {
-    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    return jsQR(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height)?.data;
-  } finally {
-    bitmap.close();
-  }
 }
 
 export function renderSetup() {
@@ -51,16 +36,21 @@ export function initSetup(element, apply) {
     if (dialog.open) return;
     const current = attempt = new AbortController();
     const active = () => dialog.open && dialog.isConnected && attempt === current;
-    dialog.onclose = () => current.abort();
+    dialog.onclose = () => { if (!dialog.open) current.abort(); };
     confirm.hidden = true;
     confirm.disabled = true;
     message.textContent = t('photos.checkSetup');
     dialog.showModal();
-    let repo;
+    let link;
     try {
-      repo = setupRepo(typeof source === 'string' ? source : await decode(source));
-    } catch { /* unreadable image */ }
+      link = typeof source === 'string' ? source : await decodeQrImage(source);
+    } catch {
+      if (active()) message.textContent = t('photos.imageFailed');
+      return;
+    }
     if (!active()) return;
+    if (!link) { message.textContent = t('photos.noQr'); return; }
+    const repo = setupRepo(link);
     if (!repo) { message.textContent = t('photos.invalidSetup'); return; }
     const timer = setTimeout(() => current.abort(), 12000);
     try {
@@ -68,7 +58,7 @@ export function initSetup(element, apply) {
       const entries = await reader.loadRegistry(current.signal);
       if (!active()) return;
       const matches = entries.filter(p => !p.test && p.sourceRepo === repo);
-      if (matches.length !== 1) { message.textContent = t('photos.invalidSetup'); return; }
+      if (matches.length !== 1) { message.textContent = t('photos.unknownSetup'); return; }
       const previous = localStorage.getItem('ofm-photos-repo');
       const switching = previous && previous.toLowerCase() !== repo;
       message.textContent = [matches[0].name, repo, matches[0].url, '', t('photos.setupInfo'),
@@ -95,10 +85,11 @@ export function initSetup(element, apply) {
   for (const [button, input] of [['scan', 'camera'], ['image', 'file']]) {
     const picker = element.querySelector('#setup-' + input);
     element.querySelector('#setup-' + button).onclick = () => picker.click();
-    picker.onchange = () => {
+    picker.onchange = async () => {
       const file = picker.files[0];
-      picker.value = '';
-      if (file) void preview(file);
+      if (!file) return;
+      try { await preview(file); }
+      finally { if (picker.files[0] === file) picker.value = ''; }
     };
   }
   dialog.addEventListener('setup-link', () => void preview(APP + location.hash));
