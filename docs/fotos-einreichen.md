@@ -12,7 +12,7 @@ Nur für das bestätigte Ziel `ff-rollhofen/fotos-quelle` erscheint die Anmeldun
 Der [Worker](https://github.com/FrnkMrz/open-object-photos/pull/75) akzeptiert als Ursprung ausschließlich https://hydrantenjaeger.de.
 `src/services/photo-login.js` sendet die PKCE-Challenge per Formular und hält den Verifier
 unter `ofm-photos-login` zehn Minuten gültig. Nach /#photo-return oder beim Wiederöffnen
-der installierten App holt sie den Zugang mit dem Verifier ab. Bei 202 ist er noch nicht verfügbar.
+der installierten App holt sie den Zugang mit dem Verifier ab. Bei 202 versucht die App die Übergabe nach 0,5, 1 und 2 Sekunden erneut.
 Die App prüft Repo und Schreibrecht direkt über GitHub, bevor sie einen bisherigen
 manuellen Zugang ersetzt. `ofm-photos-session` enthält Ziel, Benutzer-Token und Ablaufzeit.
 Nach spätestens acht Stunden ist eine erneute Anmeldung erforderlich. Beim nächsten Zugriff
@@ -63,7 +63,13 @@ Beide QR-Eingaben verwenden `src/services/qr-image.js`. Die Datei bleibt bis zum
 
 ## Status und Neustart
 
-Die Anzeige „Fotozugang eingerichtet“ beruht auf lokal gespeichertem Repo und Token bei aktivierter Funktion. Sie löst keine zusätzliche GitHub-Abfrage aus. In Rollhofen steht die GitHub-Anmeldung über der manuellen Eingabe. „Token verwerfen“ behält das Ziel. Der bestätigte Reset entfernt ausschließlich die Fotoeinstellungen aus localStorage und blockiert bei wartenden Bildern im aktuellen Repo. IndexedDB, OSM-Zugang und GitHub selbst bleiben unverändert.
+Nach erfolgreicher Anmeldung für Rollhofen bestätigt ein Dialog den Schreibzugriff.
+Die Einstellungen prüfen den Zugriff bei aktiviertem Versand beim Öffnen und bei Rückkehr in den Vordergrund erneut
+(GET auf das gewählte Repo, ohne Fotoübertragung). Nur ein passendes Repo mit Schreibrecht zeigt „Mit GitHub verbunden“.
+Netzprobleme, fehlendes Schreibrecht und fehlende Anmeldung haben getrennte Anzeigen. Die lokale Ablaufzeit
+beendet die grüne Anzeige auch bei geöffneter Ansicht. Für Rollhofen bleibt die manuelle Eingabe ausgeblendet.
+„GitHub-Verbindung trennen“ entfernt Zugang und laufende Anmeldung lokal. Andere Ziele behalten die manuelle Einrichtung.
+Der bestätigte Reset entfernt ausschließlich die Fotoeinstellungen aus localStorage und blockiert bei wartenden Bildern im aktuellen Repo. IndexedDB, OSM-Zugang und GitHub selbst bleiben unverändert.
 
 ## Bildschirmfotos und Feuerwehrauswahl
 

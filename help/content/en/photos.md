@@ -17,18 +17,20 @@ You need internet access and a GitHub account with write access to your brigade�
 
 1. Open **Photos for my brigade** in Settings. Scan the QR code or open the [Rollhofen setup link](https://hydrantenjaeger.de/#setup=ff-rollhofen/fotos-quelle). Check the destination and tap **Apply settings**.
 2. Tap **Sign in with GitHub** and approve access.
-3. Settings reopen. **✓ Photo access configured** confirms success.
+3. A **Connected to GitHub** dialog confirms success. Tap **Close**. You can now submit photos to FF Rollhofen.
+
+Under **Photos for my brigade**, **✓ Connected to GitHub** confirms verified access. Rollhofen needs no token field. If disconnected, tap **Sign in with GitHub**. If verification fails, check your connection and reopen Settings. For missing write permissions check your GitHub account with your brigade. **Disconnect GitHub** clears local credentials and keeps your destination.
 
 If Safari stays open, switch back to the original app. It picks up access automatically. Sign in again after at most eight hours. A successful sign-in replaces any previous local token. The old token remains valid on GitHub until revoked or expired.
 
-## Manual token setup {#manuell}
+## Manual token setup for other brigades {#manuell}
 
 1. Open [Hydranten Jäger](https://hydrantenjaeger.de/) on your phone. If you normally use the home screen app, open it there.
 2. Tap **OSM Login** or your **username** at the bottom to open Settings.
 3. Under **Photos for my brigade**, enable **Send photos to my brigade**.
-4. Enter your **Brigade source repository** as `owner/repo`. Rollhofen uses `ff-rollhofen/fotos-quelle`.
+4. Enter your **Brigade source repository** as `owner/repo`.
 5. Tap **Create a GitHub token** and sign in to GitHub if prompted.
-6. Check **Resource owner** (for Rollhofen, **ff-rollhofen**). Under **Repository access**, choose **Only select repositories** and select just your brigade’s repository. Give **Contents** and **Pull requests** **Read and write** access.
+6. Check **Resource owner**. Under **Repository access**, choose **Only select repositories** and select just your brigade’s repository. Give **Contents** and **Pull requests** **Read and write** access.
 7. Tap **Generate token**, copy the token, return to **Paste token** in the app and tap **Save photo settings**. Keep the token secret. It stays in this browser profile.
 
 **Access configured for** followed by your repository means the app could reach it. The first submission will test write access. If the owner or repository is missing, check your account and ask your brigade about access or token approval. [GitHub token guide](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)
@@ -58,8 +60,8 @@ Open your brigade’s setup link on your phone or scan its code with your phone 
 
 1. Using the installed app? Open it directly, tap **OSM Login** or your name, then scroll to **Photos for my brigade**. Use **Scan QR code** to photograph the code or **Choose QR image** for a saved image.
 2. Check the brigade, source repository and directory. Tap **Apply settings** only for your own destination. This enables photos and highlights **Submit now**. You still confirm each submission.
-3. For Rollhofen tap **Sign in with GitHub**. Prefer a manual token? Use **Paste token** and tap **Save photo settings**. The repository is already filled in.
-4. If you need access, tap **Create a GitHub token** and follow the [GitHub steps](#manuell). The code contains no token.
+3. For Rollhofen tap **Sign in with GitHub**. For other brigades use **Paste token** and tap **Save photo settings**. The repository is already filled in.
+4. For manual setup without access, tap **Create a GitHub token** and follow the [GitHub steps](#manuell). The code contains no token.
 
 The image is read locally. Checking registered destinations requires internet access. Pending photos block switching. Confirming a switch removes the old token on this device. Manual setup remains available.
 
@@ -71,7 +73,7 @@ If the image cannot be opened, choose a PNG or JPEG file. If no code is detected
 
 For manual setup only, copy the token on GitHub and switch back to the same browser tab or installed app where you started setup. GitHub does not paste it automatically.
 
-**✓ Photo access configured** remains visible when you return. It confirms the saved settings. Your next submission checks whether the token is still valid and has write access.
+For manual setup, **✓ Photo access configured** remains visible when you return. It confirms the saved settings. Your next submission checks whether the token is still valid and has write access.
 
 Confirm **Reset photo setup** to return to the QR scanner. This clears just the destination, local token, photo toggle and preferred action. Pending photos block a reset. Your OSM login and submission history remain intact. To revoke the token on GitHub, do so there.
 

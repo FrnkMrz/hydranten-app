@@ -298,6 +298,12 @@ export default {
         delete_success: "삭제됨!"
     },
     photos: {
+        githubConnected: "GitHub 연결됨",
+        githubReady: "이제 FF Rollhofen에 사진을 보낼 수 있습니다.",
+        disconnected: "GitHub 연결 안 됨",
+        unverified: "GitHub를 확인할 수 없습니다. 연결을 확인하세요.",
+        noWrite: "FF Rollhofen 쓰기 권한이 없습니다. GitHub 계정을 확인하세요.",
+        disconnectGithub: "GitHub 연결 해제",
         githubLogin: "GitHub로 로그인", loginFailed: "로그인을 완료하지 못했습니다. 다시 시도하세요.", returnToApp: "Hydranten Jäger로 돌아가면 자동으로 계속됩니다.",
         configured: "사진 접근 설정 완료",
         reset: "사진 설정 초기화",

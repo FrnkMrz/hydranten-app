@@ -21,7 +21,7 @@ it('keeps the previous access after cancellation', async () => {
 });
 it('does not replace access without push permission', async () => {
   fetch.mockResolvedValueOnce(exchange()).mockResolvedValueOnce(Response.json({ full_name: repo, permissions: { push: false } }));
-  expect(await finishPhotoLogin(pendingLogin())).toBe('noAccess');
+  expect(await finishPhotoLogin(pendingLogin())).toBe('noWrite');
   expect(photoToken()).toBe('previous');
 });
 it('ignores a late result after reset', async () => {

@@ -298,6 +298,12 @@ export default {
         delete_success: "Obrisano!"
     },
     photos: {
+        githubConnected: "Povezano s GitHubom",
+        githubReady: "Sada možete slati fotografije za FF Rollhofen.",
+        disconnected: "Nije povezano s GitHubom",
+        unverified: "Nije moguće provjeriti GitHub. Provjerite vezu.",
+        noWrite: "Nemate pravo pisanja za FF Rollhofen. Provjerite račun na GitHubu.",
+        disconnectGithub: "Odspoji GitHub",
         githubLogin: "Prijava putem GitHuba", loginFailed: "Prijava nije dovršena. Pokušajte ponovno.", returnToApp: "Vratite se u Hydranten Jäger za automatski nastavak.",
         configured: "Pristup fotografijama postavljen",
         reset: "Poništi postavke fotografija",

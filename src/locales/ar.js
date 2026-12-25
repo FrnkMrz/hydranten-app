@@ -297,6 +297,12 @@ export default {
         delete_success: "تم الحذف!"
     },
     photos: {
+        githubConnected: "متصل بـ GitHub",
+        githubReady: "يمكنك الآن إرسال الصور إلى FF Rollhofen.",
+        disconnected: "غير متصل بـ GitHub",
+        unverified: "تعذر التحقق من GitHub. تحقق من اتصالك.",
+        noWrite: "لا تملك إذن الكتابة لـ FF Rollhofen. تحقق من حساب GitHub.",
+        disconnectGithub: "قطع الاتصال بـ GitHub",
         githubLogin: "تسجيل الدخول عبر GitHub", loginFailed: "لم يكتمل تسجيل الدخول. حاول مرة أخرى.", returnToApp: "ارجع إلى Hydranten Jäger للمتابعة تلقائيًا.",
         configured: "تم إعداد الوصول إلى الصور",
         reset: "إعادة ضبط إعدادات الصور",

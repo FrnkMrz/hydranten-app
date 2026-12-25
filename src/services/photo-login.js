@@ -54,6 +54,28 @@ export function pendingLogin() {
   return null;
 }
 
+export function photoSessionExpiry() {
+  const session = read(sessionKey);
+  return session?.repo === repo() && Number.isFinite(session?.until) ? session.until : null;
+}
+
+// A saved credential alone cannot tell us whether GitHub still allows uploads.
+export async function checkPhotoAccess(token) {
+  if (!supportsPhotoLogin() || !token) return 'disconnected';
+  const target = repo();
+  try {
+    const access = await fetch('https://api.github.com/repos/' + target, {
+      credentials: 'omit', cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(10000),
+      headers: { authorization: 'Bearer ' + token, accept: 'application/vnd.github+json' }
+    });
+    if (access.status === 401) return 'disconnected';
+    if (access.status === 404) return 'noWrite';
+    if (!access.ok) return 'unverified';
+    const data = await access.json();
+    return data.full_name?.toLowerCase() === target && data.permissions?.push === true ? 'configured' : 'noWrite';
+  } catch { return 'unverified'; }
+}
+
 export async function finishPhotoLogin(item) {
   // The returning Safari tab and the installed app can have separate storage.
   // Only the context that started the flow can redeem this handoff.
@@ -61,21 +83,18 @@ export async function finishPhotoLogin(item) {
   if (!current()) return;
   const options = { credentials: 'omit', cache: 'no-store', redirect: 'error' };
   try {
-    const response = await fetch(worker + '/finish', { ...options, method: 'POST', body: item.verifier });
+    const response = await fetch(worker + '/finish', { ...options, method: 'POST', body: item.verifier, signal: AbortSignal.timeout(15000) });
     if (!current()) return;
     if (response.status === 202) return 'waiting';
     if (!response.ok) throw new Error();
     const { access_token: token, expires_in: seconds } = await response.json();
     if (!validToken(token) || !Number.isInteger(seconds) || seconds <= 0 || seconds > 28800) throw new Error();
     const until = Date.now() + seconds * 1000;
-    const access = await fetch('https://api.github.com/repos/' + item.repo, {
-      ...options, headers: { authorization: 'Bearer ' + token, accept: 'application/vnd.github+json' }
-    });
-    const data = access.ok && await access.json();
+    const result = await checkPhotoAccess(token);
     if (!current()) return;
-    if (data.full_name?.toLowerCase() !== item.repo || data.permissions?.push !== true) {
+    if (result !== 'configured' || until <= Date.now()) {
       cancelPhotoLogin();
-      return 'noAccess';
+      return result === 'configured' ? 'disconnected' : result;
     }
     localStorage.setItem(sessionKey, JSON.stringify({ repo: item.repo, token, until }));
     localStorage.removeItem('ofm-photos-token');
