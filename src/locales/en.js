@@ -260,6 +260,7 @@ export default {
         volume_placeholder: "e.g. 100"
     },
     photos: {
+        chooseBrigade: "Choose brigade",
         configured: "Photo access configured",
         reset: "Reset photo setup",
         resetConfirm: "Remove the photo destination and token from this device and start again? The token remains valid on GitHub.",

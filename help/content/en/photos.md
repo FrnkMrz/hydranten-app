@@ -44,6 +44,8 @@ The app stores only the newly encoded, redacted JPEG for this workflow. The unre
 
 ## Set up by QR code or link {#qr}
 
+**Without a QR code**, tap **Choose brigade** under **Photos for my brigade**. Select your brigade, check the destination and tap **Apply settings**. You only need your own token now. This option is also available if the app cannot read the code.
+
 Open your brigade’s setup link on your phone or scan its code with your phone camera.
 
 1. Using the installed app? Open it directly, tap **OSM Login** or your name, then scroll to **Photos for my brigade**. Use **Scan QR code** to photograph the code or **Choose QR image** for a saved image.

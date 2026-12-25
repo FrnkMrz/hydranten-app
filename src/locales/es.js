@@ -298,6 +298,7 @@ export default {
         delete_success: "¡Eliminado!"
     },
     photos: {
+        chooseBrigade: "Elegir cuerpo de bomberos",
         configured: "Acceso a fotos configurado",
         reset: "Restablecer configuración de fotos",
         resetConfirm: "¿Quitar destino y token de este dispositivo? El token sigue siendo válido en GitHub.",

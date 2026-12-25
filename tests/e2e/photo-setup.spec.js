@@ -141,3 +141,33 @@ test('QR setup needs only a token and shows a persistent status with a scoped re
   expect(await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('ofm-photos-')))).toEqual([]);
   expect(await page.evaluate(() => localStorage.getItem('test-other'))).toBe('keep');
 });
+
+test('offers registered brigades after a scan fails, without saving before confirmation', async ({ page }) => {
+  await page.route(registry, route => route.fulfill({ json: {
+    format: 'open-object-photos-registry/1',
+    publishers: [publisher, { ...publisher, sourceRepo: 'demo/test', test: true },
+      { ...publisher, sourceRepo: 'other/dup' }, { ...publisher, sourceRepo: 'OTHER/DUP' }]
+  } }));
+  await page.goto('/');
+  await page.locator('#intro-settings-btn').click();
+  const blank = await page.evaluate(() => document.createElement('canvas').toDataURL().split(',')[1]);
+  await page.locator('#setup-camera').setInputFiles({ name: 'blank.png', mimeType: 'image/png', buffer: Buffer.from(blank, 'base64') });
+  await page.locator('#setup-recover').click();
+  await expect(page.locator('#setup-choices button')).toHaveCount(1);
+  await page.getByRole('button', { name: publisher.name }).click();
+  await expect(page.locator('#setup-message')).toContainText(repo);
+  expect(await page.evaluate(() => localStorage.getItem('ofm-photos-repo'))).toBeNull();
+  await page.locator('#setup-confirm').click();
+  await expect(page.locator('#photo-current')).toHaveText(repo);
+  await expect(page.locator('#photo-token')).toBeInViewport();
+});
+
+test('brigade selection works without a camera or a QR code', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#intro-settings-btn').click();
+  await page.getByRole('button', { name: 'Feuerwehr auswählen' }).click();
+  await page.getByRole('button', { name: publisher.name }).click();
+  await page.locator('#setup-cancel').click();
+  await expect(page.locator('#photo-enabled')).not.toBeChecked();
+  await expect(page.locator('#photo-repo')).toHaveValue('');
+});

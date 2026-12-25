@@ -262,6 +262,7 @@ export default {
         volume_placeholder: "z.B. 100"
     },
     photos: {
+        chooseBrigade: "Feuerwehr auswählen",
         configured: "Fotozugang eingerichtet",
         reset: "Fotoeinrichtung zurücksetzen",
         resetConfirm: "Fotoziel und Token von diesem Gerät entfernen und neu beginnen? Dein GitHub-Token bleibt bei GitHub gültig.",

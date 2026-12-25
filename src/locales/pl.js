@@ -295,6 +295,7 @@ export default {
         delete_success: "Usunięto!"
     },
     photos: {
+        chooseBrigade: "Wybierz jednostkę straży",
         configured: "Dostęp do zdjęć skonfigurowany",
         reset: "Zresetuj ustawienia zdjęć",
         resetConfirm: "Usunąć cel i token z urządzenia? Token pozostaje ważny w GitHub.",
