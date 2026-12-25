@@ -120,7 +120,8 @@ test('QR setup needs only a token and shows a persistent status with a scoped re
   await page.locator('#setup-confirm').click();
   await expect(page.locator('#photo-repo')).toBeHidden();
   await expect(page.locator('#photo-current')).toHaveText(repo);
-  await expect(page.locator('#photo-token')).toBeInViewport();
+  await expect(page.locator('#photo-login')).toBeInViewport();
+  await page.locator('#photo-access summary').click();
   await page.locator('#photo-token').fill('github_pat_' + 'x'.repeat(30));
   await page.locator('#photo-save-settings').click();
   const badge = page.getByText('✓ Fotozugang eingerichtet');
@@ -159,7 +160,7 @@ test('offers registered brigades after a scan fails, without saving before confi
   expect(await page.evaluate(() => localStorage.getItem('ofm-photos-repo'))).toBeNull();
   await page.locator('#setup-confirm').click();
   await expect(page.locator('#photo-current')).toHaveText(repo);
-  await expect(page.locator('#photo-token')).toBeInViewport();
+  await expect(page.locator('#photo-login')).toBeInViewport();
 });
 
 test('brigade selection works without a camera or a QR code', async ({ page }) => {
@@ -170,4 +171,60 @@ test('brigade selection works without a camera or a QR code', async ({ page }) =
   await page.locator('#setup-cancel').click();
   await expect(page.locator('#photo-enabled')).not.toBeChecked();
   await expect(page.locator('#photo-repo')).toHaveValue('');
+});
+
+test('GitHub returns to settings and checks write access without copying a token', async ({ page }) => {
+  const worker = 'https://oop-photo-login.aedjaeger.workers.dev';
+  const token = 'ghu_' + 'x'.repeat(36);
+  let challenge;
+  await page.route(worker + '/begin', route => {
+    challenge = new URLSearchParams(route.request().postData()).get('challenge');
+    return route.fulfill({ contentType: 'text/html', body: '<a href="http://localhost:5173/#photo-return">GitHub OK</a>' });
+  });
+  await page.route(worker + '/finish', async route => {
+    const { createHash } = await import('node:crypto');
+    expect(createHash('sha256').update(route.request().postData()).digest('base64url')).toBe(challenge);
+    return route.fulfill({ json: { access_token: token, expires_in: 28800 }, headers: { 'Access-Control-Allow-Origin': '*' } });
+  });
+  await page.route('https://api.github.com/repos/' + repo, route => {
+    expect(route.request().headers().authorization).toBe('Bearer ' + token);
+    return route.fulfill({ json: { full_name: repo, permissions: { push: true } } });
+  });
+  await page.goto('/#setup=' + repo);
+  await page.locator('#setup-confirm').click();
+  await page.getByRole('button', { name: 'Mit GitHub anmelden' }).click();
+  await page.getByText('GitHub OK').click();
+  await expect(page.locator('#photo-progress')).toHaveText('✓ Fotozugang eingerichtet');
+  await expect(page).toHaveURL(/5173\/$/);
+  await expect(page.locator('#photo-token')).toBeHidden();
+  expect(await page.evaluate(() => localStorage.getItem('ofm-photos-login'))).toBeNull();
+  page.once('dialog', d => d.accept());
+  await page.locator('#photo-reset').click();
+  await expect(page.locator('#setup-scan')).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('ofm-photos-session'))).toBeNull();
+});
+
+test('installed app picks up authorization on focus even when Safari has separate storage', async ({ page }) => {
+  const token = 'ghu_' + 's'.repeat(36);
+  await page.route('https://oop-photo-login.aedjaeger.workers.dev/finish', route => route.fulfill({
+    json: { access_token: token, expires_in: 28800 }, headers: { 'Access-Control-Allow-Origin': '*' }
+  }));
+  await page.route('https://api.github.com/repos/' + repo, route => route.fulfill({
+    json: { full_name: repo, permissions: { push: true } }
+  }));
+  await page.goto('/#setup=' + repo);
+  await page.locator('#setup-confirm').click();
+  await expect(page.locator('#photo-login')).toBeVisible();
+  await page.evaluate(repo => {
+    localStorage.setItem('ofm-photos-login', JSON.stringify({ repo, verifier: 'v'.repeat(43), until: Date.now() + 600000 }));
+    window.dispatchEvent(new Event('focus'));
+  }, repo);
+  await expect(page.locator('#photo-progress')).toHaveText('✓ Fotozugang eingerichtet');
+  await expect(page.locator('#photo-login')).toBeHidden();
+});
+
+test('return in a separate tab with no verifier cannot grant access', async ({ page }) => {
+  await page.goto('/#photo-return');
+  await expect(page.locator('#photo-login-message')).toContainText('Wechsle zurück');
+  expect(await page.evaluate(() => localStorage.getItem('ofm-photos-session'))).toBeNull();
 });

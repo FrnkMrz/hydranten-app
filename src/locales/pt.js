@@ -299,6 +299,7 @@ export default {
     },
     photos: {
         chooseBrigade: "Escolher corporação de bombeiros",
+        githubLogin: "Entrar com GitHub", loginFailed: "Login incompleto. Tente novamente.", returnToApp: "Volte ao Hydranten Jäger para continuar automaticamente.",
         configured: "Acesso a fotos configurado",
         reset: "Repor configuração de fotos",
         resetConfirm: "Remover o destino e o token deste dispositivo? O token continua válido no GitHub.",

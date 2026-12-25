@@ -299,6 +299,7 @@ export default {
     },
     photos: {
         chooseBrigade: "Choisir le corps de pompiers",
+        githubLogin: "Se connecter avec GitHub", loginFailed: "Connexion interrompue. Réessayez.", returnToApp: "Revenez dans Hydranten Jäger pour continuer automatiquement.",
         configured: "Accès photo configuré",
         reset: "Réinitialiser les photos",
         resetConfirm: "Retirer la destination et le jeton de cet appareil ? Le jeton reste valide sur GitHub.",

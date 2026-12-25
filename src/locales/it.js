@@ -299,6 +299,7 @@ export default {
     },
     photos: {
         chooseBrigade: "Scegli il corpo dei vigili del fuoco",
+        githubLogin: "Accedi con GitHub", loginFailed: "Accesso non completato. Riprova.", returnToApp: "Torna a Hydranten Jäger per continuare automaticamente.",
         configured: "Accesso foto configurato",
         reset: "Reimposta configurazione foto",
         resetConfirm: "Rimuovere destinazione e token da questo dispositivo? Il token resta valido su GitHub.",

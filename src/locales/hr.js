@@ -299,6 +299,7 @@ export default {
     },
     photos: {
         chooseBrigade: "Odaberi vatrogasnu postrojbu",
+        githubLogin: "Prijava putem GitHuba", loginFailed: "Prijava nije dovršena. Pokušajte ponovno.", returnToApp: "Vratite se u Hydranten Jäger za automatski nastavak.",
         configured: "Pristup fotografijama postavljen",
         reset: "Poništi postavke fotografija",
         resetConfirm: "Ukloniti odredište i token s uređaja? Token ostaje valjan na GitHubu.",

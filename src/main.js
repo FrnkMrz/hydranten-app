@@ -1,3 +1,4 @@
+import { pendingLogin, finishPhotoLogin } from './services/photo-login.js';
 import { icon } from './components/icons.js';
 // Display typeface, self-hosted. Imported here (not via CSS @import) so Vite
 // rewrites the font URLs and emits the files into the build.
@@ -453,6 +454,45 @@ function showConfirm() {
   }
 }
 
+let checkingLogin = false;
+function resumePhotoLogin(startup = false) {
+  if (!CONSTANTS.PHOTO_SUBMIT_ENABLED || location.search || checkingLogin) return false;
+  const callback = location.hash === '#photo-return';
+  if (!callback && (location.hash || (!startup && state.view !== 'settings'))) return false;
+  const pending = pendingLogin();
+  if (!callback && !pending) return false;
+  if (callback) history.replaceState(history.state, '', location.pathname);
+  if (startup || callback) showSettings();
+  const message = app.querySelector('#photo-login-message');
+  if (!message) return false;
+  function show(key) {
+    message.hidden = false;
+    message.textContent = t('photos.' + key);
+    message.scrollIntoView({ block: 'center' });
+  }
+  if (!pending) {
+    show('returnToApp');
+    return true;
+  }
+  checkingLogin = true;
+  show('progress.connecting');
+  finishPhotoLogin(pending).then(result => {
+    if (!message.isConnected) return;
+    if (result === 'configured') {
+      showSettings();
+      app.querySelector('#photo-overview')?.scrollIntoView({ block: 'center' });
+    } else if (result) show(result === 'waiting' ? 'loginFailed' : result);
+    else message.hidden = true;
+  }).finally(() => { checkingLogin = false; });
+  return true;
+}
+
+window.addEventListener('pageshow', event => { if (event.persisted) resumePhotoLogin(); });
+window.addEventListener('focus', () => resumePhotoLogin());
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) resumePhotoLogin();
+});
+
 function openSetupLink() {
   if (!CONSTANTS.PHOTO_SUBMIT_ENABLED || location.search || !location.hash.startsWith('#setup=')) return false;
   showSettings();
@@ -462,11 +502,12 @@ function openSetupLink() {
 }
 
 window.addEventListener('hashchange', () => {
+  if (location.hash === '#photo-return' && resumePhotoLogin()) return;
   if (state.view === 'intro' || (state.view === 'settings' && app.querySelector('#setup-dialog'))) openSetupLink();
 });
 
 import('./controllers/auth-controller.js').then(({ handleAuthCallback }) => {
-  if (openSetupLink()) return;
+  if (openSetupLink() || resumePhotoLogin(true)) return;
   handleAuthCallback(location.search, location.hash, app, {
     showSettings: () => showSettings(),
     showIntro: () => showIntro()

@@ -299,6 +299,7 @@ export default {
     },
     photos: {
         chooseBrigade: "选择消防队",
+        githubLogin: "使用 GitHub 登录", loginFailed: "登录未完成，请重试。", returnToApp: "返回 Hydranten Jäger 即可自动继续。",
         configured: "照片访问已设置",
         reset: "重置照片设置",
         resetConfirm: "从此设备移除目标和令牌并重新开始？令牌在 GitHub 上仍然有效。",

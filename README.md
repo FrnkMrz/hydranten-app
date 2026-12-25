@@ -191,7 +191,7 @@ The app's Taginfo project file is published at [hydrantenjaeger.de/taginfo.json]
 *   **Locked Nodes 🔒**: Erkennt automatisch, ob ein Hydrant Teil eines Gebäudes oder Weges ist und schützt die Geometrie.
 
 ### 🛡️ Sicherheit
-*   **Client-Side Only**: Die App besitzt kein eigenes Backend. Fotos werden lokal verarbeitet; nur ausdrücklich ausgelöste OSM-Bearbeitungen und technisch notwendige Anfragen gehen an externe Dienste.
+*   **Fotozugang** Für Rollhofen übernimmt ein Cloudflare Worker die optionale GitHub-Anmeldung. Die App bearbeitet Fotos lokal und sendet sie nach Bestätigung direkt an GitHub. [Technische Details](docs/fotos-einreichen.md)
 *   **OAuth 2.0 (PKCE)**: Sicherer Login via OpenStreetMap ohne Passwort-Weitergabe.
 *   **Referrer-Schutz**: Seitenanfragen senden nur den Ursprung; OAuth-Codes und andere URL-Parameter werden nicht als Referrer offengelegt.
 *   **Content Security Policy**: Strikte Richtlinien gegen XSS-Angriffe; Stylesheets sind auf die App beschränkt, Inline-Styles sind nur für benötigte Style-Attribute erlaubt. Vite darf CSS-`<style>`-Elemente ausschließlich im lokalen Entwicklungsserver einfügen.

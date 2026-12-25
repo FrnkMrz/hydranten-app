@@ -299,6 +299,7 @@ export default {
     },
     photos: {
         chooseBrigade: "소방대 선택",
+        githubLogin: "GitHub로 로그인", loginFailed: "로그인을 완료하지 못했습니다. 다시 시도하세요.", returnToApp: "Hydranten Jäger로 돌아가면 자동으로 계속됩니다.",
         configured: "사진 접근 설정 완료",
         reset: "사진 설정 초기화",
         resetConfirm: "이 기기에서 대상과 토큰을 삭제할까요? GitHub 토큰은 계속 유효합니다.",

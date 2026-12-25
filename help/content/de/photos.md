@@ -13,6 +13,16 @@ languages: de, en
 
 Du kannst den Zugang ohne Foto und ohne Änderung an der Karte einrichten. Du brauchst Internet und ein GitHub-Konto mit Schreibzugriff auf das registrierte Eingangsrepo deiner Feuerwehr. Dafür musst du dich bei OpenStreetMap nicht anmelden.
 
+**FF Rollhofen auf dem iPhone**
+
+1. Öffne in den Einstellungen **Fotos für meine Feuerwehr**. Ist Rollhofen bereits eingerichtet, gehe zu Schritt 2. Sonst tippe auf **Feuerwehr auswählen**, wähle Rollhofen und bestätige mit **Konfiguration übernehmen**.
+2. Tippe auf **Mit GitHub anmelden** und bestätige bei GitHub.
+3. Die App öffnet die Einstellungen wieder. **✓ Fotozugang eingerichtet** bedeutet, dass du fertig bist.
+
+Falls Safari offen bleibt, wechsle zur ursprünglichen App zurück. Sie übernimmt den Zugang automatisch. Nach spätestens acht Stunden meldest du dich erneut an. Du musst nichts kopieren. Beim ersten erfolgreichen Wechsel ersetzt der neue Zugang den bisherigen Token auf diesem Gerät. Bei GitHub bleibt der alte Token gültig, bis du ihn widerrufst oder er abläuft.
+
+## Manuell mit Token einrichten {#manuell}
+
 1. Öffne [Hydranten Jäger](https://hydrantenjaeger.de/) auf dem Handy so, wie du die App später nutzen willst. Falls du sie auf dem Home-Bildschirm installiert hast, öffne sie dort.
 2. Tippe unten auf **OSM Login** oder auf deinen **Benutzernamen**. Damit öffnest du die Einstellungen.
 3. Scrolle zu **Fotos für meine Feuerwehr** und aktiviere **Fotos an meine Feuerwehr senden**.
@@ -49,14 +59,14 @@ Die App speichert für diesen Fotoablauf nur die neu erzeugte, geschwärzte JPEG
 
 ## Mit QR-Code oder Link einrichten {#qr}
 
-**Ohne QR-Code** kannst du direkt unter **Fotos für meine Feuerwehr** auf **Feuerwehr auswählen** tippen. Wähle deine Wehr, prüfe das angezeigte Ziel und tippe auf **Konfiguration übernehmen**. Jetzt brauchst du nur noch deinen persönlichen Token. Die Auswahl erscheint auch, wenn die App im Bild keinen Code erkennt.
+**Ohne QR-Code** kannst du direkt unter **Fotos für meine Feuerwehr** auf **Feuerwehr auswählen** tippen. Wähle deine Wehr, prüfe das angezeigte Ziel und tippe auf **Konfiguration übernehmen**. Für Rollhofen tippe auf **Mit GitHub anmelden**. Die Auswahl erscheint auch, wenn die App im Bild keinen Code erkennt.
 
 Öffne den Einrichtungslink deiner Feuerwehr auf dem Handy oder scanne den Code mit der Handykamera. Für die FF Rollhofen gibt es den [Einrichtungslink für Rollhofen](https://hydrantenjaeger.de/#setup=ff-rollhofen/fotos-quelle).
 
 1. Nutzt du die installierte App? Öffne sie direkt. Tippe auf **OSM Login** oder deinen Namen und scrolle zu **Fotos für meine Feuerwehr**. Mit **QR-Code scannen** fotografierst du den Code. Mit **QR-Bild auswählen** öffnest du das gespeicherte Bild auf demselben Handy.
 2. Prüfe den Namen der Feuerwehr, das Quell-Repo und das Fotoverzeichnis. Tippe nur bei deinem Ziel auf **Konfiguration übernehmen**. Die App aktiviert Fotos und hebt **Jetzt einreichen** hervor. Jedes Senden bestätigst du selbst.
-3. Du hast schon einen Token? Füge ihn unter **Token einfügen** ein und tippe auf **Foto-Einstellungen übernehmen**. Das Repo ist bereits eingetragen.
-4. Fehlt dein persönlicher Zugang, tippe auf **GitHub-Token anlegen** und folge den GitHub-Schritten unter [Einrichtung](#einrichten). Der QR-Code enthält keinen Token.
+3. Für Rollhofen tippe auf **Mit GitHub anmelden**. Alternativ kannst du einen Token verwenden. Füge ihn unter **Token einfügen** ein und tippe auf **Foto-Einstellungen übernehmen**. Das Repo ist bereits eingetragen.
+4. Fehlt dein persönlicher Zugang, tippe auf **GitHub-Token anlegen** und folge den GitHub-Schritten unter [Einrichtung](#manuell). Der QR-Code enthält keinen Token.
 
 Die App liest das Bild lokal und braucht für die Liste registrierter Ziele Internet. Bei einem Wechsel sperren wartende Fotos die Umstellung. Nach einem bestätigten Wechsel entfernt die App den alten Token auf diesem Gerät. Die manuelle Einrichtung bleibt verfügbar.
 
@@ -64,7 +74,7 @@ Kann die App das Bild nicht öffnen, wähle eine PNG- oder JPEG-Datei. Erkennt s
 
 ## Fotozugang prüfen oder neu beginnen {#reset}
 
-Kopiere den Token bei GitHub und wechsle in denselben Tab oder dieselbe installierte App zurück, in der du die Einrichtung begonnen hast. GitHub fügt den Token nicht automatisch ein.
+Nur bei manueller Einrichtung kopierst du den Token bei GitHub und wechselst in denselben Tab oder dieselbe installierte App zurück, in der du die Einrichtung begonnen hast. GitHub fügt den Token nicht automatisch ein.
 
 **✓ Fotozugang eingerichtet** bleibt beim erneuten Öffnen sichtbar. Das bedeutet, dass der Zugang gespeichert ist. Ob der Token weiterhin gültig ist und schreiben darf, zeigt erst die nächste Einreichung.
 
@@ -91,3 +101,5 @@ Der Link **Meine Fotos** öffnet die OOP-Verwaltungsseite. Dort kannst du eine E
 ## Datenschutz {#datenschutz}
 
 Beim Einrichten prüft die App den Zugriff auf das Quell-Repo. Beim Öffnen der Liste **Eingereicht** fragt sie den Status gespeicherter Pull Requests ab. Für die Höchstzahl zählt sie nur Fotos aus dem zugeordneten Zielverzeichnis und noch nicht veröffentlichte Einreichungen. Offene PRs zählen; gemergte Fotos zählen weiter, bis sie im veröffentlichten Verzeichnis erscheinen. Geschlossene, nicht gemergte PRs zählen nicht weiter. Die Zuordnung kommt aus der Foto-Registry. Dafür lädt die App feste, ungefähr 100 m große Zellen; die genaue Position wird nicht übertragen. Beim Einreichen gehen bereinigte Fotos mit Aufnahmeort, optionaler Blickrichtung und Datum sowie Dateinamen an GitHub. GitHub zeigt das Konto der einreichenden Person als Autor des Pull Requests. Die Feuerwehr ist für Prüfung und Veröffentlichung verantwortlich. Die Datenschutzerklärung der App beschreibt die Übertragung und lokale Speicherung im Detail.
+
+Die optionale Anmeldung für Rollhofen läuft über den Cloudflare Worker `oop-photo-login.aedjaeger.workers.dev`. Der Prüfschlüssel gilt zehn Minuten, der einmalige Code höchstens drei Minuten. Fotos gehen direkt an GitHub.

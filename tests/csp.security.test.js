@@ -13,9 +13,10 @@ describe('Content Security Policy', () => {
     expect(csp).not.toContain('master.apis.dev.openstreetmap.org');
   });
 
-  it('blocks framing of third-party content and cross-origin form posts', () => {
+  it('blocks framing of third-party content and restricts form posts to the app and photo login', () => {
     expect(csp).toMatch(/frame-src\s+'none';/);
-    expect(csp).toMatch(/form-action\s+'self';/);
+    expect(csp).toContain("form-action 'self' https://oop-photo-login.aedjaeger.workers.dev/begin;");
+    expect(csp).toContain('https://oop-photo-login.aedjaeger.workers.dev/finish');
     expect(csp).toMatch(/object-src\s+'none';/);
   });
 

@@ -13,6 +13,16 @@ languages: de, en
 
 You need internet access and a GitHub account with write access to your brigade’s registered source repository. You can set this up without signing in to OpenStreetMap or taking a photo.
 
+**Rollhofen on iPhone**
+
+1. In Settings open **Photos for my brigade**. If needed, tap **Choose brigade**, select Rollhofen and confirm the configuration.
+2. Tap **Sign in with GitHub** and approve access.
+3. Settings reopen. **✓ Photo access configured** confirms success.
+
+If Safari stays open, switch back to the original app. It picks up access automatically. Sign in again after at most eight hours. A successful sign-in replaces any previous local token. The old token remains valid on GitHub until revoked or expired.
+
+## Manual token setup {#manuell}
+
 1. Open [Hydranten Jäger](https://hydrantenjaeger.de/) on your phone. If you normally use the home screen app, open it there.
 2. Tap **OSM Login** or your **username** at the bottom to open Settings.
 3. Under **Photos for my brigade**, enable **Send photos to my brigade**.
@@ -44,14 +54,14 @@ The app stores only the newly encoded, redacted JPEG for this workflow. The unre
 
 ## Set up by QR code or link {#qr}
 
-**Without a QR code**, tap **Choose brigade** under **Photos for my brigade**. Select your brigade, check the destination and tap **Apply settings**. You only need your own token now. This option is also available if the app cannot read the code.
+**Without a QR code**, tap **Choose brigade** under **Photos for my brigade**. Select your brigade, check the destination and tap **Apply settings**. For Rollhofen tap **Sign in with GitHub**. This option is also available if the app cannot read the code.
 
 Open your brigade’s setup link on your phone or scan its code with your phone camera.
 
 1. Using the installed app? Open it directly, tap **OSM Login** or your name, then scroll to **Photos for my brigade**. Use **Scan QR code** to photograph the code or **Choose QR image** for a saved image.
 2. Check the brigade, source repository and directory. Tap **Apply settings** only for your own destination. This enables photos and highlights **Submit now**. You still confirm each submission.
-3. Already have a token? Use **Paste token** and tap **Save photo settings**. The repository is already filled in.
-4. If you need access, tap **Create a GitHub token** and follow the [GitHub steps](#einrichten). The code contains no token.
+3. For Rollhofen tap **Sign in with GitHub**. Prefer a manual token? Use **Paste token** and tap **Save photo settings**. The repository is already filled in.
+4. If you need access, tap **Create a GitHub token** and follow the [GitHub steps](#manuell). The code contains no token.
 
 The image is read locally. Checking registered destinations requires internet access. Pending photos block switching. Confirming a switch removes the old token on this device. Manual setup remains available.
 
@@ -59,7 +69,7 @@ If the image cannot be opened, choose a PNG or JPEG file. If no code is detected
 
 ## Check access or start again {#reset}
 
-Copy the token on GitHub and switch back to the same browser tab or installed app where you started setup. GitHub does not paste it automatically.
+For manual setup only, copy the token on GitHub and switch back to the same browser tab or installed app where you started setup. GitHub does not paste it automatically.
 
 **✓ Photo access configured** remains visible when you return. It confirms the saved settings. Your next submission checks whether the token is still valid and has write access.
 
@@ -86,3 +96,5 @@ The **My photos** link opens the OOP management page. You can withdraw or delete
 ## Privacy {#datenschutz}
 
 During setup, the app checks access to the source repository. When you open **Submitted**, it checks the status of saved pull requests. The maximum-photo check counts only photos from the mapped destination directory and submissions not yet published. Open pull requests count; merged photos continue to count until they appear in the published directory. Closed, unmerged pull requests no longer count. The mapping comes from the photo registry. The app loads fixed cells of about 100 m; the exact position is not sent. Submission sends cleaned photos with capture location, optional bearing and date, plus filenames to GitHub. GitHub shows the submitting account as the pull request author. The brigade is responsible for review and publication. The app privacy policy describes transfers and local storage in detail.
+
+Optional sign-in for Rollhofen uses the Cloudflare Worker `oop-photo-login.aedjaeger.workers.dev`. The local verifier is valid for ten minutes and the one-time code for up to three minutes. Photos go directly to GitHub.

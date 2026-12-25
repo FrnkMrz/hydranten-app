@@ -296,6 +296,7 @@ export default {
     },
     photos: {
         chooseBrigade: "Wybierz jednostkę straży",
+        githubLogin: "Zaloguj przez GitHub", loginFailed: "Nie udało się zalogować. Spróbuj ponownie.", returnToApp: "Wróć do Hydranten Jäger, aby automatycznie kontynuować.",
         configured: "Dostęp do zdjęć skonfigurowany",
         reset: "Zresetuj ustawienia zdjęć",
         resetConfirm: "Usunąć cel i token z urządzenia? Token pozostaje ważny w GitHub.",
