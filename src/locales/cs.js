@@ -300,6 +300,7 @@ export default {
     },
     photos: {
         chooseBrigade: "Vybrat hasičský sbor",
+        githubLogin: "Přihlásit přes GitHub", loginFailed: "Přihlášení nebylo dokončeno. Zkuste to znovu.", returnToApp: "Vraťte se do Hydranten Jäger. Přihlášení bude automaticky pokračovat.",
         configured: "Přístup k fotkám nastaven",
         reset: "Obnovit nastavení fotek",
         resetConfirm: "Odstranit cíl a token ze zařízení? Token na GitHubu zůstane platný.",

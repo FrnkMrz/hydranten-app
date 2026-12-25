@@ -261,6 +261,7 @@ export default {
     },
     photos: {
         chooseBrigade: "Choose brigade",
+        githubLogin: "Sign in with GitHub", loginFailed: "Sign-in incomplete. Please try again.", returnToApp: "Return to Hydranten Jäger to continue automatically.",
         configured: "Photo access configured",
         reset: "Reset photo setup",
         resetConfirm: "Remove the photo destination and token from this device and start again? The token remains valid on GitHub.",

@@ -26,11 +26,11 @@ export const UPLOAD_CONCURRENCY = 3;
  */
 export const RETRY_DELAYS_MS = Object.freeze([1000, 3000, 8000]);
 
-/** Token grob prüfen (Fine-grained „github_pat_…“ oder klassisch „ghp_…“); liefert den bereinigten Token oder null. */
+/** Token grob prüfen (Fine-grained „github_pat_…“ GitHub App „ghu_…“ oder klassisch „ghp_…“); liefert den bereinigten Token oder null. */
 export function parseToken(text) {
   if (typeof text !== 'string') return null;
   const t = text.trim();
-  return /^(github_pat_[A-Za-z0-9_]{20,255}|ghp_[A-Za-z0-9]{30,255})$/.test(t) ? t : null;
+  return /^((?:github_pat|ghu)_[A-Za-z0-9_]{20,255}|ghp_[A-Za-z0-9]{30,255})$/.test(t) ? t : null;
 }
 
 /** Bytes → Base64 (ohne Buffer, läuft im Browser und in Node). */

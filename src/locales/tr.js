@@ -299,6 +299,7 @@ export default {
     },
     photos: {
         chooseBrigade: "İtfaiye birimini seç",
+        githubLogin: "GitHub ile giriş yap", loginFailed: "Giriş tamamlanamadı. Tekrar deneyin.", returnToApp: "Otomatik olarak devam etmek için Hydranten Jäger uygulamasına dönün.",
         configured: "Fotoğraf erişimi ayarlandı",
         reset: "Fotoğraf ayarlarını sıfırla",
         resetConfirm: "Hedef ve belirteç cihazdan kaldırılsın mı? Belirteç GitHub’da geçerli kalır.",

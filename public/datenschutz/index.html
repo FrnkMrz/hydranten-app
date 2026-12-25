@@ -2,11 +2,10 @@
 <!--
   Datenschutzerklärung für Hydranten Jäger, Deutsch und Englisch auf einer Seite (englisch unter #en).
 
-  Jede Aussage beschreibt den tatsächlichen Code (Stand 02.12.2026). Wer etwas am Datenfluss ändert (neuer Dienst,
+  Jede Aussage beschreibt den tatsächlichen Code. Wer etwas am Datenfluss ändert (neuer Dienst,
   neuer Host in der CSP von index.html, neue Browser-Speicherung, andere Speicherdauer, andere Changeset-Tags),
   muss diese Seite im selben Pull Request mit anpassen. Quellen im Code:
-   - Hosting: CNAME (hydrantenjaeger.de), .github/workflows/ci.yml (GitHub Pages). Kein eigener Server, keine
-     Cookies (kein document.cookie im Code), kein Analyse-Werkzeug.
+   - Hosting: CNAME (hydrantenjaeger.de), .github/workflows/ci.yml (GitHub Pages). Optionaler Foto-Login über Cloudflare Worker (src/services/photo-login.js).
    - Browser-Speicher (localStorage): language (src/services/i18n.js), map_style (src/controllers/map-style-controller.js),
      osm-auth, osm_pkce_verifier, osm_auth_state, osm_user_name, osm_user_img (src/services/auth.js),
      last_known_pos (src/services/geo.js), created_hydrants (15 Minuten), updated_hydrants (30 Tage), deleted_hydrants
@@ -49,7 +48,7 @@
 
         <h2>Kurz gesagt</h2>
         <ul>
-          <li>Kein eigener Server, keine Cookies, kein Tracking, keine Werbung, keine Analyse-Werkzeuge. Die App läuft vollständig in Ihrem Browser.</li>
+          <li>Kein Tracking, keine Werbung, keine Analyse-Werkzeuge. Die optionale GitHub-Anmeldung nutzt ein kurzzeitiges Sicherheitscookie.</li>
           <li>OpenStreetMap erhält keine Fotos. Für freiwillige Feuerwehrfotos gilt Abschnitt 8.</li>
           <li>Ihr Standort wird auf dem Gerät verwendet. Nach außen gehen nur der angezeigte Kartenausschnitt und beim Speichern die Position des Hydranten.</li>
           <li>Was Sie in OpenStreetMap speichern, ist dort öffentlich und dauerhaft unter Ihrem OSM-Benutzernamen sichtbar.</li>
@@ -59,13 +58,12 @@
         <p>
           Hydranten Jäger (hydrantenjaeger.de) wird über GitHub Pages (GitHub, Inc., USA) ausgeliefert. Beim Aufruf
           verarbeitet GitHub technisch bedingt Ihre IP-Adresse, Browserangaben, die aufgerufene Adresse und die
-          Uhrzeit, um die Seite auszuliefern und vor Angriffen zu schützen. Einen eigenen Server mit Nutzerdaten, eigene
-          Protokolle oder Statistiken gibt es nicht. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes
+          Uhrzeit, um die Seite auszuliefern und vor Angriffen zu schützen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes
           Interesse an einem sicheren, funktionierenden Dienst).
         </p>
 
         <h2>2. Speicherung auf Ihrem Gerät</h2>
-        <p>Die App setzt keine Cookies. Im Browser (localStorage) speichert sie:</p>
+        <p>Im Browser (localStorage) speichert sie:</p>
         <ul>
           <li>Ihre Sprache und die gewählte Kartenart;</li>
           <li>nach der Anmeldung den Zugangsschlüssel von OpenStreetMap, Ihren OSM-Benutzernamen und die Adresse Ihres Profilbilds, bis Sie sich abmelden; während der Anmeldung kurz zwei Prüfwerte, die nach der Rückkehr gelöscht werden (Abschnitt 6);</li>
@@ -154,8 +152,14 @@
           GitHub-Konto angelegt. Beim Öffnen der Liste „Eingereicht“ fragt die App den Status dieser Pull Requests ab.
           GitHub verarbeitet die Daten nach seinen Datenschutzbedingungen. Die Feuerwehr prüft den Pull Request und ist
           für eine anschließende Veröffentlichung verantwortlich. Ein Foto wird nicht automatisch im Hintergrund gesendet.
-          Den GitHub-Token speichert die App lokal in diesem Browserprofil. Er wird nicht an die App-Server übertragen
-          und erscheint nicht in Links.
+          Den GitHub-Token speichert die App lokal in diesem Browserprofil. Er erscheint nicht in Links.
+          Bei der optionalen GitHub-Anmeldung für Rollhofen verarbeitet ein Cloudflare Worker
+          (oop-photo-login.aedjaeger.workers.dev) Ihre IP-Adresse und die Anmeldedaten zur Übergabe.
+          Ein Sicherheitscookie und ein lokaler Prüfschlüssel gelten zehn Minuten. Der Worker hält den
+          einmaligen Code bis zur Abholung maximal drei Minuten bereit und tauscht ihn bei GitHub gegen
+          einen Zugang für höchstens acht Stunden ein. Er speichert keine Tokens und erhält keine Fotos.
+          Der Browser entfernt abgelaufene Anmeldedaten beim nächsten Zugriff. Zurücksetzen löscht den
+          lokalen Zugang. Die Freigabe selbst können Sie bei GitHub widerrufen.
         </p>
         <p>
           Für die Prüfung veröffentlichter Fotos kann die App beim Einreichen kleine, aus der Position abgeleitete
@@ -175,7 +179,7 @@
         <p>
           Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung,
           Datenübertragbarkeit und Widerspruch (Art. 15 bis 21 DSGVO). Wenden Sie sich dafür an die oben genannte
-          E-Mail-Adresse. Weil die App keine Daten auf eigenen Servern speichert, liegen beim Betreiber in der Regel keine
+          E-Mail-Adresse. Es liegen beim Betreiber in der Regel keine
           Daten über Sie vor. Änderungen, die Sie in OpenStreetMap gespeichert haben, verwaltet die OpenStreetMap
           Foundation; dort gelten deren Regeln. Sie können sich bei einer Datenschutz-Aufsichtsbehörde beschweren,
           zuständig ist das Bayerische Landesamt für Datenschutzaufsicht (BayLDA), Promenade 18, 91522 Ansbach.
@@ -194,7 +198,7 @@
 
         <h2>In short</h2>
         <ul>
-          <li>No server of our own, no cookies, no tracking, no ads, no analytics tools. The app runs entirely in your browser.</li>
+          <li>No tracking, ads or analytics. Optional GitHub sign-in uses a temporary security cookie.</li>
           <li>OpenStreetMap receives no photos. See section 8 for optional brigade photos.</li>
           <li>Your location is used on your device. Only the visible map area and, when saving, the position of the hydrant leave it.</li>
           <li>Whatever you save to OpenStreetMap is public there and permanently visible under your OSM username.</li>
@@ -204,12 +208,11 @@
         <p>
           Hydranten Jäger (hydrantenjaeger.de) is delivered through GitHub Pages (GitHub, Inc., USA). When you open it,
           GitHub processes your IP address, browser details, the requested address and the time, as technically required
-          to deliver the page and protect it against attacks. There is no server of our own holding user data, and no logs
-          or statistics of our own. Legal basis: Art. 6(1)(f) GDPR (legitimate interest in a secure, working service).
+          to deliver the page and protect it against attacks. Legal basis: Art. 6(1)(f) GDPR (legitimate interest in a secure, working service).
         </p>
 
         <h2>2. Storage on your device</h2>
-        <p>The app sets no cookies. In the browser (localStorage) it stores:</p>
+        <p>In the browser (localStorage) it stores:</p>
         <ul>
           <li>your language and the chosen map type;</li>
           <li>after you sign in, the OpenStreetMap access key, your OSM username and the address of your profile picture, until you sign out; during sign-in, briefly, two check values that are deleted once you return (section 6);</li>
@@ -294,7 +297,12 @@
           GitHub and opened as a pull request under your GitHub account. When you open the Submitted list, the app checks
           the status of those pull requests. GitHub processes this data under its privacy terms. The brigade reviews the
           pull request and is responsible for any later publication. Photos are not sent in the background. The GitHub
-          token is stored locally in this browser profile. It is not sent to app servers or included in links.
+          token is stored locally in this browser profile. It is never included in links.
+          Optional GitHub sign-in for Rollhofen uses a Cloudflare Worker (oop-photo-login.aedjaeger.workers.dev)
+          that processes your IP address and authorization data. A security cookie and a local verifier are valid
+          for ten minutes. The worker holds a one-time code for up to three minutes until collected and exchanges
+          it with GitHub for access lasting up to eight hours. It stores no tokens and receives no photos.
+          The browser removes expired credentials on next access. Reset clears local access. Revoke authorization on GitHub.
         </p>
         <p>
           To check already published photos, the app may request small map areas derived from the location from the
@@ -312,7 +320,7 @@
         <h2>10. Your rights</h2>
         <p>
           You have the right of access, rectification, erasure, restriction of processing, data portability and objection
-          (Art. 15 to 21 GDPR). Contact the email address above. Because the app stores no data on servers of its own, the
+          (Art. 15 to 21 GDPR). Contact the email address above. The
           operator usually holds no data about you. Changes you saved to OpenStreetMap are managed by the OpenStreetMap
           Foundation under its rules. You may lodge a complaint with a data protection authority; the competent authority
           is the Bavarian Data Protection Authority (BayLDA), Promenade 18, 91522 Ansbach, Germany.

@@ -263,6 +263,7 @@ export default {
     },
     photos: {
         chooseBrigade: "Feuerwehr auswählen",
+        githubLogin: "Mit GitHub anmelden", loginFailed: "Anmeldung nicht abgeschlossen. Bitte erneut versuchen.", returnToApp: "Wechsle zurück zu Hydranten Jäger. Dort geht es automatisch weiter.",
         configured: "Fotozugang eingerichtet",
         reset: "Fotoeinrichtung zurücksetzen",
         resetConfirm: "Fotoziel und Token von diesem Gerät entfernen und neu beginnen? Dein GitHub-Token bleibt bei GitHub gültig.",

@@ -298,6 +298,7 @@ export default {
     },
     photos: {
         chooseBrigade: "اختيار فرقة الإطفاء",
+        githubLogin: "تسجيل الدخول عبر GitHub", loginFailed: "لم يكتمل تسجيل الدخول. حاول مرة أخرى.", returnToApp: "ارجع إلى Hydranten Jäger للمتابعة تلقائيًا.",
         configured: "تم إعداد الوصول إلى الصور",
         reset: "إعادة ضبط إعدادات الصور",
         resetConfirm: "إزالة الوجهة والرمز من الجهاز؟ يظل الرمز صالحًا على GitHub.",

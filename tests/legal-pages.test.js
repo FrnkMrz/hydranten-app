@@ -44,10 +44,11 @@ describe('static legal pages', () => {
             'nominatim.openstreetmap.org': 'nominatim.openstreetmap.org',
             'api.openstreetmap.org': 'api.openstreetmap.org',
             'www.openstreetmap.org': 'openstreetmap.org',
+            'oop-photo-login.aedjaeger.workers.dev': 'oop-photo-login.aedjaeger.workers.dev',
             'api.github.com': 'api.github.com',
             'github.io': 'github.io',
         };
-        const hosts = [...appCsp.matchAll(/https:\/\/([^\s;]+)/g)].map(match => match[1].replace(/^\*\./, ''));
+        const hosts = [...appCsp.matchAll(/https:\/\/([^\s;]+)/g)].map(match => match[1].split('/')[0].replace(/^\*\./, ''));
         // The OSM development API is allowed by the CSP but not used by the app code.
         const used = hosts.filter(host => host !== 'master.apis.dev.openstreetmap.org');
         for (const host of used) {

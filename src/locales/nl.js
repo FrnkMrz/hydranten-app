@@ -299,6 +299,7 @@ export default {
     },
     photos: {
         chooseBrigade: "Brandweerkorps kiezen",
+        githubLogin: "Inloggen met GitHub", loginFailed: "Inloggen niet voltooid. Probeer opnieuw.", returnToApp: "Ga terug naar Hydranten Jäger om automatisch door te gaan.",
         configured: "Fototoegang ingesteld",
         reset: "Foto-instellingen resetten",
         resetConfirm: "Doel en token van dit apparaat verwijderen? Het token blijft geldig op GitHub.",

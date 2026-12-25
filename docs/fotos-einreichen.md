@@ -6,6 +6,19 @@ Die Foto-Funktion verwendet das Format und die Bearbeitungs-/Einreichungsmodule 
 
 [Schnellstart für das Handy](../help/content/de/photos.md) · [Offene Aufgaben und Praxistest](../planung/foto-naechste-schritte.md)
 
+## GitHub-Anmeldung
+
+Nur für das bestätigte Ziel `ff-rollhofen/fotos-quelle` erscheint die Anmeldung per GitHub App.
+Der [Worker](https://github.com/FrnkMrz/open-object-photos/pull/75) akzeptiert als Ursprung ausschließlich https://hydrantenjaeger.de.
+`src/services/photo-login.js` sendet die PKCE-Challenge per Formular und hält den Verifier
+unter `ofm-photos-login` zehn Minuten gültig. Nach /#photo-return oder beim Wiederöffnen
+der installierten App holt sie den Zugang mit dem Verifier ab. Bei 202 ist er noch nicht verfügbar.
+Die App prüft Repo und Schreibrecht direkt über GitHub, bevor sie einen bisherigen
+manuellen Zugang ersetzt. `ofm-photos-session` enthält Ziel, Benutzer-Token und Ablaufzeit.
+Nach spätestens acht Stunden ist eine erneute Anmeldung erforderlich. Beim nächsten Zugriff
+werden abgelaufene Daten verworfen. Zurücksetzen löscht auch ausstehende Anmeldungen.
+Für lokale Tests simuliert Playwright die externen Endpunkte.
+
 ## Abhängigkeiten
 
 - OOP `via` ist in [PR #39](https://github.com/FrnkMrz/open-object-photos/pull/39) gemergt.
@@ -31,7 +44,7 @@ nachvollziehbar. Das minifizierte libheif-Bundle ist vom App-Lint ausgenommen; d
 
 ## Speicherung und Datenschutz
 
-`photo-queue` und `photo-submitted` liegen in IndexedDB. Der Token bleibt in `localStorage` unter `ofm-photos-token`; er
+`photo-queue` und `photo-submitted` liegen in IndexedDB. Der manuelle Token bleibt in `localStorage` unter `ofm-photos-token`; er
 steht nie in URL oder Log. Die Datenschutzerklärung, Content Security Policy und `/help/`-Anleitung müssen bei Änderungen
 an Hosts, Datenfeldern, Speicherfristen oder sichtbaren Abläufen gemeinsam aktualisiert werden.
 
@@ -50,7 +63,7 @@ Beide QR-Eingaben verwenden `src/services/qr-image.js`. Die Datei bleibt bis zum
 
 ## Status und Neustart
 
-Die Anzeige „Fotozugang eingerichtet“ beruht auf lokal gespeichertem Repo und Token bei aktivierter Funktion. Sie löst keine zusätzliche GitHub-Abfrage aus. Nach dem Import bleibt nur das Tokenfeld zur Eingabe. „Token verwerfen“ behält das Ziel. Der bestätigte Reset entfernt ausschließlich die vier Fotoeinstellungen aus localStorage und blockiert bei wartenden Bildern im aktuellen Repo. IndexedDB, OSM-Zugang und GitHub selbst bleiben unverändert.
+Die Anzeige „Fotozugang eingerichtet“ beruht auf lokal gespeichertem Repo und Token bei aktivierter Funktion. Sie löst keine zusätzliche GitHub-Abfrage aus. In Rollhofen steht die GitHub-Anmeldung über der manuellen Eingabe. „Token verwerfen“ behält das Ziel. Der bestätigte Reset entfernt ausschließlich die Fotoeinstellungen aus localStorage und blockiert bei wartenden Bildern im aktuellen Repo. IndexedDB, OSM-Zugang und GitHub selbst bleiben unverändert.
 
 ## Bildschirmfotos und Feuerwehrauswahl
 

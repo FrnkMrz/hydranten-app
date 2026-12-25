@@ -299,6 +299,7 @@ export default {
     },
     photos: {
         chooseBrigade: "消防隊を選択",
+        githubLogin: "GitHub でログイン", loginFailed: "ログインが完了しませんでした。もう一度お試しください。", returnToApp: "Hydranten Jäger に戻ると自動的に続行します。",
         configured: "写真のアクセス設定済み",
         reset: "写真設定をリセット",
         resetConfirm: "この端末から送信先とトークンを削除しますか？GitHub のトークンは有効なままです。",
