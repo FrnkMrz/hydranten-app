@@ -21,6 +21,8 @@ Du kannst den Zugang ohne Foto und ohne Änderung an der Karte einrichten. Du br
 
 Unter **Fotos für meine Feuerwehr** zeigt **✓ Mit GitHub verbunden** den geprüften Zugang. Für Rollhofen gibt es kein Tokenfeld. Bei **Nicht mit GitHub verbunden** tippe auf **Mit GitHub anmelden**. Falls die Prüfung gerade nicht möglich ist, prüfe die Internetverbindung und öffne die Einstellungen erneut. Bei fehlendem Schreibzugriff prüfe das GitHub-Konto mit deiner Feuerwehr. **GitHub-Verbindung trennen** entfernt den Zugang auf diesem Gerät und behält die Feuerwehr.
 
+**Verbindung prüfen** zeigt dir auch, ob das Fotoverzeichnis erreichbar ist. Du kannst das zu Hause ohne Foto testen. Der Knopf sendet kein Bild und braucht keinen Standort.
+
 Falls Safari offen bleibt, wechsle zur ursprünglichen App zurück. Sie übernimmt den Zugang automatisch. Nach spätestens acht Stunden meldest du dich erneut an. Du musst nichts kopieren. Beim ersten erfolgreichen Wechsel ersetzt der neue Zugang den bisherigen Token auf diesem Gerät. Bei GitHub bleibt der alte Token gültig, bis du ihn widerrufst oder er abläuft.
 
 ## Andere Feuerwehren mit Token einrichten {#manuell}
@@ -48,6 +50,14 @@ Fehlt die Organisation oder das Repo bei GitHub? Prüfe dein GitHub-Konto und la
 2. Schwärze sensible Stellen, prüfe die Liste und bestätige die Bildrechte.
 3. Tippe auf **Jetzt einreichen**. Ohne Netz bleibt das Foto in der Sammlung. Sende es später von dort.
 4. Unter **Sammlung und Einreichungen** findest du nach erfolgreichem Versand die Nummer des Pull Requests. Das ist die Einreichung zur Prüfung durch die Feuerwehr.
+
+**Was ist mit meinem Foto passiert?**
+
+- **In Prüfung** mit einer Nummer bedeutet, dass die Feuerwehr das Bild prüfen kann. Die Freigabe steht noch aus.
+- **Nur auf diesem Gerät gespeichert** bedeutet, dass du es später über **Sammlung und Einreichungen** senden kannst. Bei abgelaufener Anmeldung tippe auf **Mit GitHub anmelden** und öffne danach die Sammlung.
+- **Versand nicht bestätigt** bedeutet, dass die Antwort fehlt. Öffne die Sammlung und versuche es mit denselben Bildern erneut. Die App prüft zuerst, ob bereits eine Einreichung existiert.
+
+Der Hinweis bleibt stehen, bis du auf **Fertig** tippst. Bei einem Sammelversand bleiben unbestätigte Fotos in der Sammlung.
 
 Bei einem neuen Hydranten kannst du nach dem erfolgreichen OSM-Upload über **Foto für die Feuerwehr** das bereits aufgenommene Bild verwenden. Erst nach Freigabe und Veröffentlichung erscheint ein eingereichtes Foto im Verzeichnis und in OpenFireMap.
 

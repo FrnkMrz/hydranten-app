@@ -126,6 +126,34 @@ function showIntro() {
   );
 }
 
+function showPhotoEditor(kind) {
+  if (currentCleanup) { currentCleanup(); currentCleanup = null; }
+  stopTracking();
+  stopCompass();
+  state.view = 'photo';
+  // The editor only needs the bitmap. Do not retain the raw camera blob
+  // while a user reviews the receipt or signs back into GitHub.
+  const bitmap = state.capturedBitmap;
+  state.capturedBlob = null;
+  state.capturedBitmap = null;
+  editAndQueuePhoto(app, {
+    bitmap, kind, location: state.captureLocation,
+    isPlaceholder: state.isPlaceholder, capturedAt: state.captureDate,
+    onBack: () => { bitmap?.close?.(); showIntro(); },
+    onDone: showIntro,
+    onConnect: () => {
+      showSettings();
+      const login = app.querySelector('#photo-login');
+      login?.scrollIntoView({ block: 'center' });
+      if (login && !login.hidden) login.click();
+    }
+  }).catch(error => {
+    bitmap?.close?.();
+    import('./components/overlay.js').then(({ showMessageOverlay }) =>
+      showMessageOverlay(app, t('general.error'), error.message, 'error', showIntro));
+  });
+}
+
 async function showCamera() {
   startTracking(); // Need High Accuracy
   initCompass();
@@ -232,12 +260,7 @@ async function showCamera() {
         if (state.selectedPhotoKind) {
           const kind = state.selectedPhotoKind;
           state.selectedPhotoKind = null;
-          editAndQueuePhoto(app, { bitmap: state.capturedBitmap, location: state.captureLocation, kind, isPlaceholder: state.isPlaceholder, capturedAt: state.captureDate, onBack: () => { state.capturedBitmap?.close?.(); state.capturedBlob = null; state.capturedBitmap = null; showIntro(); }, onDone: () => { state.capturedBlob = null; state.capturedBitmap?.close?.(); state.capturedBitmap = null; showIntro(); } }).catch((error) => {
-            state.capturedBitmap?.close?.();
-            state.capturedBlob = null;
-            state.capturedBitmap = null;
-            import('./components/overlay.js').then(({ showMessageOverlay }) => showMessageOverlay(app, t('general.error'), error.message, 'error', () => showIntro()));
-          });
+          showPhotoEditor(kind);
           return;
         }
         showConfirm();
@@ -410,17 +433,7 @@ function showConfirm() {
               if (result) {
                 if (result.openPhotoSubmission) {
                   const kind = photoKindForOsmTags(data.tags);
-                  editAndQueuePhoto(app, {
-                    bitmap: state.capturedBitmap,
-                    location: state.captureLocation,
-                    kind,
-                    isPlaceholder: state.isPlaceholder,
-                    capturedAt: state.captureDate,
-                    onBack: () => { state.capturedBitmap?.close?.(); state.capturedBlob = null; state.capturedBitmap = null; showIntro(); },
-                    onDone: () => { state.capturedBlob = null; state.capturedBitmap?.close?.(); state.capturedBitmap = null; showIntro(); }
-                  }).catch((error) => {
-                    import('./components/overlay.js').then(({ showMessageOverlay }) => showMessageOverlay(app, t('general.error'), error.message, 'error', () => showIntro()));
-                  });
+                  showPhotoEditor(kind);
                   return;
                 }
                 state.capturedBlob = null;

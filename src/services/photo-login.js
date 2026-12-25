@@ -106,3 +106,21 @@ export async function finishPhotoLogin(item) {
     return 'loginFailed';
   }
 }
+
+// Read only the registry and the target manifest. No location, images or
+// credentials are sent to the registry or the public directory.
+export async function checkPhotoDirectory(reader, target) {
+  const signal = AbortSignal.timeout(10000);
+  try {
+    const entries = await reader.loadRegistry(signal);
+    const matches = entries.filter(entry => !entry.test && entry.sourceRepo === target);
+    if (matches.length !== 1) return 'directoryMissing';
+    const url = new URL('manifest.json', matches[0].url);
+    if (url.protocol !== 'https:' || url.username || url.password) return 'directoryMissing';
+    const response = await fetch(url, { signal, credentials: 'omit', cache: 'no-store', redirect: 'error' });
+    if (!response.ok) return 'directoryOffline';
+    const { parseManifest } = await import('../vendor/open-object-photos/reader/index.js');
+    const manifest = parseManifest(await response.json());
+    return manifest.test ? 'directoryMissing' : 'directoryReady';
+  } catch { return 'directoryOffline'; }
+}

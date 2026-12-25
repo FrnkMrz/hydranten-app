@@ -92,12 +92,54 @@ export async function deleteQueuedPhotos(ids) {
   await completed;
 }
 
-export async function saveSubmission(submission) {
+// Record the receipt and update the matching queued copies in one transaction.
+// A late response must never delete a replacement or another team's photo.
+export async function commitSubmission(batch, result, requestId) {
+  const repo = batch[0]?.repo;
+  if (!repo || !requestId || !Number.isSafeInteger(result.number) || result.number <= 0 ||
+      !['closed', 'open'].includes(result.state) || !Array.isArray(result.added) ||
+      new Set(batch.map(item => item.name)).size !== batch.length ||
+      batch.some(item => item.repo !== repo || item.retryRequestId !== requestId)) {
+    throw new Error('Invalid submission receipt');
+  }
+  const confirmed = batch.filter(item => result.added.includes(item.name));
+  if (!confirmed.length) throw new Error('No matching files');
+  const closed = result.state === 'closed' && !result.merged;
+  const receipt = {
+    id: repo + '#' + result.number, repo, number: result.number,
+    url: 'https://github.com/' + repo + '/pull/' + result.number,
+    requestId, createdAt: new Date().toISOString(), count: confirmed.length,
+    names: confirmed.map(item => item.name), shas: confirmed.map(item => item.sha),
+    photos: confirmed.map(({ kind, lat, lon, name, sha }) => ({ kind, lat, lon, name, sha }))
+  };
   const database = await openDatabase();
-  const transaction = database.transaction(SUBMITTED_STORE_NAME, 'readwrite');
-  const completed = transactionResult(transaction);
-  transaction.objectStore(SUBMITTED_STORE_NAME).put({ ...submission, id: `${submission.repo}#${submission.number}`, createdAt: submission.createdAt || new Date().toISOString() });
+  const tx = database.transaction([STORE_NAME, SUBMITTED_STORE_NAME], 'readwrite');
+  const completed = transactionResult(tx);
+  const queue = tx.objectStore(STORE_NAME);
+  const remaining = [];
+  for (const item of batch) {
+    const read = queue.get(item.id);
+    read.onsuccess = () => {
+      const current = read.result;
+      if (current?.repo !== repo || current.retryRequestId !== requestId ||
+          current.sha !== item.sha || current.name !== item.name || current.kind !== item.kind) {
+        tx.abort();
+        return;
+      }
+      const accepted = result.added.includes(current.name);
+      if (accepted && !closed) {
+        queue.delete(item.id);
+      } else {
+        delete current.retryRequestId;
+        if (accepted) current.closedPrNumber = result.number;
+        queue.put(current);
+        remaining.push(current);
+      }
+    };
+  }
+  tx.objectStore(SUBMITTED_STORE_NAME).put(receipt);
   await completed;
+  return { closed, remaining, receipt };
 }
 
 export async function listSubmissions(repo) {

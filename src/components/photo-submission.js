@@ -1,6 +1,6 @@
-import { beginPhotoLogin, cancelPhotoLogin, checkPhotoAccess, clearLogin, photoSessionExpiry, photoToken, supportsPhotoLogin } from '../services/photo-login.js';
+import { beginPhotoLogin, cancelPhotoLogin, checkPhotoAccess, checkPhotoDirectory, clearLogin, photoSessionExpiry, photoToken, supportsPhotoLogin } from '../services/photo-login.js';
 import { initSetup, renderSetup, PHOTO_REGISTRY } from './photo-setup.js';
-import { saveQueuedPhoto, saveQueuedPhotos, listQueuedPhotos, deleteQueuedPhotos, saveSubmission, listSubmissions } from '../services/photo-queue.js';
+import { saveQueuedPhoto, saveQueuedPhotos, listQueuedPhotos, deleteQueuedPhotos, commitSubmission, listSubmissions } from '../services/photo-queue.js';
 import { batchRequestKey, excludePublishedSubmissionPhotos, loadActiveSubmissionPhotos, loadPublishedPhotosNear, resolveBatchRequestId, selectSubmissionBatch } from '../services/photo-limits.js';
 import { PhotoReader } from '../vendor/open-object-photos/reader/index.js';
 import { CONSTANTS } from '../constants.js';
@@ -92,6 +92,8 @@ export function renderPhotoSettings() {
     <div id="photo-overview" class="mb-4 rounded-xl p-3 bg-white/5 break-words" hidden>
       <strong id="photo-progress" role="status"></strong>
       <p id="photo-current" class="text-sm mt-1"></p>
+      <button id="photo-check" type="button" class="text-sm underline mt-2 py-2" hidden>${t('photos.checkConnection')}</button>
+      <p id="photo-directory" class="text-sm mt-1" role="status"></p>
     </div>
     <p id="photo-login-message" role="status" class="mb-3 rounded-xl p-3 bg-white/5 text-sm" hidden></p>
     ${renderSetup()}
@@ -140,7 +142,22 @@ export function initPhotoSettings(element, onOpenQueue) {
   const message = element.querySelector('#photo-login-message');
   const progress = element.querySelector('#photo-progress');
   const disconnect = element.querySelector('#photo-token-delete');
+  const check = element.querySelector('#photo-check');
+  const directory = element.querySelector('#photo-directory');
   let revision = 0;
+  check.onclick = async () => {
+    const target = localStorage.getItem(REPO_KEY)?.toLowerCase();
+    if (!target || !supportsPhotoLogin()) return;
+    refreshSetup();
+    const current = revision;
+    check.disabled = true;
+    directory.textContent = t('photos.checkSetup');
+    const reader = new PhotoReader({ registryUrl: PHOTO_REGISTRY, sourceRepo: target });
+    const result = await checkPhotoDirectory(reader, target);
+    if (!check.isConnected || revision !== current || !supportsPhotoLogin()) return;
+    directory.textContent = t('photos.' + result);
+    check.disabled = false;
+  };
   login.onclick = async () => {
     message.hidden = true;
     try { await beginPhotoLogin(); }
@@ -163,6 +180,9 @@ export function initPhotoSettings(element, onOpenQueue) {
     const token = repo && photoToken();
     const connected = Boolean(token);
     const pilot = supportsPhotoLogin();
+    check.hidden = !pilot;
+    check.disabled = false;
+    directory.textContent = '';
     disconnect.textContent = pilot ? t('photos.disconnectGithub') : t('photos.deleteToken');
     login.hidden = true;
     if (pilot) {
@@ -396,13 +416,19 @@ export async function openPhotoQueue(element, onBack) {
       }).catch(() => {});
   }
   const submitButton = element.querySelector('#photo-submit-all');
+  const controls = element.querySelectorAll('#photo-list button, #photo-queue-back, #photo-batch-rights');
   const submitBatch = async (newAttempt = false) => {
+    if (submitButton.disabled) return;
+    controls.forEach(control => { control.disabled = true; });
     const button = submitButton;
     button.disabled = true;
     const status = element.querySelector('#photo-list-status');
     try {
       const rightsConfirmed = element.querySelector('#photo-batch-rights').checked;
       if (!rightsConfirmed) throw new Error(t('photos.rightsNeeded'));
+      if (!navigator.onLine) throw new Error(t('photos.submitNetworkError'));
+      if (repo !== localStorage.getItem(REPO_KEY)) throw new Error(t('photos.noRepo'));
+      if (!photoToken()) throw new Error(t(supportsPhotoLogin() ? 'photos.githubLogin' : 'photos.submitTokenExpired'));
       const batchPhotos = selectSubmissionBatch(photos, newAttempt);
       if (!batchPhotos.length) throw new Error(t('photos.noConnection'));
       const requestId = await resolveBatchRequestId(batchPhotos, newAttempt, () => requestIdFor(repo, batchPhotos), newRequestId);
@@ -416,43 +442,32 @@ export async function openPhotoQueue(element, onBack) {
       }
       const retryBatchIds = new Set(batchPhotos.map((photo) => photo.id));
       const activeBatch = photos.filter((photo) => retryBatchIds.has(photo.id));
+      if (repo !== localStorage.getItem(REPO_KEY)) throw new Error(t('photos.noRepo'));
       const result = await submitPhotos({ token: photoToken(), repo, rightsConfirmed, requestId, beforeUpload: () => verifyObjectLimits(activeBatch), via: 'die Hydrantenjäger-App', files: activeBatch.map(({ kind, name, bytes }) => ({ kind, name, bytes })), progress: (message) => { status.textContent = message; } });
-      const submittedPhotos = activeBatch.filter((photo) => result.added.includes(photo.name));
-      await saveSubmission({ repo, number: result.number, url: result.url, count: result.added.length, names: result.added, requestId, photos: submittedPhotos.map(({ kind, lat, lon, name, sha }) => ({ kind, lat, lon, name, sha })) });
-      if (result.state === 'closed' && !result.merged) {
-        const submittedIds = new Set(submittedPhotos.map((photo) => photo.id));
-        const updatedBatch = activeBatch.map((photo) => {
-          const updated = { ...photo };
-          delete updated.retryRequestId;
-          if (submittedIds.has(photo.id)) updated.closedPrNumber = result.number;
-          return updated;
-        });
-        await saveQueuedPhotos(updatedBatch);
-        updatedBatch.forEach((updated) => {
-          const index = photos.findIndex((photo) => photo.id === updated.id);
-          if (index >= 0) photos[index] = updated;
-        });
+      if (!activeBatch.some(item => result.added.includes(item.name))) throw new Error(t('photos.submitFailed'));
+      const { closed, receipt, remaining } = await commitSubmission(activeBatch, result, requestId);
+      if (!status.isConnected) return;
+      if (closed) {
+        for (const updated of remaining) {
+          const index = photos.findIndex(photo => photo.id === updated.id);
+          photos[index] = updated;
+        }
         status.textContent = t('photos.previousClosed').replace('{number}', result.number);
         button.textContent = t('photos.resubmitClosed');
         button.disabled = false;
         button.onclick = () => submitBatch(true);
         return;
       }
-      await deleteQueuedPhotos(submittedPhotos.map((photo) => photo.id));
-      const remainingBatch = activeBatch.filter((photo) => !submittedPhotos.some((submitted) => submitted.id === photo.id)).map((photo) => {
-        const updated = { ...photo };
-        delete updated.retryRequestId;
-        if (result.added.includes(photo.name)) delete updated.closedPrNumber;
-        return updated;
-      });
-      if (remainingBatch.length) await saveQueuedPhotos(remainingBatch);
-      status.textContent = t('photos.batchSent').replace('{number}', result.number);
-      button.textContent = t('photos.openQueue');
-      button.disabled = false;
-      button.onclick = () => openPhotoQueue(element, onBack);
+      await openPhotoQueue(element, onBack);
+      const feedback = element.querySelector('#photo-list-status');
+      feedback.textContent = t('photos.batchSent').replace('{number}', receipt.number) +
+        (remaining.length ? ' ' + t('photos.unconfirmed').replace('{count}', remaining.length) : '');
+      feedback.scrollIntoView({ block: 'center' });
     } catch (error) {
       status.textContent = error.message || t('photos.noConnection');
       button.disabled = false;
+    } finally {
+      controls.forEach(control => { control.disabled = false; });
     }
   };
   submitButton.onclick = () => submitBatch(resubmittingClosed);
@@ -488,7 +503,7 @@ async function verifyObjectLimits(photos) {
   }
 }
 
-export async function editAndQueuePhoto(element, { bitmap, location, kind, isPlaceholder, capturedAt, onBack, onDone }) {
+export async function editAndQueuePhoto(element, { bitmap, location, kind, isPlaceholder, capturedAt, onBack, onDone, onConnect }) {
   if (!bitmap || isPlaceholder) throw new Error(t('photos.placeholder'));
   const [{ CHECKLIST_DE, suggestFileName, validateBeforeSave }, { renderCleanJpeg }] = await Promise.all([
     import('../vendor/open-object-photos/redact/core.js'),
@@ -497,6 +512,7 @@ export async function editAndQueuePhoto(element, { bitmap, location, kind, isPla
   if (!location || !Number.isFinite(location.lat) || !Number.isFinite(location.lng) || location.lat === 0 && location.lng === 0) {
     throw new Error(t('photos.locationMissing'));
   }
+  const destination = localStorage.getItem(REPO_KEY);
   const rects = [];
   const today = capturedAt || new Date();
   const date = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
@@ -516,8 +532,10 @@ export async function editAndQueuePhoto(element, { bitmap, location, kind, isPla
     }).join('')}<label class="flex gap-3 items-start text-sm"><input id="photo-rights" type="checkbox" class="mt-1"><span>${t('photos.rights')}</span></label></fieldset>
     <button id="photo-queue-save" class="hj-btn w-full mt-4">${t('photos.save')}</button>
     <button id="photo-direct-save" class="hj-btn w-full mt-2">${t('photos.submit')}</button>
+    <p id="photo-edit-target" class="text-xs text-center mt-1 break-all"></p>
     <p id="photo-edit-status" class="mt-2 text-sm" role="status" aria-live="polite"></p>
   </section>`;
+  element.querySelector('#photo-edit-target').textContent = t('photos.target').replace('{repo}', destination || t('photos.noRepo'));
   const viewport = element.querySelector('#photo-canvas-viewport');
   const canvas = element.querySelector('#photo-redact-canvas');
   canvas.width = bitmap.width; canvas.height = bitmap.height;
@@ -611,10 +629,42 @@ export async function editAndQueuePhoto(element, { bitmap, location, kind, isPla
   element.querySelector('#photo-clear').onclick = () => { rects.length = 0; paint(); };
   let saving = false;
   const photoId = crypto.randomUUID();
+  function finish(status, outcome) {
+    cleanupLayout();
+    bitmap.close?.();
+    canvas.width = canvas.height = 0;
+    const card = document.createElement('section');
+    card.className = 'hj-screen h-full overflow-y-auto p-5 flex flex-col items-center justify-center text-center';
+    const target = document.createElement('p');
+    target.className = 'text-sm break-all mb-4';
+    target.textContent = t('photos.target').replace('{repo}', destination);
+    const heading = document.createElement('h1');
+    heading.className = 'hj-wordmark text-2xl mb-3 ' + (outcome === 'statusOpen' ? 'text-green-400' : 'text-amber-300');
+    heading.textContent = t('photos.' + outcome);
+    const done = document.createElement('button');
+    done.className = 'hj-btn hj-btn-light w-full max-w-sm mt-5';
+    done.id = 'photo-done';
+    done.textContent = t('general.done');
+    done.onclick = () => onDone?.();
+    card.append(heading, target, status);
+    if (onConnect && supportsPhotoLogin() && !photoToken() && navigator.onLine) {
+      const reconnect = document.createElement('button');
+      reconnect.id = 'photo-reconnect';
+      reconnect.className = 'hj-btn hj-btn-light w-full max-w-sm mt-4';
+      reconnect.textContent = t('photos.githubLogin');
+      reconnect.onclick = onConnect;
+      done.classList.replace('hj-btn-light', 'hj-btn-ghost');
+      status.textContent = t('photos.disconnected');
+      card.append(reconnect);
+    }
+    card.append(done);
+    element.replaceChildren(card);
+    done.focus();
+  }
   const save = async (direct) => {
     if (saving) return;
     saving = true;
-    const buttons = [element.querySelector('#photo-queue-save'), element.querySelector('#photo-direct-save')];
+    const buttons = [...element.querySelectorAll('button:not(:disabled), input:not(:disabled)')];
     buttons.forEach((button) => { button.disabled = true; });
     const status = element.querySelector('#photo-edit-status');
     const checklist = Object.fromEntries([...element.querySelectorAll('.photo-check')].map((input) => [input.dataset.key, input.checked]));
@@ -624,41 +674,47 @@ export async function editAndQueuePhoto(element, { bitmap, location, kind, isPla
       status.textContent = errors.map((error) => error.startsWith('Bitte die Art') ? t('photos.kindMissing') : error.startsWith('Position fehlt') ? t('photos.locationMissing') : error.startsWith('Checkliste') ? t('photos.checklistMissing') : t('photos.rightsNeeded')).join(' ');
       saving = false; buttons.forEach((button) => { button.disabled = false; }); return;
     }
+    let persisted = false;
+    let outcome = 'collectionOnly';
     try {
+      if (!destination || destination !== localStorage.getItem(REPO_KEY)) throw new Error(t('photos.noRepo'));
       if (location.accuracy > 20) {
         const proceed = window.confirm(t('photos.gpsWarning').replace('{accuracy}', Math.round(location.accuracy)));
         if (!proceed) { saving = false; buttons.forEach((button) => { button.disabled = false; }); return; }
       }
       const cleaned = await renderCleanJpeg(bitmap, rects, { lat: location.lat, lon: location.lng, accuracyM: location.accuracy, bearingDeg: location.bearingDeg, date });
       const name = suggestFileName(kind, date, cleaned.bytes);
-      const photo = { id: photoId, repo: localStorage.getItem(REPO_KEY), kind, name, bytes: cleaned.bytes, sha: await sha256(cleaned.bytes), lat: location.lat, lon: location.lng, date };
+      const photo = { id: photoId, repo: destination, kind, name, bytes: cleaned.bytes, sha: await sha256(cleaned.bytes), lat: location.lat, lon: location.lng, date };
       if (!photo.repo) throw new Error(t('photos.noRepo'));
       const [queued, submitted] = await Promise.all([listQueuedPhotos(photo.repo), listSubmissions(photo.repo)]);
       if (queued.some((item) => item.sha === photo.sha && item.id !== photoId) || submitted.some((item) => item.names.includes(name) || item.shas?.includes(photo.sha))) {
         throw new Error(t('photos.duplicate'));
       }
+      const send = direct && navigator.onLine && Boolean(photoToken());
+      if (send) photo.retryRequestId = await requestIdFor(photo.repo, [photo]);
       await saveQueuedPhoto(photo);
-      if (direct && navigator.onLine) {
-        const requestId = await requestIdFor(photo.repo, [photo]);
-        photo.retryRequestId = requestId;
-        await saveQueuedPhoto(photo);
+      persisted = true;
+      if (send) {
+        if (destination !== localStorage.getItem(REPO_KEY)) throw new Error(t('photos.noRepo'));
+        const requestId = photo.retryRequestId;
         const result = await submitPhotos({ token: photoToken(), repo: photo.repo, rightsConfirmed: true, requestId, beforeUpload: () => verifyObjectLimits([photo]), via: 'die Hydrantenjäger-App', files: [{ kind, name, bytes: cleaned.bytes }], progress: (message) => { status.textContent = message; } });
-        if (!result.added.includes(name)) throw new Error(t('photos.duplicate'));
-        await saveSubmission({ repo: photo.repo, number: result.number, url: result.url, count: result.added.length, names: result.added, requestId, shas: [photo.sha], photos: [{ kind, lat: photo.lat, lon: photo.lon, name, sha: photo.sha }] });
-        if (result.state === 'closed' && !result.merged) {
-          delete photo.retryRequestId;
-          photo.closedPrNumber = result.number;
-          await saveQueuedPhoto(photo);
-          status.textContent = t('photos.previousClosed').replace('{number}', result.number);
-        } else {
-          await deleteQueuedPhotos([photo.id]);
-          status.textContent = t('photos.sent').replace('{number}', result.number);
-        }
-      } else if (direct) status.textContent = t('photos.offline');
+        if (!result.added.includes(name)) throw new Error(t('photos.submitFailed'));
+        const { closed } = await commitSubmission([photo], result, requestId);
+        outcome = closed ? 'statusClosed' : result.merged ? 'statusMerged' : 'statusOpen';
+        status.textContent = t(closed ? 'photos.previousClosed' : 'photos.sent').replace('{number}', result.number);
+      } else if (direct && !navigator.onLine) status.textContent = t('photos.offline');
+      else if (direct) status.textContent = t(supportsPhotoLogin() ? 'photos.githubLogin' : 'photos.submitTokenExpired');
       else status.textContent = t('photos.saved');
-      bitmap.close?.();
-      setTimeout(() => { cleanupLayout(); onDone?.(); }, 900);
-    } catch (error) { status.textContent = error.message || t('photos.error'); saving = false; buttons.forEach((button) => { button.disabled = false; }); }
+    } catch (error) {
+      status.textContent = error.message || t('photos.error');
+      if (!persisted) {
+        saving = false;
+        buttons.forEach(button => { button.disabled = false; });
+        return;
+      }
+      outcome = 'checkQueue';
+    }
+    if (status.isConnected) finish(status, outcome);
   };
   element.querySelector('#photo-queue-save').onclick = () => save(false);
   element.querySelector('#photo-direct-save').onclick = () => save(true);

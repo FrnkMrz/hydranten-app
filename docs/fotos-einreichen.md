@@ -78,3 +78,25 @@ Der Scanner prüft eine lokale Darstellung mit maximal 800 Pixeln an der längst
 Die Fotoeinrichtung zeigt keine Liste der registrierten Feuerwehren. QR-Bild, Kamera und Einrichtungslink prüfen das angegebene Ziel auf einen eindeutigen aktiven Registry-Eintrag.
 
 Der explizite Abmeldeknopf in `settings-view.js` ruft `clearPhotoSettings()` auf und ersetzt die Fotokarte, damit auch Eingaben und laufende Anmeldungen verworfen werden. Die automatische OSM-Abmeldung bei abgelaufener Sitzung lässt die Fotoeinstellungen bestehen. Beim bewussten Abmelden bleiben Fotos und Einreichungen in IndexedDB nach Repo getrennt. Sie werden nach erneuter Einrichtung desselben Ziels wieder sichtbar. Die Sperre beim separaten Foto-Reset mit wartenden Fotos bleibt bestehen.
+
+## Verbindungsprüfung, Beleg und Wiederaufnahme
+
+„Verbindung prüfen“ liest für Rollhofen die GitHub-Berechtigungen und separat die Zuordnung
+in der Registry. Nur bei genau einem aktiven Treffer folgt ein Abruf von manifest.json
+ohne Anmeldedaten oder Standort. Eine erreichbare öffentliche Datei belegt keine Schreibrechte.
+Die Prüfung erstellt weder Zweige noch Einreichungen.
+
+Der Editor übernimmt das Ziel beim Öffnen, beendet die Positionsverfolgung und hält nach Abschluss
+keine Rohaufnahme für die Anzeige des Belegs vor. Vor dem ersten Schreibzugriff speichert die App
+die bereinigte Aufnahme mit Auftrags-ID in IndexedDB. Nach einem unklaren Ergebnis wird über die
+Sammlung mit derselben ID fortgesetzt. Die App sendet nach erneuter Anmeldung nichts automatisch.
+
+`commitSubmission` schreibt den Beleg und aktualisiert beide IndexedDB-Speicher in einer Transaktion.
+Vor jeder Änderung müssen Repo, Auftrags-ID, Bildhash, Name und Art zum gespeicherten Bild passen.
+Ein Konflikt bricht die gesamte Transaktion ab. Ein geschlossener, nicht gemergter PR behält die
+Fotos. Bei einem Teilerfolg bleiben unbestätigte Dateien in der Sammlung. Das eingebundene OOP-Modul
+prüft auch bei verlorener Erstellungsantwort und wiederverwendetem Zweig die GitHub-Dateiliste.
+
+Die Tests `photo-submission.spec.js` und `photo-recovery.spec.js` ersetzen GitHub und die Verzeichnisse
+durch lokale Antworten. Das Kamerabild entsteht in Chromium auf einem Canvas. WebKit und Chromium
+prüfen die Wiederaufnahme nach einem Neustart, die veraltete Antwort und den Abbruch der Transaktion.
