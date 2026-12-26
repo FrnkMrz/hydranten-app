@@ -23,7 +23,8 @@ export async function loadPublishedPhotosNear(reader, photo, sourceRepo) {
   const relevantPublishers = publishers.filter((publisher) => !publisher.bbox || bboxIntersects(publisher.bbox, bounds));
   if (relevantPublishers.some((publisher) => !publisher.sourceRepo)) throw new Error('Registry ohne Quell-Repo-Zuordnung');
   reader.sourceRepo = normalizedSourceRepo;
-  await reader.loadManifestsFor(bounds);
+  // retryFailed: a directory that failed before must be fetched again, otherwise its photos would silently count as zero
+  await reader.loadManifestsFor(bounds, undefined, { retryFailed: true });
   if (reader.errors.length > previousErrorCount) throw new Error('Fotoverzeichnis unvollständig');
 
   const published = await reader.photosNear({

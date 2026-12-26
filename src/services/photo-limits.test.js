@@ -49,6 +49,13 @@ describe('loadPublishedPhotosNear', () => {
     expect(reader.errors).toHaveLength(1);
   });
 
+  it('checks a failed directory again instead of counting zero photos on the next attempt', async () => {
+    const { reader, fetch } = createReader({ failManifest: true });
+    await expect(loadPublishedPhotosNear(reader, photo, 'owner/photos')).rejects.toThrow('Fotoverzeichnis unvollständig');
+    await expect(loadPublishedPhotosNear(reader, photo, 'owner/photos')).rejects.toThrow('Fotoverzeichnis unvollständig');
+    expect(fetch.mock.calls.filter(([url]) => url.endsWith('/manifest.json'))).toHaveLength(2);
+  });
+
   it('only loads the publisher mapped to the configured source repository', async () => {
     const { reader, fetch } = createReader();
     await loadPublishedPhotosNear(reader, photo, 'owner/photos');
