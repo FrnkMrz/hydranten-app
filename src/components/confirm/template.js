@@ -3,7 +3,8 @@ import { icon } from '../icons.js';
 import { renderAedFormMarkup } from './aed-form.js';
 
 export function renderConfirmView(editMode = false) {
-   const mapHeight = editMode ? 'h-[48vh] min-h-[20rem] max-h-[34rem]' : 'h-[25vh]';
+   // Size the edit map against the available screen height, including after rotation.
+   const mapHeight = editMode ? 'h-[48%] max-h-[34rem]' : 'h-[25vh]';
    // Keep the edit controls outside the scroll area so they cannot cover input fields.
    const footerClass = editMode
       ? 'shrink-0 w-full px-4 py-3'

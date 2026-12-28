@@ -135,7 +135,7 @@ export function initMap(element, location, editMode, initialData, onRetake, chec
         const exitPositionMode = () => {
             inPositionMode = false;
             mapParent.classList.remove('fixed', 'inset-0', 'z-[60]', 'h-full', 'w-full');
-            mapParent.classList.add('relative', 'w-full', 'h-[48vh]');
+            mapParent.classList.add('relative', 'w-full', 'h-[48%]', 'max-h-[34rem]');
             modeControls?.classList.add('hidden');
             modeControls?.classList.remove('flex');
             viewControls?.classList.remove('hidden');
@@ -145,7 +145,7 @@ export function initMap(element, location, editMode, initialData, onRetake, chec
             if (isLocked) return;
             priorCenter = map.getCenter();
             inPositionMode = true;
-            mapParent.classList.remove('relative', 'h-[48vh]', 'min-h-[20rem]', 'max-h-[34rem]');
+            mapParent.classList.remove('relative', 'h-[48%]', 'max-h-[34rem]');
             mapParent.classList.add('fixed', 'inset-0', 'z-[60]', 'h-full', 'w-full');
             viewControls?.classList.add('hidden');
             modeControls?.classList.remove('hidden');

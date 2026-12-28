@@ -194,7 +194,8 @@ test.describe('Edit Hydrant Flow', () => {
         const diameterInput = page.locator('#hydrant-diameter');
         await expect(diameterInput).toBeVisible({ timeout: 15000 });
         await expect(page.locator('.photo-object-popup, #add-photo-btn, #camera-page')).toHaveCount(0);
-        await expect(page.locator('#map-shell')).toHaveClass(/h-\[48vh\]/);
+        const mapHeight = await page.locator('#map-shell').evaluate(map => map.clientHeight);
+        expect(mapHeight / page.viewportSize().height).toBeCloseTo(0.48, 1);
         await expect(page.locator('#way-status')).toContainText(/Position gesperrt|Position locked/);
         await expect(page.locator('#position-change-btn')).toBeDisabled();
 
@@ -316,6 +317,27 @@ test.describe('Edit Hydrant Flow', () => {
         await page.locator('.hydrant-custom-icon').click();
         await expect(diameter).toBeVisible();
         await expect(photo).toHaveCount(0);
+    });
+
+    test('Keep unsaved edits and the save button reachable after rotating to landscape', async ({ page }) => {
+        await setupEditableHydrant(page, true);
+        await page.goto('/');
+        await page.locator('#edit-mode-btn').click();
+        await page.locator('.hydrant-custom-icon').click();
+        const diameter = page.locator('#hydrant-diameter');
+        await diameter.fill('100');
+        await diameter.blur();
+        await page.setViewportSize({ width: 812, height: 375 });
+
+        const save = page.locator('#submit-img-btn');
+        await expect(save).toBeInViewport({ ratio: 1, timeout: 3000 });
+        await expect(diameter).toHaveValue('100');
+        const confirmation = page.waitForEvent('dialog').then(async dialog => {
+            await dialog.dismiss();
+            return dialog.message();
+        });
+        await save.click();
+        expect(await confirmation).toContain('Diese Änderungen am geladenen OSM-Objekt speichern?');
     });
 
     test('Offer photos on a load failure but never for a deleted object', async ({ page }) => {
