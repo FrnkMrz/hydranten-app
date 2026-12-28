@@ -49,13 +49,17 @@ const state = {
 // Clean up function for current view
 let currentCleanup = null;
 
-window.addEventListener('hj-photo-object', (event) => {
-  state.selectedPhotoKind = event.detail?.kind || null;
+function photosEnabled() {
+  return CONSTANTS.PHOTO_SUBMIT_ENABLED && localStorage.getItem('ofm-photos-enabled') === 'true';
+}
+
+function startObjectPhoto(kind) {
+  state.selectedPhotoKind = kind;
   showCamera().catch((error) => {
     state.selectedPhotoKind = null;
-    import('./components/overlay.js').then(({ showMessageOverlay }) => showMessageOverlay(app, t('general.error'), error.message, 'error'));
+    import('./components/overlay.js').then(({ showMessageOverlay }) => showMessageOverlay(app, t('general.error'), error.message, 'error', showIntro));
   });
-});
+}
 
 // A11y: Screen Reader Announcer
 let a11yAnnouncer = document.getElementById('a11y-announcer');
@@ -292,15 +296,14 @@ async function showCamera() {
   }
 }
 
-// New: Edit Mode Handler (Delegated)
-function handleEdit(nodeId) {
-  stopTracking(); // Not needed for edit? Actually maybe yes for distance to target?
+function handleEdit(nodeId, { editMode, tags }) {
+  stopTracking();
   stopCompass();
-  // But let's save battery for now as we edit a fixed node.
   import('./controllers/edit-controller.js').then(({ handleEdit }) => {
     const cleanupEdit = handleEdit(nodeId, app, {
-      showSettings: () => showSettings(),
-      showIntro: () => showIntro()
+      showSettings, showIntro,
+      markerTags: tags,
+      onAddPhoto: editMode && photosEnabled() ? startObjectPhoto : null
     });
     if (typeof cleanupEdit === 'function') {
       const cleanupPreviousView = currentCleanup;
@@ -428,7 +431,7 @@ function showConfirm() {
           t('messages.upload_wait'),
           (log) => createHydrant(data, log),
           {
-            successAction: CONSTANTS.PHOTO_SUBMIT_ENABLED && localStorage.getItem('ofm-photos-enabled') === 'true' && canSubmitCapturedPhoto({ bitmap: state.capturedBitmap, isPlaceholder: state.isPlaceholder, kind: photoKindForOsmTags(data.tags) }) ? { label: t('photos.captureForBrigade'), onClick: true } : null,
+            successAction: photosEnabled() && canSubmitCapturedPhoto({ bitmap: state.capturedBitmap, isPlaceholder: state.isPlaceholder, kind: photoKindForOsmTags(data.tags) }) ? { label: t('photos.captureForBrigade'), onClick: true } : null,
             onClose: (result) => {
               if (result) {
                 if (result.openPhotoSubmission) {

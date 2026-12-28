@@ -4,6 +4,10 @@ import { renderAedFormMarkup } from './aed-form.js';
 
 export function renderConfirmView(editMode = false) {
    const mapHeight = editMode ? 'h-[48vh] min-h-[20rem] max-h-[34rem]' : 'h-[25vh]';
+   // Keep the edit controls outside the scroll area so they cannot cover input fields.
+   const footerClass = editMode
+      ? 'shrink-0 w-full px-4 py-3'
+      : 'fixed bottom-0 left-0 right-0 p-4 pb-20 bg-gradient-to-t from-ink-900 via-ink-900/95 to-transparent z-50';
    return `
     <div class="hj-screen h-full w-full flex flex-col animate-fade-in pb-safe">
       <!-- Existing objects open with a large map; new-object flow keeps its compact preview. -->
@@ -63,7 +67,7 @@ export function renderConfirmView(editMode = false) {
       </div>
 
       <!-- Scrollable Form Content -->
-      <div class="custom-scrollbar flex-grow overflow-y-auto px-4 pt-6 pb-48 space-y-7">
+      <div class="custom-scrollbar flex-grow overflow-y-auto px-4 pt-6 ${editMode ? 'pb-4' : 'pb-48'} space-y-7">
          
          <div class="relative mb-4 flex items-center justify-center gap-3">
             <h2 id="confirm-title" class="hj-wordmark text-[2.2rem]">${t('confirm.title')}</h2>
@@ -198,8 +202,8 @@ export function renderConfirmView(editMode = false) {
           </div>
       </div>
 
-      <!-- Submit Footer (Raised) -->
-      <div class="fixed bottom-0 left-0 right-0 p-4 pb-20 bg-gradient-to-t from-ink-900 via-ink-900/95 to-transparent z-50 max-w-sm mx-auto">
+      <!-- Submit Footer -->
+      <div class="${footerClass} max-w-sm mx-auto">
          <button id="submit-img-btn" class="hj-btn hj-btn-light w-full min-h-[3.75rem] text-[0.8125rem] uppercase tracking-[0.2em]">
             <span>${t('confirm.upload_btn')}</span>
          </button>

@@ -299,6 +299,7 @@ export default {
         delete_success: "Smazáno!"
     },
     photos: {
+      addPhoto: "Přidat fotku",
         githubConnected: "Připojeno ke GitHubu",
         githubReady: "Nyní můžete odesílat fotky FF Rollhofen.",
         disconnected: "Nepřipojeno ke GitHubu",

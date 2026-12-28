@@ -260,6 +260,7 @@ export default {
         volume_placeholder: "e.g. 100"
     },
     photos: {
+        addPhoto: "Add photo",
         githubConnected: "Connected to GitHub",
         githubReady: "You can now send photos to FF Rollhofen.",
         disconnected: "Not connected to GitHub",

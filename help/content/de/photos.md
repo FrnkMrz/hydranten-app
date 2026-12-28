@@ -46,10 +46,14 @@ Fehlt die Organisation oder das Repo bei GitHub? Prüfe dein GitHub-Konto und la
 
 ## Erstes Foto vor Ort {#ablauf}
 
-1. Tippe auf der Karte auf den vorhandenen Hydranten und dann auf **Foto für die Feuerwehr**. Erlaube Kamera und Standort und fotografiere den Hydranten.
+Ein Tipp auf einen Punkt auf der Startkarte führt direkt zur Bearbeitung. Für ein Foto brauchst du keine OSM-Anmeldung und musst keine Kartendaten ändern.
+
+1. Tippe unten links auf den **Stift** und dann auf den Hydranten. Wähle **Foto hinzufügen**. Erlaube Kamera und Standort und fotografiere den Hydranten.
 2. Schwärze sensible Stellen, prüfe die Liste und bestätige die Bildrechte.
 3. Tippe auf **Jetzt einreichen**. Ohne Netz bleibt das Foto in der Sammlung. Sende es später von dort.
 4. Unter **Sammlung und Einreichungen** findest du nach erfolgreichem Versand die Nummer des Pull Requests. Das ist die Einreichung zur Prüfung durch die Feuerwehr.
+
+**Foto hinzufügen** ist bei ungespeicherten Änderungen gesperrt. Speichere zuerst deine Änderungen und öffne den Hydranten erneut über den Stift. Wenn du die Änderungen zurücknimmst, kannst du sofort fotografieren.
 
 **Was ist mit meinem Foto passiert?**
 
