@@ -63,7 +63,9 @@ Der Hydrant ist nun in der OpenStreetMap-Datenbank eingetragen und bald auf alle
 
 ## 4. Hydranten bearbeiten ✏️
 
-Du kannst vorhandene Hydranten auf der Karte antippen und bearbeiten:
+Wenn du bei OpenStreetMap angemeldet bist, öffnet ein Tipp auf einen Hydranten direkt das Formular **Objekt bearbeiten**. Das gilt auch bei aktivierter Fotofunktion.
+
+Für ein Feuerwehrfoto tippe zuerst auf den **Stift** unten links, dann auf den Hydranten und auf **Foto hinzufügen**. Das geht auch ohne OSM-Anmeldung. Solange du ungespeicherte Änderungen im Formular hast, ist die Fototaste gesperrt.
 
 *   **Daten ändern**: Typ, Lage, Durchmesser, Farbe oder Nummer aktualisieren.
 *   **Position verschieben**: Tippe auf die Karte, um den Marker an die richtige Stelle zu setzen (**Tap-to-Move**). Gesperrte Punkte (🔒 Teil von Gebäuden/Wegen) können nicht verschoben werden.

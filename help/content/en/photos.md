@@ -41,7 +41,9 @@ Choose **Submit now** under **Preferred action** to highlight that button. You s
 
 ## First photo in the field {#ablauf}
 
-1. Tap an existing hydrant on the map and choose **Photo for the brigade**. Allow camera and location access and take the photo.
+Tapping a marker on the start map takes you straight to editing. You can take a brigade photo without signing in to OSM or changing any map data.
+
+1. Tap the **pencil** at the bottom left, then tap the hydrant. Choose **Add photo**. Allow camera and location access and take the photo.
 2. Redact sensitive details, complete the checklist and confirm your photo rights.
 3. Tap **Submit now**. If offline, submit the saved photo later from your collection.
 4. Open **Collection and submissions** to find the pull request number. This is the submission your brigade reviews.
@@ -53,6 +55,8 @@ Choose **Submit now** under **Preferred action** to highlight that button. You s
 - **Submission not confirmed** means the app has no receipt. Retry the same photos from your collection. The app checks for an existing submission first.
 
 The result stays visible until you tap **Done**. A batch keeps any unconfirmed photos in your collection.
+
+**Add photo** is disabled while you have unsaved changes. Save your changes first and open the hydrant again using the pencil. If you undo your changes, you can take a photo straight away.
 
 For a new hydrant, choose **Photo for the brigade** after a successful OSM upload to reuse the photo you took. The photo appears in the directory and OpenFireMap after approval and publication.
 

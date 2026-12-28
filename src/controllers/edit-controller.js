@@ -3,6 +3,7 @@ import { fetchNodeData, updateHydrant, deleteHydrant } from '../services/osm.js'
 import { renderConfirmView, initConfirmView } from '../components/confirm-view.js';
 import { t } from '../services/i18n.js';
 import { icon as renderIcon } from '../components/icons.js';
+import { photoKindForOsmTags } from '../services/photo-capture.js';
 import { setEditDraftDirty } from '../services/edit-draft.js';
 
 const EDIT_LOAD_TIMEOUT_MS = 15000;
@@ -44,35 +45,37 @@ function renderLoading(app, nodeId, onCancel) {
     app.replaceChildren(container);
 }
 
-function renderLoadError(app, nodeId, error, { onRetry, onCancel }) {
+function createPhotoButton(tags, onAddPhoto) {
+    const kind = photoKindForOsmTags(tags);
+    if (!kind || !onAddPhoto) return null;
+    const button = createButton(t('photos.addPhoto'), 'hj-btn hj-btn-ghost w-full', () => onAddPhoto(kind));
+    button.id = 'add-photo-btn';
+    button.insertAdjacentHTML('afterbegin', renderIcon('camera', 'w-5 h-5'));
+    return button;
+}
+
+function renderEditOptions(app, { title, hint, iconName, primaryLabel, onPrimary, photoButton, onCancel }) {
     const container = document.createElement('section');
     container.className = 'hj-screen h-full w-full flex flex-col items-center justify-center gap-5 p-8 text-center animate-fade-in';
 
     const icon = document.createElement('div');
     icon.className = 'hj-medallion hj-medallion-ember';
     // Static markup from the icon set.
-    icon.innerHTML = renderIcon(error.message === 'NODE_DELETED' ? 'pin' : 'alert', 'w-6 h-6');
+    icon.innerHTML = renderIcon(iconName, 'w-6 h-6');
     icon.setAttribute('aria-hidden', 'true');
 
     const heading = document.createElement('h1');
     heading.className = 'hj-wordmark text-[2.2rem]';
-    heading.textContent = error.message === 'NODE_DELETED' ? t('error.node_deleted') : t('error.load_failed');
+    heading.textContent = title;
 
     const message = document.createElement('p');
     message.className = 'max-w-sm text-sm leading-relaxed text-ivory/65';
-    message.textContent = error.message === 'NODE_DELETED'
-        ? t('messages.edit_node_deleted_hint')
-        : t('messages.edit_load_retry').replace('{id}', nodeId);
+    message.textContent = hint;
 
     const actions = document.createElement('div');
     actions.className = 'flex w-full max-w-sm flex-col gap-3';
-    if (error.message !== 'NODE_DELETED') {
-        actions.append(createButton(
-            t('general.retry'),
-            'hj-btn hj-btn-light w-full',
-            onRetry
-        ));
-    }
+    if (onPrimary) actions.append(createButton(primaryLabel, 'hj-btn hj-btn-light w-full', onPrimary));
+    if (photoButton) actions.append(photoButton);
     actions.append(createButton(
         t('error.back_to_map'),
         'hj-btn hj-btn-ghost w-full',
@@ -84,9 +87,18 @@ function renderLoadError(app, nodeId, error, { onRetry, onCancel }) {
 }
 
 export function handleEdit(nodeId, app, callbacks) {
-    const { showSettings, showIntro } = callbacks;
+    const { showSettings, showIntro, markerTags, onAddPhoto } = callbacks;
 
     if (!auth.authenticated()) {
+        // A brigade photo only needs the object kind, never an OSM login or write.
+        const photoButton = createPhotoButton(markerTags, onAddPhoto);
+        if (photoButton) {
+            renderEditOptions(app, {
+                title: t('confirm.title_edit'), hint: t('messages.please_login'), iconName: 'pin',
+                primaryLabel: t('intro.login_osm'), onPrimary: showSettings, photoButton, onCancel: showIntro
+            });
+            return;
+        }
         import('../components/overlay.js').then(({ showMessageOverlay }) => {
             showMessageOverlay(app, t('general.error'), t('messages.please_login'), 'error', () => showSettings());
         });
@@ -172,6 +184,9 @@ export function handleEdit(nodeId, app, callbacks) {
                     : t('confirm.title_edit');
             }
 
+            const photoButton = createPhotoButton(nodeData.tags, onAddPhoto);
+            if (photoButton) title.parentElement.after(photoButton);
+
             cleanupConfirm = initConfirmView(
                 app,
                 null,
@@ -202,9 +217,14 @@ export function handleEdit(nodeId, app, callbacks) {
             );
         } catch (error) {
             if (disposed || controller.signal.aborted && !timedOut) return;
-            const loadError = timedOut ? new Error('Network Timeout') : error;
-            renderLoadError(app, nodeId, loadError, {
-                onRetry: () => load(),
+            const deleted = !timedOut && error.message === 'NODE_DELETED';
+            renderEditOptions(app, {
+                title: deleted ? t('error.node_deleted') : t('error.load_failed'),
+                hint: deleted ? t('messages.edit_node_deleted_hint') : t('messages.edit_load_retry').replace('{id}', nodeId),
+                iconName: deleted ? 'pin' : 'alert',
+                primaryLabel: t('general.retry'),
+                onPrimary: deleted ? null : load,
+                photoButton: deleted ? null : createPhotoButton(markerTags, onAddPhoto),
                 onCancel: () => {
                     disposed = true;
                     controller.abort();

@@ -298,6 +298,7 @@ export default {
         delete_success: "Silindi!"
     },
     photos: {
+      addPhoto: "Fotoğraf ekle",
         githubConnected: "GitHub bağlı",
         githubReady: "Artık FF Rollhofen için fotoğraf gönderebilirsiniz.",
         disconnected: "GitHub bağlı değil",

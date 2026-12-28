@@ -9,7 +9,7 @@ test.describe('Edit Hydrant Flow', () => {
         await context.grantPermissions(['geolocation']);
     });
 
-    test('Edit an existing hydrant', async ({ page }) => {
+    test('Edit an existing hydrant directly with brigade photos enabled', async ({ page }) => {
         page.on('dialog', dialog => dialog.accept());
         // --- MOCKS ---
 
@@ -24,6 +24,7 @@ test.describe('Edit Hydrant Flow', () => {
                 token_type: 'Bearer'
             }));
             localStorage.setItem('osm_user_name', 'PlaywrightUser');
+            localStorage.setItem('ofm-photos-enabled', 'true');
             // Prevent "Intro Info" modal from blocking the map
             localStorage.setItem('intro_seen', 'true');
         });
@@ -158,7 +159,7 @@ test.describe('Edit Hydrant Flow', () => {
         const count = await marker.count();
         console.log(`Found ${count} markers`);
 
-        // 3. Click Marker to open Popup
+        // 3. Tap the marker directly on the start map
         // Wait for map to stabilize (tiles loading, animation)
         await page.waitForTimeout(3000);
 
@@ -192,7 +193,9 @@ test.describe('Edit Hydrant Flow', () => {
         // 4. Wait for Edit View / Form
         const diameterInput = page.locator('#hydrant-diameter');
         await expect(diameterInput).toBeVisible({ timeout: 15000 });
-        await expect(page.locator('#map-shell')).toHaveClass(/h-\[48vh\]/);
+        await expect(page.locator('.photo-object-popup, #add-photo-btn, #camera-page')).toHaveCount(0);
+        const mapHeight = await page.locator('#map-shell').evaluate(map => map.clientHeight);
+        expect(mapHeight / page.viewportSize().height).toBeCloseTo(0.48, 1);
         await expect(page.locator('#way-status')).toContainText(/Position gesperrt|Position locked/);
         await expect(page.locator('#position-change-btn')).toBeDisabled();
 
@@ -253,9 +256,14 @@ test.describe('Edit Hydrant Flow', () => {
 
     });
 
-    test('Pan the map through the position-mode overlay', async ({ page }) => {
+    async function setupEditableHydrant(page, photosEnabled = false) {
         await page.context().setGeolocation({ latitude: 48.137154, longitude: 11.576124 });
-        await page.addInitScript(() => {
+        await page.addInitScript(enabled => {
+            localStorage.setItem('language', 'de');
+            if (enabled) localStorage.setItem('ofm-photos-enabled', 'true');
+            Object.defineProperty(navigator, 'mediaDevices', {
+                value: { getUserMedia: async () => { throw new Error('Test: camera denied'); } }
+            });
             localStorage.setItem('osm-auth', JSON.stringify({
                 access_token: 'mock_token',
                 expires_at: Date.now() + 3600000,
@@ -263,7 +271,7 @@ test.describe('Edit Hydrant Flow', () => {
             }));
             localStorage.setItem('osm_user_name', 'PlaywrightUser');
             localStorage.setItem('intro_seen', 'true');
-        });
+        }, photosEnabled);
 
         await page.route('**/interpreter', route => route.fulfill({
             status: 200,
@@ -284,13 +292,80 @@ test.describe('Edit Hydrant Flow', () => {
             contentType: 'text/xml',
             body: '<osm/>'
         }));
+    }
 
+    test('The pencil offers a separate photo action and protects pending edits', async ({ page }) => {
+        await setupEditableHydrant(page, true);
         await page.goto('/');
+        await page.locator('#edit-mode-btn').click();
+        await page.locator('.hydrant-custom-icon').click();
+        const photo = page.getByRole('button', { name: 'Foto hinzufügen' });
+        await expect(photo).toBeVisible();
+        const fields = await page.locator('.custom-scrollbar').boundingBox();
+        const footer = await page.locator('#submit-img-btn').boundingBox();
+        expect(fields.y + fields.height).toBeLessThanOrEqual(footer.y);
+        await expect(page.locator('.photo-object-popup, #camera-page')).toHaveCount(0);
+        const diameter = page.locator('#hydrant-diameter');
+        await diameter.fill('100');
+        await expect(photo).toBeDisabled();
+        await expect(diameter).toHaveValue('100');
+        await diameter.fill('');
+        await expect(photo).toBeEnabled();
+        await photo.click();
+        await expect(page.locator('#camera-error-msg')).toHaveText('Test: camera denied');
+        await page.locator('#error-back-btn').click();
+        await page.locator('.hydrant-custom-icon').click();
+        await expect(diameter).toBeVisible();
+        await expect(photo).toHaveCount(0);
+    });
+
+    test('Keep unsaved edits and the save button reachable after rotating to landscape', async ({ page }) => {
+        await setupEditableHydrant(page, true);
+        await page.goto('/');
+        await page.locator('#edit-mode-btn').click();
+        await page.locator('.hydrant-custom-icon').click();
+        const diameter = page.locator('#hydrant-diameter');
+        await diameter.fill('100');
+        await diameter.blur();
+        await page.setViewportSize({ width: 812, height: 375 });
+
+        const save = page.locator('#submit-img-btn');
+        await expect(save).toBeInViewport({ ratio: 1, timeout: 3000 });
+        await expect(diameter).toHaveValue('100');
+        const confirmation = page.waitForEvent('dialog').then(async dialog => {
+            await dialog.dismiss();
+            return dialog.message();
+        });
+        await save.click();
+        expect(await confirmation).toContain('Diese Änderungen am geladenen OSM-Objekt speichern?');
+    });
+
+    test('Offer photos on a load failure but never for a deleted object', async ({ page }) => {
+        await setupEditableHydrant(page, true);
+        let status = 503;
+        await page.route('**/api/0.6/node/12345', route => route.fulfill({ status }));
+        await page.goto('/');
+        await page.locator('#edit-mode-btn').click();
+        await page.locator('.hydrant-custom-icon').click();
+        await expect(page.locator('#add-photo-btn')).toBeVisible();
+        status = 410;
+        await page.getByRole('button', { name: 'Erneut versuchen' }).click();
+        await expect(page.getByRole('heading')).toHaveText('Dieses Objekt existiert nicht mehr.');
+        await expect(page.locator('#add-photo-btn')).toHaveCount(0);
+        await page.getByRole('button', { name: 'Zurück zur Karte' }).click();
+        await expect(page.locator('#intro-map')).toBeVisible();
+    });
+
+    test('Pan the map through the position-mode overlay', async ({ page }) => {
+        await setupEditableHydrant(page);
+        await page.goto('/');
+        await page.locator('#edit-mode-btn').click();
         const marker = page.locator('.hydrant-custom-icon').first();
         await expect(marker).toBeVisible({ timeout: 15000 });
         await marker.click({ force: true });
 
         await expect(page.locator('#hydrant-diameter')).toBeVisible({ timeout: 15000 });
+        await expect(page.locator('#add-photo-btn')).toHaveCount(0);
         const changePosition = page.locator('#position-change-btn');
         await expect(changePosition).toBeEnabled();
         await changePosition.click();

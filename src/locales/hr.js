@@ -298,6 +298,7 @@ export default {
         delete_success: "Obrisano!"
     },
     photos: {
+      addPhoto: "Dodaj fotografiju",
         githubConnected: "Povezano s GitHubom",
         githubReady: "Sada možete slati fotografije za FF Rollhofen.",
         disconnected: "Nije povezano s GitHubom",

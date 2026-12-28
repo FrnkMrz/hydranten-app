@@ -27,6 +27,7 @@ export function initFormLogic(element, location, editMode, initialData) {
     const preservedValues = element.querySelector('#hydrant-preserved-values');
 
     const submitBtn = element.querySelector('#submit-img-btn');
+    const photoBtn = element.querySelector('#add-photo-btn');
 
     // Hydrant types that normally hang on the water main (water_source=main).
     const MAINS_FED_TYPES = new Set(['pillar', 'underground', 'wall']);
@@ -122,6 +123,8 @@ export function initFormLogic(element, location, editMode, initialData) {
 
         hasChanges = !!plan?.hasChanges || aedAttributesChanged || locChanged;
         setEditDraftDirty(hasChanges);
+        // Camera navigation leaves the form. Never discard an unsaved edit.
+        if (photoBtn) photoBtn.disabled = hasChanges;
 
         // Update UI
         if (submitBtn) {

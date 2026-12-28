@@ -33,7 +33,9 @@ nachvollziehbar. Das minifizierte libheif-Bundle ist vom App-Lint ausgenommen; d
 ## Ablauf und Grenzen
 
 - `PHOTO_SUBMIT_ENABLED` ist der Code-Notschalter. Die Funktion ist zusätzlich erst nach ausdrücklicher Aktivierung in den Einstellungen sichtbar.
-- Der bestehende OSM-Upload läuft unverändert. Die Fotoaktion erscheint erst nach dessen Erfolg; vorhandene Objekte starten direkt Kamera und Prüfansicht.
+- Ein Tipp auf der Startkarte führt direkt zur OSM-Bearbeitung. Erst nach Öffnen der Vollbildkarte über den Stift bietet das Formular für unterstützte Objektarten **Foto hinzufügen** an. Die App prüft den Modus beim Antippen des Markers. Bei ungespeicherten Änderungen ist die Aktion gesperrt.
+- Der Bearbeitungsdialog bestimmt die Fotoart aus den aktuellen OSM-Tags. Ohne OSM-Anmeldung oder bei einem Ladefehler genügt die Objektart aus den Kartendaten. Bei einem als gelöscht gemeldeten Objekt entfällt die Aktion. Erst die Fototaste öffnet die Kamera. Die Aufnahme löst keinen OSM-Schreibvorgang aus.
+- Bei neuen Objekten kann das vorhandene Bild nach erfolgreichem OSM-Upload über **Foto für die Feuerwehr** weiterverwendet werden.
 - Foto-Position stammt aus dem frischen Geräte-GPS vor dem Drei-Meter-Versatz. Blickrichtung kommt ausschließlich aus dem Kompass. Die Kamera-Bitmap bleibt flüchtig; nur das durch `renderCleanJpeg` geprüfte JPEG wird gespeichert.
 - Die Warteschlange ist je GitHub-Quell-Repo getrennt. Beim Repo-Wechsel verhindert die App, dass unerledigte Fotos versehentlich dem neuen Repo zugeordnet werden.
 - Höchstzahl und veröffentlichte Fotos werden über den OOP-Reader abgefragt. Gezählt wird nur das Zielverzeichnis, das die Registry dem Quell-Repo zuordnet. Offene PRs zählen als wartend; gemergte Fotos zählen weiter, bis ihr Bildhash im veröffentlichten Index erscheint; geschlossene, nicht gemergte PRs zählen nicht. Der Reader lädt feste Zellen; die genaue Position bleibt auf dem Gerät. Wenn Registry, Zuordnung oder Index unvollständig sind, bleibt das Foto lokal und der Versand stoppt.

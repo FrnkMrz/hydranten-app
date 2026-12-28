@@ -30,7 +30,6 @@ import { renderLegalLinks } from './legal-links.js';
 import { renderHelpLink } from './help-link.js';
 import { APP_VERSION } from '../version.js';
 import { addConfiguredBasemap } from '../services/map-basemap.js';
-import { CONSTANTS } from '../constants.js';
 
 export function renderIntroView() {
    // Check Login Status
@@ -175,7 +174,7 @@ function debounce(func, wait) {
    return executedFunction;
 }
 
-export function initIntroView(element, onStart, onSettings, onEdit) {
+export function initIntroView(element, onStart, onSettings, onMarkerEdit) {
    // ... existing event listeners ...
    const btn = element.querySelector('#start-btn');
    if (btn) {
@@ -221,11 +220,14 @@ export function initIntroView(element, onStart, onSettings, onEdit) {
    const settingsBtn = element.querySelector('#intro-settings-btn');
    if (settingsBtn && onSettings) settingsBtn.onclick = onSettings;
 
-   // NEW: Edit Mode / Fullscreen Toggle
+   // Markers survive entering and leaving fullscreen. Read the mode at selection time.
    const editBtn = element.querySelector('#edit-mode-btn');
    const closeFsBtn = element.querySelector('#close-fullscreen-btn');
    const mapWrapper = element.querySelector('#intro-map').parentElement;
    const locateBtn = element.querySelector('#locate-me-btn');
+   const onEdit = onMarkerEdit && ((id, tags) => onMarkerEdit(id, {
+      tags, editMode: !closeFsBtn.classList.contains('hidden')
+   }));
 
    if (editBtn) {
       editBtn.onclick = () => {
@@ -873,27 +875,6 @@ function updateHydrants(map, onEdit, loadStatus, requestState, { immediate = fal
             }
 
             m.on('click', () => {
-               if (CONSTANTS.PHOTO_SUBMIT_ENABLED && localStorage.getItem('ofm-photos-enabled') === 'true') {
-                  const kinds = { fire_hydrant: 'fire_hydrant', suction_point: 'suction_point', defibrillator: 'defibrillator', water_tank: 'water_tank' };
-                  const kind = kinds[node.tags?.emergency];
-                  const popup = L.popup({ closeButton: true, autoPan: true, className: 'photo-object-popup' })
-                     .setLatLng([node.lat, node.lon])
-                     .setContent(`<div class="flex flex-col gap-2 min-w-48"><button type="button" class="hj-btn hj-btn-light" data-photo-action>${kind ? t('photos.captureForBrigade') : t('photos.unsupportedKind')}</button><button type="button" class="hj-btn hj-btn-ghost" data-edit-action>${t('confirm.title_edit')}</button></div>`)
-                     .openOn(map);
-                  setTimeout(() => {
-                     const root = popup.getElement();
-                     root?.querySelector('[data-photo-action]')?.addEventListener('click', () => {
-                        if (!kind) return;
-                        window.dispatchEvent(new CustomEvent('hj-photo-object', { detail: { kind } }));
-                        map.closePopup(popup);
-                     });
-                     root?.querySelector('[data-edit-action]')?.addEventListener('click', () => {
-                        map.closePopup(popup);
-                        onEdit?.(node.id);
-                     });
-                  }, 0);
-                  return;
-               }
                // Visual feedback
                const btn = m.getElement()?.querySelector('.hydrant-marker-visual');
                if (btn) {
@@ -904,7 +885,7 @@ function updateHydrants(map, onEdit, loadStatus, requestState, { immediate = fal
 
                setTimeout(() => {
                   if (onEdit) {
-                     onEdit(node.id); // Trigger Edit Mode
+                     onEdit(node.id, node.tags);
                   } else {
                      console.error("onEdit is MISSING in click handler!");
                      import('../components/overlay.js').then(({ showMessageOverlay }) => {

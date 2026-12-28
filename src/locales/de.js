@@ -262,6 +262,7 @@ export default {
         volume_placeholder: "z.B. 100"
     },
     photos: {
+        addPhoto: "Foto hinzufügen",
         githubConnected: "Mit GitHub verbunden",
         githubReady: "Du kannst jetzt Fotos an die FF Rollhofen senden.",
         disconnected: "Nicht mit GitHub verbunden",

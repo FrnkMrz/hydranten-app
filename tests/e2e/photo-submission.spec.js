@@ -1,7 +1,7 @@
 import { mockDelivery, repo as exerciseRepo } from './photo-delivery.js';
 import { test, expect } from '@playwright/test';
 
-test('opens the photo editor from the main photo-object flow with the full image in view', async ({ page, context, browserName }) => {
+test('opens the photo editor via the pencil without OSM login and shows the full image', async ({ page, context, browserName }) => {
   test.skip(browserName !== 'chromium', 'The canvas-backed camera stream is supported in Chromium.');
   const calls = await mockDelivery(page);
   await context.grantPermissions(['geolocation', 'camera']);
@@ -24,16 +24,19 @@ test('opens the photo editor from the main photo-object flow with the full image
     const stream = source.captureStream(1);
     navigator.mediaDevices.getUserMedia = async () => stream;
   });
-  await page.route('**/interpreter', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ elements: [] }) }));
-
-  await page.goto('/');
-  await page.waitForFunction(() => typeof window.dispatchEvent === 'function' && document.querySelector('#app'));
-  await page.evaluate(repo => {
+  await page.route('https://pipeline.openfiremap.org/**', route => route.abort());
+  await page.route('**/interpreter', route => route.fulfill({ json: { elements: [{
+    type: 'node', id: 12345, lat: 48.137154, lon: 11.5765, tags: { emergency: 'fire_hydrant' }
+  }] } }));
+  await page.addInitScript(repo => {
     localStorage.setItem('ofm-photos-repo', repo);
     localStorage.setItem('ofm-photos-enabled', 'true');
     localStorage.setItem('ofm-photos-token', 'github_pat_' + 't'.repeat(40));
   }, exerciseRepo);
-  await page.evaluate(() => window.dispatchEvent(new CustomEvent('hj-photo-object', { detail: { kind: 'fire_hydrant' } })));
+  await page.goto('/');
+  await page.locator('#edit-mode-btn').tap();
+  await page.locator('.hydrant-custom-icon').tap();
+  await page.getByRole('button', { name: 'Add photo' }).tap();
   await expect(page.locator('#capture-btn')).toBeVisible();
   await page.waitForFunction(() => document.querySelector('#camera-feed')?.videoWidth > 0);
   await page.locator('#capture-btn').click();
